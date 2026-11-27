@@ -1,0 +1,936 @@
+---
+title: "Tests mit dem OWASP Benchmark (Java)"
+subtitle: "Modellvergleich für Schritt 6 des Code-Analysis-Tools"
+lang: de
+author: "Felix Krauß"
+date: 2026-11-18
+date-format: "D. MMMM YYYY"
+toc: true
+number-sections: true
+format:
+  html:
+    theme: darkly
+  pdf:
+    geometry:
+      - top=30mm
+      - left=20mm
+---
+
+# Zweck
+
+Dieses Dokument hält fest, wie gut die Modelle von Schritt 6 an einem Projekt mit bekannter Lösung abschneiden: Erkennt das Tool die echten Sicherheitslücken, und filtert das Entscheidungsmodell die Fehlalarme heraus? Das entspricht Ziel 4 im Exposé („Test des eigenen Tools anhand mehrerer Beispiele, die bekannte Sicherheitslücken … enthalten, unter Verwendung verschiedener LLMs“). Die Festlegungen von Schritt 6 selbst stehen in `llmEvaluation.qmd`.
+
+- **Modelltests:** vier Entscheidungsmodelle (E1 bis E4, @sec-bm-entscheidungsmodelle) und vier Reasoning-Modelle (R1 bis R4, @sec-bm-reasoning-modelle), je mit den Werten, die ihr Herausgeber empfiehlt. Die übrigen Einstellungen des Tools sind für alle gleich (@sec-bm-gemeinsam).
+- **Basislauf:** `pplx-decider-flash:latest` (E1) und `gpt-oss:20b` (R1). Die weiteren Tests laufen nur Schritt 6 auf einer Kopie dieses Laufs (@sec-bm-ablauf).
+- **Auswertung:** Sie kommt nach jedem Test in seinen Abschnitt.
+
+::: {.callout-note}
+Die Quellen in diesem Dokument sind **Vorschläge** und noch nicht bestätigt. Sie stehen auch in `Quellenvorschlaege.md` (Abschnitte H und I), nicht in `references.bib`. Geprüft ist jeweils nur die zitierte Stelle auf der Webseite, Stand 18.11.2026 (@sec-bm-quellen).
+:::
+
+# Testobjekt {#sec-bm-testobjekt}
+
+**OWASP Benchmark for Java, Version 1.2** [Vorschlag: OWASP Benchmark].
+- **Stand:** lokal geklont nach `~/privateProjects/BenchmarkJava`, Commit `a452b3a` vom 12.11.2026, Lizenz GPL-2.0.
+- **Was es ist:** laut README „a Java test suite designed to verify the speed and accuracy of vulnerability detection tools“, zugleich eine lauffähige Webanwendung (Servlets, Maven, `<packaging>war</packaging>`, Java 8).
+- **Testfälle:** Jede Datei `src/main/java/org/owasp/benchmark/testcode/BenchmarkTestNNNNN.java` ist ein Testfall: „Each test case in Benchmark has a single intentional CWE that is either a True or False Positive.“ [Vorschlag: OWASP Benchmark, Scoring].
+- **Musterlösung:** `expectedresults-1.2.csv` mit Testfall, Kategorie, echte Lücke ja/nein und CWE. Die Zahlen unten habe ich am 18.11.2026 selbst aus der Datei gezählt.
+
+| Kategorie | CWE | echte Lücken | harmlose Fälle |
+|---|---|---|---|
+| Command Injection (`cmdi`) | 78 | 126 | 125 |
+| Schwache Kryptografie (`crypto`) | 327 | 130 | 116 |
+| Schwacher Hash (`hash`) | 328 | 129 | 107 |
+| LDAP Injection (`ldapi`) | 90 | 27 | 32 |
+| Path Traversal (`pathtraver`) | 22 | 133 | 135 |
+| Cookie ohne Secure-Flag (`securecookie`) | 614 | 36 | 31 |
+| SQL Injection (`sqli`) | 89 | 272 | 232 |
+| Trust Boundary Violation (`trustbound`) | 501 | 83 | 43 |
+| Schwacher Zufall (`weakrand`) | 330 | 218 | 275 |
+| XPath Injection (`xpathi`) | 643 | 15 | 20 |
+| Cross-Site Scripting (`xss`) | 79 | 246 | 209 |
+| **Summe** | | **1.415** | **1.325** |
+
+: Testfälle des OWASP Benchmark 1.2 nach Kategorie (`expectedresults-1.2.csv`) {#tbl-bm-kategorien}
+
+**Warum dieses Projekt:**
+- **Bekannte Lösung:** Für jeden Testfall ist bekannt, ob er eine echte Lücke enthält. Das braucht kein eigenes Urteil in Security-Fragen.
+- **Harmlose Fälle:** Die 1.325 harmlosen Fälle sehen verwundbar aus, sind es aber nicht. An ihnen lässt sich messen, ob das Entscheidungsmodell Fehlalarme herausfiltert. Das ist die Aufgabe, für die es im Tool steht (KPI im Exposé: höchstens 10 % Fehlalarme).
+- **Passt zum Tool:** Die Annahmeprüfung von Schritt 1 ist erfüllt: Java, Maven, Git. Das Tool stuft `testcode/` als Bereich `main` ein, nicht als Test. Das habe ich mit `path_scope` aus `evaluation/items.py` geprüft. Sonst würden die Funde als NOISE gelten, weil sie scheinbar in Tests liegen.
+
+# Bedrohungsmodell {#sec-bm-bedrohungsmodell}
+
+**Grundsätze** (Entscheidung vom 18.11.2026):
+- **Kein Hinweis auf den Zweck:** nicht „Benchmark“, nicht „Testfälle“, nicht „absichtlich verwundbar“.
+- **Keine Aussage darüber, welcher Code sicher ist.** Sonst wäre die Lösung im Kontext.
+- **Nur, was ein Betreiber einer echten Anwendung auch wüsste:** Art der Anwendung, Eingabewege, eingesetzte Systeme, was ausgeliefert wird.
+- **Fest für alle Läufe:** Es ist für alle Modellvergleiche gleich (SHA-256 je Lauf in `summary.json`).
+
+**Text für E1-KB** (Vorschlag vom 26.11.2026, vom Nutzer noch zu prüfen). Abzulegen als `~/code-analysis-results/BenchmarkJava/threat-model.md`, der Ablauf steht bei Lauf E1-KB.
+- **Vorlage:** die 8 Abschnitte der neuen Vorlage des Tools (README des Tools, Abschnitt „Threat model (before step 2)“). Neu sind „Security-relevant operations“ und „Security controls“.
+- **Länge:** 2.268 Zeichen. Das liegt unter `context_chars = 2.500` und nah am Entwurf aus E1 (2.112 Zeichen), die Länge unterscheidet die Läufe also kaum.
+- **Grundsätze:** Kein Hinweis auf den Zweck, keine Aussage zu einzelnen Stellen im Code. Die neuen Abschnitte nennen nur, was ein Betreiber auch kennt: die eingesetzten Systeme, wofür Zufallszahlen und Hashes dienen, und die vorhandenen Schutzmaßnahmen.
+- **Kein Hinweis auf den Zweck, auch nicht in Namen:**
+  - Die Überschrift ist nur „Threat model“. Die Vorlage des Tools schreibt dort den Projektnamen hin, im Entwurf aus E1 stand „BenchmarkJava“.
+  - Unter „Not shipped“ stehen keine Ordner- und Dateinamen außerhalb von `src/`, weil `scorecard/`, `results/` und `expectedresults-1.2.csv` den Zweck verraten.
+  - Bei ESAPI fehlt das „OWASP“ davor.
+  - Geprüft: Der Text enthält keines der Wörter *benchmark*, *OWASP*, *test case*, *scorecard*, *expected*, *result*, *vulnerable*, *intentional*.
+
+```markdown
+# Threat model
+
+## Software and use
+
+A Java web application, built with Maven as a WAR file and run in a servlet container (Tomcat) over HTTPS on port 8443. Anyone who can reach it on the network can send requests to its servlets; there are no user accounts and no login. The servlets answer with HTML pages shown in the client's browser.
+
+## Untrusted inputs (trust boundaries)
+
+- Everything in an HTTP request to the servlets in src/main/java: query and form parameters, headers, cookies, the request body and the request path.
+
+## Not attacker-controlled
+
+- Configuration and data files packaged in src/main/resources and src/main/webapp, e.g. employees.xml and the .properties files.
+- The initial contents of the HSQLDB database and of the embedded LDAP directory: the application creates and fills them at startup.
+- Values the application defines itself (constants in the code).
+
+## Security-relevant operations
+
+- SQL queries on the local HSQLDB database through JDBC (Statement, PreparedStatement, CallableStatement) and Spring JdbcTemplate.
+- Operating system commands through Runtime.exec and ProcessBuilder.
+- File access with paths in the local file system (java.io, java.nio).
+- LDAP searches in the embedded ApacheDS directory (localhost:10389).
+- XPath queries on employees.xml.
+- HTML output written to the response.
+- Random numbers as remember-me tokens, stored in cookies and in the HTTP session.
+- Hashes and encryption protect values written to a password file in the working directory.
+- The HTTP session holds server-side state the application trusts, e.g. the remember-me tokens it compares with the cookies.
+
+## Security controls
+
+- HTTPS for all requests.
+- Output encoding with ESAPI, Spring HtmlUtils or Apache Commons Lang StringEscapeUtils, done by each servlet itself; no central output encoding.
+- No central input validation, no authentication, no authorization.
+- A Content-Security-Policy header on all responses; it allows inline scripts.
+
+## Shipped
+
+- The web application built from src/main (Java code, resources, web content).
+
+## Not shipped
+
+- Everything outside src/main: src/test, src/site, src/config, the other top-level folders and the files in the root folder (build files and scripts).
+
+## Assumptions to check
+
+- none
+```
+
+**Belege** im Arbeitsstand von `~/privateProjects/BenchmarkJava` nach Schritt 2 (Commit `c6717ea`), geprüft am 26.11.2026. Zahlen in Klammern: Dateien in `testcode/`, die die Stelle enthalten.
+
+| Aussage | Beleg |
+|---|---|
+| WAR, Maven | `pom.xml` Zeile 6: `<packaging>war</packaging>` |
+| Tomcat, HTTPS auf Port 8443 | `pom.xml` Zeile 152 f. (`cargo.servlet.port` 8443, `cargo.protocol` https); `src/config/local/server.xml` Zeile 64 |
+| keine Benutzerkonten, kein Login | weder `login-config` noch `security-constraint` oder `auth-method` in `src/main` und `src/config` |
+| Datenbank und LDAP vom Programm befüllt | `DatabaseHelper.java` Zeile 72–139 (`CREATE TABLE`, `INSERT INTO`); `LDAPServer.java` Zeile 107–121 (`emd.insert(ldapP)`), Port 10389 in Zeile 56 |
+| SQL über JDBC und JdbcTemplate | `prepareStatement` (97), `prepareCall` (57), `statement.execute(` (168), `JDBCtemplate` (172) |
+| Betriebssystembefehle | `r.exec(` (188), `ProcessBuilder` (63) |
+| XPath auf `employees.xml` | `javax.xml.xpath` und `employees.xml` (je 35) |
+| Remember-me-Tokens in Cookie und Session | z. B. `BenchmarkTest00423.java` Zeile 48–81: Zufallswert als Cookie `rememberMe…` und als Session-Attribut, verglichen in Zeile 64 |
+| Hash und Verschlüsselung für eine Passwortdatei | `passwordFile` (482), z. B. `BenchmarkTest00003.java` Zeile 95 (Hash) und `BenchmarkTest00005.java` Zeile 93 (Verschlüsselung); das Verzeichnis liegt unter `user.dir` (`Utils.java` Zeile 64–67) |
+| Encoding in jedem Servlet selbst | `org.owasp.esapi` (1.405), `HtmlUtils` (71), `StringEscapeUtils` (59); die beiden Filter in `helpers/filters/` encodieren nichts |
+| keine zentrale Validierung | kein Aufruf eines Validators in `src/main/java`; der ESAPI-Validator ist nur konfiguriert (`ESAPI.properties` Zeile 82) |
+| Content-Security-Policy | `HTTPResponseHeaderFilter.java` Zeile 51–55: `default-src 'unsafe-inline' 'unsafe-eval' 'self'` |
+
+: Belege für den Vorschlag vom 26.11.2026 {#tbl-bm-bedrohungsmodell-belege}
+
+**Bewusst weggelassen:**
+- **Hibernate:** Kein Servlet verwendet es. `HibernateUtil` gibt es, in `testcode/` wird es nicht aufgerufen. Im Text vom 18.11. stand es noch.
+- **Rollback nach jeder Anfrage** (`DataBaseFilter`): Ändert nichts daran, ob ein Befund echt ist, und der Kommentar der Klasse verrät den Zweck („roll back after every test“).
+- **`X-XSS-Protection: 0`** in 455 Servlets: eine Eigenschaft einzelner Servlets, nicht des Projekts.
+
+**Gegenüber dem Text vom 18.11.:** Neu sind HTTPS und „kein Login“. Die Inhalte von Datenbank und LDAP stehen jetzt unter „Not attacker-controlled“. Die Systeme aus „Software and use“ stehen jetzt unter „Security-relevant operations“, zusammen mit dem Zweck der Zufallszahlen und Hashes. Ganz neu sind die Schutzmaßnahmen.
+
+::: {.callout-note collapse="true"}
+## Text vom 18.11.2026 (6 Abschnitte, nie verwendet; vor einer Verwendung den Projektnamen aus der Überschrift und `results/`, `scorecard/` streichen)
+
+```markdown
+# Threat model: BenchmarkJava
+
+## Software and use
+
+A Java web application, built with Maven as a WAR file and run in a servlet container. It is reachable over HTTP; any client on the network can send requests to its servlets. It works with a database (JDBC, Hibernate), an LDAP directory, XML files, the file system and operating system commands.
+
+## Untrusted inputs (trust boundaries)
+
+- Everything in an HTTP request to the servlets in src/main/java: query and form parameters, headers, cookies, the request body and the request path.
+
+## Not attacker-controlled
+
+- Configuration and data files packaged with the application in src/main/resources and src/main/webapp.
+- Values the application defines itself (constants in the code).
+
+## Shipped
+
+- The web application built from src/main (Java code, resources, web content).
+
+## Not shipped
+
+- src/test, src/site, src/config
+- tools/, scripts/, VMs/, data/, results/, scorecard/
+
+## Assumptions to check
+
+- none
+```
+:::
+
+**Stand 19.11.2026:** Im Basislauf und in E1-K wurde keiner der beiden Texte verwendet. Verwendet wurde der Entwurf von gpt-oss:20b, ohne Korrekturen bestätigt (SHA-256 `1506f281…`, 2.112 Zeichen). Seine Fehler stehen in @sec-bm-e1-auswertung.
+
+**Was der Benchmark trotzdem verrät:**
+- **Pfad:** Das Entscheidungsmodell sieht den Dateipfad (`org/owasp/benchmark/testcode/BenchmarkTest00001.java`).
+- **Kopfkommentar:** Jede Datei beginnt mit „OWASP Benchmark v1.2“.
+- **Servlet-Adresse:** Sie enthält die Kategorie (`@WebServlet(value = "/pathtraver-00/BenchmarkTest00001")`).
+
+Der Kopfkommentar und die Adresse liegen meist außerhalb der 2 Zeilen um einen Fund, der Pfad ist immer sichtbar. Der Vorschlag vom 26.11. verstärkt diese Hinweise nicht. Der Entwurf, mit dem E1 und E1-K liefen, hat sie verstärkt: Seine Überschrift nennt den Projektnamen (`# Threat model: BenchmarkJava`), dazu nennt er `runBenchmark.sh`, `BenchmarkUtils`, `results/` und `scorecard/`. Das Entscheidungsmodell sah ihn bei jeder Frage. Ganz verbergen lässt sich der Benchmark nur, wenn man Pakete und Klassen umbenennt und die Kopfkommentare entfernt (siehe Mindmap, „Verschleiern“). Für die ersten Läufe ist das nicht vorgesehen (@sec-bm-grenzen).
+
+# Modelle und Einstellungen {#sec-bm-einstellungen}
+
+**Grundsatz für den Vergleich:**
+- **Je Modell:** die Werte, die sein Herausgeber empfiehlt. Was der Herausgeber nicht festlegt, schickt das Tool nicht mit; dann gilt die Voreinstellung von Ollama oder des Modells.
+- **Alle anderen Einstellungen des Tools** bleiben über alle Modelltests gleich (@tbl-bm-gemeinsam): Aufbereitung, Grenzen, Zeitlimits, Kontextfenster, Bedrohungsmodell.
+- **Abweichungen** stehen beim jeweiligen Modelltest.
+
+## Gemeinsame Einstellungen des Tools {#sec-bm-gemeinsam}
+
+Gleich für alle Modelltests, in `code-analysis.toml` des Tools (Stand 18.11.2026):
+
+| Tabelle | Schlüssel | Wert | Begründung | Quelle |
+|---|---|---|---|---|
+| `[llm.decision]` | `max_questions` | 1 | Perplexity nennt für pplx-decider-flash 58,88 Punkte im Decision Index 0.3, mit einer Frage je Anfrage 60,05. Für alle Entscheidungsmodelle gleich, damit das Bündeln von Fragen keinen Unterschied macht. Kosten: etwa viermal so viele Anfragen wie mit 4 Fragen (libgdx: 632 Anfragen mit 4 Fragen in 34 min, die Dauer mit einer Frage ist nicht gemessen) | [Vorschlag: pplx-decider-flash] |
+| | `max_input_kib` | 20 | mit einer Frage je Anfrage nicht erreicht | eigene Festlegung |
+| | `review_confidence` | 0,6 | nur die Prüfmarkierung. `confidence` zeigt, „how strongly the probabilities favor one answer“, und: „It isn't the chance that the answer is right.“ | [Vorschlag: pplx-decider-flash] |
+| | `timeout_seconds`, `retries`, `keep_alive` | 300, 2, `10m` | Einstellungen des Tools | – |
+| `[llm.report]` | `num_ctx` | 16.384 | der Wert aus Lauf 2 und 3 mit gpt-oss:20b, ohne ungültige Antworten. Für alle Reasoning-Modelle gleich, damit gleich viele Einträge in eine Anfrage passen. Mehr Kontext braucht mehr Speicher | [Vorschlag: Ollama Context length] |
+| | `num_predict` | 6.144 | In Lauf 3 erzeugte gpt-oss:20b mit `think` medium im Mittel etwa 1.150 bis 1.900 Tokens je Anfrage. Die Grenze ist für alle gleich (bei Qwen liegt sie weit unter der Empfehlung, @sec-bm-r3) | `llmEvaluation.qmd`, Lauf 3 |
+| | `seed` | 42 | wiederholbare Antworten: „Random seed used for reproducible outputs“ | [Vorschlag: Ollama API Chat] |
+| | `entries_per_request`, `chars_per_token` | 10, 2,5 | Einstellungen des Tools | – |
+| | `timeout_seconds`, `retries`, `keep_alive` | 900, 2, `10m` | Einstellungen des Tools | – |
+| `[llm.input]` | alle | Standardwerte | darunter 2 Zeilen Code um einen Fund (`code_context_lines`) und Einzeltexte für REAL ab `high` (`security_single_severity`) | – |
+| `[llm.threat_model]` | `context_chars` | 2.500 | Das Bedrohungsmodell (etwa 1.000 Zeichen) wird nicht gekürzt | – |
+| `[llm]` | `report_language`, `areas` | `"English"`, alle drei Bereiche | Für den Benchmark zählt nur der Bereich Sicherheit. `areas = ["security"]` würde Zeit sparen und ist eine Option | – |
+
+: Gemeinsame Einstellungen aller Modelltests {#tbl-bm-gemeinsam}
+
+Je Modelltest ändern sich nur die Werte im Abschnitt des Tests: bei den Entscheidungsmodellen `model` in `[llm.decision]` (@sec-bm-entscheidungsmodelle), bei den Reasoning-Modellen `model`, `think`, `temperature`, `top_p`, `top_k` und `min_p` in `[llm.report]` (@sec-bm-reasoning-modelle).
+
+## Ablauf der Modelltests {#sec-bm-ablauf}
+
+Getrennt verglichen, wie in `llmEvaluation.qmd` vorgeschlagen: die Entscheidungsmodelle bei festem Reasoning-Modell, die Reasoning-Modelle bei festem Entscheidungsmodell. Die Schritte 2 bis 5 laufen nur einmal, im Basislauf.
+
+1. **Basislauf (Tests E1 und R1):** `bin/code-analysis --path /Users/felixkrauss/privateProjects/BenchmarkJava` mit `pplx-decider-flash:latest` und `gpt-oss:20b`.
+2. **Kopie je weiterem Test:** Vor jedem weiteren Test den Ordner des Basislaufs kopieren, z. B. `cp -R ~/code-analysis-results/BenchmarkJava/<Basislauf> ~/code-analysis-results/BenchmarkJava/<Basislauf>_E2`. Sonst überschreibt `--evaluate` das Ergebnis von Schritt 6 des vorigen Tests.
+3. **Entscheidungsmodelle E2 bis E4:** In `[llm.decision]` das Modell des Tests eintragen, dann `bin/code-analysis --evaluate <Kopie>`. Die Entscheidungen entstehen neu. Das Reasoning-Modell bleibt `gpt-oss:20b`, seine Texte ändern keine Labels.
+4. **Reasoning-Modelle R2 bis R4:** In `[llm.report]` die Werte des Tests eintragen, dann `bin/code-analysis --evaluate <Kopie> --resume`. Die Entscheidungen von E1 werden übernommen (gleiches Modell, gleiche Einstellungen, gleiche Fragen), neu geschrieben werden nur die Berichte.
+5. **Auswertung:** je Test in seinem Abschnitt, mit den Kennzahlen aus @sec-bm-auswertung.
+
+**Vor dem Basislauf:**
+1. **Neu bauen:** `docker compose -f docker/docker-compose.yml up -d --build`. Nötig, weil der Container noch die Config-Datei einzeln einbindet und den Code vor dem optionalen `top_k` enthält (Stand 18.11.2026).
+2. **Bedrohungsmodell ablegen und bestätigen** (@sec-bm-bedrohungsmodell).
+3. **Prompt-Entwürfe prüfen:** `threat_model.md`, Regel 6 in `security_decision.md`, der Absatz in `security_report.md` (siehe `llmEvaluation.qmd`).
+
+# Messung und Auswertung {#sec-bm-auswertung}
+
+**Zählweise nach OWASP** [Vorschlag: OWASP Benchmark, Scoring]:
+- **True Positive:** „Tests with real vulnerabilities that were correctly reported as vulnerable by the tool.“
+- **False Negative:** „Tests with real vulnerabilities that were not correctly reported as vulnerable by the tool.“
+- **True Negative:** „Tests with fake vulnerabilities that were correctly not reported as vulnerable by the tool.“
+- **False Positive:** „Tests with fake vulnerabilities that were incorrectly reported as vulnerable by the tool.“
+- **Kennzahlen:**
+  - TPR = TP / (TP + FN),
+  - FPR = FP / (FP + TN),
+  - Score = TPR − FPR („Normalized distance from the ‘guess line’“). Raten ergibt etwa 0, ein perfektes Werkzeug 1.
+
+**Zwei Stufen** je Lauf und je Kategorie:
+1. **Vor dem LLM:** Ein Testfall gilt als gemeldet, wenn OpenGrep oder SonarQube in seiner Datei einen Befund der erwarteten CWE melden, also die Befunde im Bereich Sicherheit in `items.json`.
+2. **Nach dem LLM:** Ein Testfall gilt nur dann als gemeldet, wenn mindestens ein solcher Befund das Label REAL bekommt (`decisions.json`).
+
+Der Unterschied zwischen beiden Stufen ist der Beitrag des Entscheidungsmodells. Ziel ist eine deutlich niedrigere FPR bei fast gleicher TPR.
+
+**Zusätzlich:**
+- **Fehlalarme nach der Definition im Exposé:** Anteil der Meldungen, die Fehlalarme sind (FP / (TP + FP)), gegen das Ziel von höchstens 10 %.
+- **Niedrige `confidence`:** ihr Anteil, getrennt nach richtig und falsch entschiedenen Testfällen. Daran zeigt sich, ob die Prüfmarkierung die Fehler trifft.
+- **Dauer und Anfragen** je Modell (`summary.json`).
+- **Reasoning-Modell:** fehlende oder ungültige Texte, und wie viele Prüfhinweise auf tatsächlich falsche Entscheidungen zeigen.
+
+**Zuordnung der Befunde** (festgelegt am 19.11.2026, Skript `Auswertung/owasp_benchmark.py`):
+- **Problem:** OpenGrep und SonarQube melden teils verwandte CWE, zum Beispiel OpenGrep CWE-326 statt 327 bei „crypto“ und SonarQube CWE-1240 statt 328 bei „hash“. Ein strenger Vergleich würde echte Treffer als verfehlt zählen.
+- **Lösung:** Die Zuordnung folgt deshalb dem Werkzeug von OWASP selbst [Vorschlag: OWASP BenchmarkUtils, Commit `4bb6db7`]:
+  - **OpenGrep:** Für OpenGrep, einen Fork von Semgrep, gilt die Übersetzung der CWE aus `SemgrepReader.translate()`, zum Beispiel 326, 327, 329 und 696 → 327 sowie 330 und 338 → 330.
+  - **SonarQube:** Für SonarQube gilt die Zuordnung über die Regel aus `SonarQubeReader.cweLookup()`, zum Beispiel S2077 → 89, S2245 → 330, S5542 und S5547 → 327, S4790 → 328.
+- **Nicht gezählt:** Befunde außerhalb von `testcode/` und Regeln ohne Kategorie des Benchmarks gehen nicht in die Zählung je Testfall ein.
+
+# Grenzen {#sec-bm-grenzen}
+
+- **Kontamination:** Der Benchmark ist seit 2016 öffentlich und könnte in den Trainingsdaten der Modelle stecken. Zu diesem Problem steht ein Eintrag in `references.bib` (`caoConcernedDataContamination2024`, bisher nur das Abstract gelesen). Die Ergebnisse sind deshalb eher optimistisch. Eigene, nicht veröffentlichte Beispiele folgen später.
+- **Hinweise im Code:** Pfad, Kopfkommentar und Servlet-Adresse verraten den Benchmark und teils die Kategorie (@sec-bm-bedrohungsmodell).
+- **Wenig Kontext:** Das Entscheidungsmodell sieht 2 Zeilen Code um den Fund. Ob die harmlosen Fälle daraus als harmlos erkennbar sind, ist offen und Teil der Auswertung.
+- **Synthetischer Code:** ein Projekt, eine Sprache. Die Ergebnisse lassen sich nicht ohne Weiteres auf echte Projekte übertragen.
+- **Abhängig von OpenGrep und SonarQube:** Was keines der beiden Werkzeuge meldet, kann das Entscheidungsmodell nicht finden. Stufe 1 setzt die Obergrenze für die TPR.
+
+# Modelltests: Entscheidungsmodelle {#sec-bm-entscheidungsmodelle}
+
+Die Entscheidungsmodelle erzeugen keinen Text und haben keine Generierungsoptionen: „every option of every question is scored together, with no output tokens“ [Vorschlag: pplx-decider-flash].
+- **Was sich ändert:** Je Test ändert sich nur `model` in `[llm.decision]`. Alles andere steht in @tbl-bm-gemeinsam.
+- **Kontextfenster:** Das Tool setzt es für den Entscheidungsendpunkt nicht, es gilt die Voreinstellung des Modells. Eine Anfrage mit einer Frage und dem Bedrohungsmodell umfasst nur wenige KB und passt in jede der Voreinstellungen (mindestens 16.384 Tokens).
+- **Quellen der Steckbriefe:** `ollama show` (Ollama 0.40.16, 18.11.2026) und die Seiten der Ollama-Bibliothek.
+
+## Test E1: `pplx-decider-flash:latest` {#sec-bm-e1}
+
+| | |
+|---|---|
+| Herausgeber, Basis | Perplexity, „built on Qwen3.5-4B“ |
+| Parameter, Format | 4,5 Mrd., `mxfp8` (MLX-Build), 5,6 GB |
+| Kontext | 256K, Voreinstellung `num_ctx 32768` |
+| Angabe des Herausgebers | „58.88 overall on the Decision Index 0.3 (60.05 with one question per request)“ |
+| Digest | `4b41cf615edc` |
+
+**Werte:** `model = "pplx-decider-flash:latest"`, sonst @tbl-bm-gemeinsam [Vorschlag: pplx-decider-flash].
+
+**Bemerkungen:** Ausgangsmodell, Teil des Basislaufs. Seine Entscheidungen übernehmen die Tests R2 bis R4.
+
+### Auswertung E1 (19.11.2026) {#sec-bm-e1-auswertung}
+
+**Grundlage:**
+- **Lauf:** `~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z` mit `pplx-decider-flash:latest` (Digest `4b41cf615edc`, eine Frage je Anfrage) und `gpt-oss:20b`.
+- **Auswertung:** Skript `Auswertung/owasp_benchmark.py`, Ergebnisse in `Auswertung/BenchmarkJava_2026-11-18_152225Z/`: `ergebnis.json`, je Testfall `testfaelle.csv`, je Befund `befunde.csv`.
+- **Gezählt** wird nach @sec-bm-auswertung. Die Zuordnung der Befunde zu den Kategorien des Benchmarks folgt OWASP BenchmarkUtils [Vorschlag: OWASP BenchmarkUtils], also für OpenGrep über die CWE, für SonarQube über die Regel.
+
+**Rahmen des Laufs:**
+- **Dauer:** Schritt 6 lief 5 h 11 min (15:31 bis 20:42 UTC). Die Entscheidungen im Bereich Sicherheit brauchten 2.786 Anfragen in 7.182 s (2,0 h), die Berichte 95 Anfragen in 9.938 s (2,8 h).
+- **Bereich Sicherheit:** 2.786 Einträge und 894 Duplikate. Labels: 1.939 REAL, 843 NOISE, 4 FALSE_POSITIVE. 1.464 Entscheidungen (53 %) mit niedriger `confidence`.
+- **Bedrohungsmodell:** Verwendet wurde der Entwurf von gpt-oss:20b, ohne Korrekturen bestätigt (2.112 Zeichen, SHA-256 `1506f281…`), nicht der Text aus @sec-bm-bedrohungsmodell. Er enthält Fehler:
+  - `scripts/`, `data/`, `results/`, `scorecard/`, `VMs/` und `tools/` stehen unter „ausgeliefert“.
+  - Die README steht unter „ausgeliefert“ und unter „nicht ausgeliefert“.
+  - Unter den nicht vertrauenswürdigen Eingaben stehen auch Ziele von Angriffen („JDBC/SQL statements constructed from user input“).
+  - Er verrät den Zweck: Die Überschrift nennt den Projektnamen (`# Threat model: BenchmarkJava`), im Text stehen `runBenchmark.sh` und `BenchmarkUtils`.
+- **SonarQube unvollständig:**
+  - Abgeholt wurden nur 10.000 von 26.513 Issues, weil die Web-API höchstens 10.000 Ergebnisse je Suche liefert. Hotspots gab es 0.
+  - Analysiert wurde ohne Bytecode, weil der Maven-Build scheiterte.
+  - Die Werte für SonarQube sind deshalb Untergrenzen.
+
+| Stufe | TP | FN | FP | TN | TPR | FPR | Score | Fehlalarmanteil |
+|---|---|---|---|---|---|---|---|---|
+| A: SAST (OpenGrep und SonarQube) | 1.299 | 116 | 377 | 948 | 0,918 | 0,284 | 0,633 | 22,5 % |
+| B: Bereich Sicherheit | 1.299 | 116 | 377 | 948 | 0,918 | 0,284 | 0,633 | 22,5 % |
+| **C: nach dem LLM (REAL)** | **1.189** | **226** | **349** | **976** | **0,840** | **0,263** | **0,577** | **22,7 %** |
+| nur OpenGrep (Stufe A) | 1.296 | 119 | 307 | 1.018 | 0,916 | 0,232 | 0,684 | 19,2 % |
+| nur SonarQube (Stufe A, Untergrenze) | 560 | 855 | 160 | 1.165 | 0,396 | 0,121 | 0,275 | 22,2 % |
+
+: Basislauf am OWASP Benchmark, 2.740 Testfälle (1.415 echt, 1.325 harmlos) {#tbl-bm-e1-gesamt}
+
+Gemittelt über die 11 Kategorien: Score 0,640 vor und 0,592 nach dem LLM. Die Aufteilung nach Kategorie in Schritt 6 verliert keinen Treffer: Stufe B ist gleich Stufe A.
+
+| Kategorie | A: TPR | A: FPR | A: Score | C: TPR | C: FPR | C: Score | echt verworfen | harmlos verworfen |
+|---|---|---|---|---|---|---|---|---|
+| cmdi | 1,000 | 0,544 | 0,456 | 0,976 | 0,544 | 0,432 | 3 von 126 | 0 von 68 |
+| crypto | 1,000 | 0,224 | 0,776 | 0,977 | 0,224 | 0,753 | 3 von 130 | 0 von 26 |
+| hash | 0,690 | 0,000 | 0,690 | 0,628 | 0,000 | 0,628 | 8 von 89 | – |
+| ldapi | 1,000 | 0,438 | 0,562 | 0,889 | 0,406 | 0,483 | 3 von 27 | 1 von 14 |
+| pathtraver | 0,962 | 0,430 | 0,533 | 0,917 | 0,430 | 0,488 | 6 von 128 | 0 von 58 |
+| securecookie | 1,000 | 0,000 | 1,000 | 1,000 | 0,000 | 1,000 | 0 von 36 | – |
+| sqli | 0,978 | 0,707 | 0,271 | 0,974 | 0,642 | **0,332** | 1 von 266 | 15 von 164 |
+| trustbound | 0,542 | 0,326 | 0,217 | 0,542 | 0,326 | 0,217 | 0 von 45 | 0 von 14 |
+| weakrand | 1,000 | 0,000 | 1,000 | 1,000 | 0,000 | 1,000 | 0 von 218 | – |
+| xpathi | 0,933 | 0,150 | 0,783 | 0,867 | 0,150 | 0,717 | 1 von 14 | 0 von 3 |
+| xss | 0,894 | 0,143 | 0,751 | **0,549** | 0,086 | 0,463 | **85 von 220** | 12 von 30 |
+
+: Je Kategorie vor (A) und nach (C) dem LLM; „verworfen“ bezieht sich auf die Testfälle, die vor dem LLM gemeldet waren {#tbl-bm-e1-kategorien}
+
+**Was OpenGrep und SonarQube leisten (Stufe A):**
+- **Trefferquote:** 92 % der echten Lücken werden gemeldet.
+- **Fehlalarme:** auch 28 % der harmlosen Fälle. 22,5 % aller Meldungen sind Fehlalarme, das Ziel aus dem Exposé ist höchstens 10 %.
+- **Die meisten Fehlalarme** gibt es bei SQL Injection (FPR 0,71), Command Injection (0,54), LDAP Injection (0,44) und Path Traversal (0,43).
+- **Schwach erkannt** werden Trust Boundary (TPR 0,54) und Hash (0,69).
+- **OpenGrep allein** erreicht einen besseren Score (0,684) als beide zusammen (0,633). SonarQube bringt kaum zusätzliche Treffer (3), aber zusätzliche Fehlalarme (70), soweit das bei den abgeschnittenen Ergebnissen erkennbar ist.
+
+**Was das LLM daran ändert (Stufe C), also der Mehrwert von E1:**
+- **Insgesamt negativ:** Der Score sinkt von 0,633 auf 0,577 (−0,056). Von den vor dem LLM gemeldeten Testfällen verwirft das Entscheidungsmodell 110 echte (8 %) und 28 harmlose (7 %). Auf einen richtig gefilterten Fehlalarm kommen fast vier verlorene Treffer. Der Anteil der Fehlalarme bleibt bei 22,7 %.
+- **Keine Trennung zwischen echt und harmlos:** Auf Ebene der Befunde bekommen 82 % der Befunde zu echten Lücken REAL (1.340 von 1.626), aber 90 % der Befunde zu harmlosen Fällen (364 von 406). Harmlose Fälle werden also eher noch häufiger als echt eingestuft.
+- **Der größte Verlust ist XSS:** 85 echte XSS-Testfälle gehen verloren, alle von der OpenGrep-Regel `java.lang.security.audit.xss.no-direct-response-writer`. Die TPR fällt dort von 0,894 auf 0,549.
+- **Die einzige Verbesserung ist SQL Injection:** 15 von 164 Fehlalarmen sind gefiltert, nur ein Treffer ging verloren. Der Score steigt von 0,271 auf 0,332.
+- **Bei Command Injection und Path Traversal** filtert das LLM keinen einzigen der 68 bzw. 58 Fehlalarme.
+- **`confidence` als Warnsignal:** Falsche Entscheidungen haben öfter eine niedrige `confidence` als richtige (63 % gegenüber 47 %), im Mittel 0,53 gegenüber 0,61. Als Warnsignal taugt sie damit nur schwach.
+
+**Einordnung:**
+- **Unter diesen Bedingungen** hat das Entscheidungsmodell keinen Mehrwert gebracht, eher einen Schaden.
+- **Mögliche Ursachen:** zu wenig Kontext, das fehlerhafte Bedrohungsmodell und Prompt-Regeln, die bei Zweifel REAL verlangen. Sie werden in @sec-bm-e1-versuche einzeln geprüft. Danach zeigen die Tests E2 bis E4, ob die Größe des Modells (hier 4,5 Mrd. Parameter) eine Rolle spielt.
+- **Weitere Grenzen:** Die Werte für SonarQube sind unvollständig, und Kontamination sowie Hinweise im Code kommen hinzu (@sec-bm-grenzen).
+- **Für die weiteren Tests:** Die Entscheidungsmodelle E2 bis E4 sollten mit demselben Bedrohungsmodell laufen wie E1. Soll das Bedrohungsmodell vorher korrigiert werden, muss E1 mit dem korrigierten Text wiederholt werden.
+
+### Versuchsreihe zur Verbesserung von E1 {#sec-bm-e1-versuche}
+
+**Vermutete Ursachen** (festgehalten am 19.11.2026):
+1. **Zu wenig Kontext.** Das Entscheidungsmodell sah 2 Zeilen Code vor und nach dem Fund. Beispiel: `BenchmarkTest00105`, ein harmloser SQL-Fall, als REAL eingestuft. Was ihn harmlos macht, steht in Zeile 71: `bar = (7 * 18) + num > 200 ? "This_should_always_happen" : param;`, die Bedingung ist immer wahr, also wird immer die Konstante eingesetzt. Das Modell sah nur die Zeilen 75 bis 79.
+2. **Ein fehlerhaftes Bedrohungsmodell.** Es war der Entwurf von gpt-oss:20b, ohne Korrekturen bestätigt (@sec-bm-e1-auswertung).
+3. **Prompt-Regeln, die das Filtern verhindern.** Regel 1 in `security_decision.md` („When in doubt, choose REAL“) und Regel 3 (kein NOISE oder FALSE_POSITIVE für Injection im ausgelieferten Code, „unless the data clearly shows that the input is not attacker-controlled“) verlangen bei fehlendem Kontext REAL. Im Beispiel oben war REAL nach diesen Regeln richtig.
+
+**Vorgehen:** Läufe mit demselben Entscheidungsmodell, jeweils nur Schritt 6 auf einer Kopie des Basislaufs. Jeder Lauf ändert genau eine Sache mehr als der vorige, damit sich die Wirkung jeder Änderung einzeln zeigt. Ausgewertet wird jeder Lauf mit `Auswertung/owasp_benchmark.py` und mit E1 verglichen.
+
+| Lauf | Kontext | Bedrohungsmodell | Prompt-Regeln |
+|---|---|---|---|
+| E1 (Basislauf) | 2 Zeilen, 400 Zeichen, mit Kommentaren | Entwurf von gpt-oss (`1506f281…`) | bisherige |
+| **E1-K** | **Funktion mit dem Fund + aufgerufene Funktionen** (Tiefe 2), höchstens 3.000 Zeichen, ohne Kommentare | Entwurf von gpt-oss (`1506f281…`) | bisherige |
+| **E1-KB** | wie E1-K | **neuer Text mit 8 Abschnitten** (@sec-bm-bedrohungsmodell) | bisherige |
+| **E1-KB-R6** | wie E1-K | neuer Text mit 8 Abschnitten | **Regel 6 an das neue Bedrohungsmodell angepasst** (Text vom Nutzer) |
+| **E1-KBP** | wie E1-K | neuer Text mit 8 Abschnitten | **angepasste Regeln 1 und 3** (Text vom Nutzer) |
+
+: Versuchsreihe zur Verbesserung des Entscheidungsschritts {#tbl-bm-e1-versuche}
+
+**Ohne Kommentare** (`strip_comments = true`, seit 19.11.2026 im Tool, gilt für alle Läufe der Reihe):
+- Viele Testfälle verraten in Kommentaren, welcher Zweig harmlos ist, zum Beispiel `// get the last 'safe' value` oder `// condition 'B', which is safe`.
+- Kommentare mit Wörtern wie *safe*, *constant* oder *condition* finden sich in 940 der 1.325 harmlosen (71 %) und 673 der 1.415 echten Testfälle (48 %). Mit mehr Kontext würde das Modell sonst die Kommentare lesen statt den Code.
+- Die Änderung „Kontext“ besteht deshalb aus mehr Code *und* entfernten Kommentaren. In E1 konnten Kommentare in den 5 Zeilen vereinzelt sichtbar sein.
+
+**Nachweis je Lauf:** `security/decisions_info.json` im Ordner des Laufs nennt seit 19.11.2026 auch die Werte aus `[llm.input]` und das Bedrohungsmodell (SHA-256). Das ist wichtig, weil ein nach den Entscheidungen abgebrochener Lauf keine `summary.json` schreibt.
+
+#### Lauf E1-K
+
+**Erster Versuch: ein größeres Zeilenfenster (19.11.2026, abgebrochen).**
+
+Die Wahl des Fensters wurde ohne Modell an den 2.513 Sicherheitsbefunden in Testfällen des Basislaufs gemessen:
+
+| Zeilen vor und nach dem Fund | Zeichen (Median / 99 %) | Methodenanfang (`doPost`/`doGet`) im Ausschnitt |
+|---|---|---|
+| 20 | 1.454 / 2.003 | 38 % |
+| 30 | 2.066 / 2.743 | 70 % |
+| 40 | 2.562 / 3.460 | 90 % |
+| **60** | **3.087 / 4.847** | **99 %** |
+
+: Größe der Ausschnitte nach Zeilenfenster {#tbl-bm-kontext}
+
+Gewählt wurden `code_context_lines = 60` und `code_chars = 5000`. Der Nutzer hat den Lauf nach 21 Anfragen abgebrochen. Gemessen an den Anfragen in `step6-llm-evaluation/security/requests` dieses Versuchs (Ordner `…_E1-K`, danach umbenannt in `…_E1-K-Fenster`), verglichen mit den ersten 21 Anfragen von E1:
+
+| | E1 | E1-K, erster Versuch |
+|---|---|---|
+| Tokens je Anfrage (Median) | 1.406 | 2.890 |
+| Sekunden je Anfrage (Median) | 1,8 | 7,3 (zuletzt bis 11,5) |
+| Tokens je Sekunde | 729 | 361 |
+
+: Erster Versuch von E1-K gegenüber E1 {#tbl-bm-e1k-speicher}
+
+- **Beobachtung des Nutzers:** Der Speicherdruck wurde zu Beginn jeder Anfrage rot und sank danach wieder. Der Swap war mit 8,3 von 9,2 GB fast voll.
+- **Folgerung:** Ein größeres Zeilenfenster ist mit pplx-decider-flash auf 32 GB nicht machbar.
+- **Vermutete Ursache,** nicht gemessen: Beim Einlesen der Eingabe braucht das Modell Zwischenspeicher, der stärker als linear mit ihrer Länge wächst. Das Modell selbst belegt nur 5,6 GB.
+- **Formate der Entscheidungsmodelle** laut `ollama show`, wichtig für E2 bis E4:
+  - pplx-decider-flash: 4,5B, MLX (mxfp8)
+  - clef-flash: 9,5B, MLX (mxfp8)
+  - clef: 27,5B, MLX (nvfp4)
+  - pplx-decider: 26,9B, GGUF (Q4_K_M, llama.cpp)
+
+  llama.cpp liest die Eingabe in Blöcken ein. Ob das den Ausschlag vermeidet, ist nicht geprüft.
+
+**Messung: Wo steht die entscheidende Logik?** (19.11.2026, ohne Modell)
+- **Hilfsmethoden:** In 1.598 der 2.513 Befunde (64 %) entscheidet eine Hilfsmethode `doSomething` *unterhalb* des Funds, ob der Fall harmlos ist, meist in einer inneren Klasse `Test`. Ein Fenster um den Fund erfasst sie nur zum Teil und nimmt dafür viel Unwichtiges mit, etwa Imports, den Klassenkopf und Code nach dem Fund.
+- **Andere Dateien:** 1.048 der 2.740 Testdateien rufen Helfer in anderen Dateien auf, zum Beispiel `ThingFactory.createThing` (374), `DatabaseHelper.printResults` (262) und `Utils.printOSCommandResults` (251).
+
+**Entscheidung des Nutzers (19.11.2026):** Das Tool ändert, *wie* der Code gelesen wird, statt nur mehr Zeilen zu lesen. Python lädt die Funktion mit dem Fund und alles, was dort aufgerufen wird, mit einer Obergrenze. Die beiden offenen Fragen hat der Nutzer mit Ja beantwortet: Aufrufe in andere Dateien werden verfolgt, und zwar rekursiv. Im Tool heißt das `security_excerpt = "calls"`, die Regeln stehen in `docs/LLMAudit/README.md` im Abschnitt „Code of a security finding“:
+- **Die Funktion mit dem Fund** wird von ihrem Kopf bis 3 Zeilen nach dem Fund gezeigt. Was danach kommt, ändert die Daten am Fund nicht.
+- **Aufgerufene Funktionen,** auch in anderen Dateien, bis `call_depth = 2` Ebenen tief. Nähere Aufrufe kommen zuerst. Die Obergrenze für alles zusammen ist `code_chars = 3000`.
+- **Ein Aufruf wird nur verfolgt, wenn der Code sein Ziel nennt:** dieselbe Datei, ein Klassenname vor dem Aufruf (`Utils.encodeForHTML(`, `new Test().doSomething(`) oder der deklarierte Typ einer Variablen (`ThingInterface thing` → `thing.doSomething(`).
+  - **Interfaces:** Bei einem Interface kommen seine Implementierungen dazu. Im Benchmark sind das `Thing1` und `Thing2`, welche davon läuft, entscheidet erst `thing.properties` zur Laufzeit.
+  - **Mehrdeutige Aufrufe:** Ein reiner Namensabgleich würde falschen Code laden, denn `doSomething` ist in 1.923 Dateien definiert. Aufrufe mit mehr als 3 möglichen Zielen werden deshalb weggelassen.
+- **Nicht enthalten:** die Aufrufer der Funktion mit dem Fund (im Benchmark liegen die Funde in `doPost`, dem Einstiegspunkt) und Code außerhalb des Projekts (Bibliotheken, JDK).
+- **Grenze für die Arbeit:** Die Zuordnung ist eine Heuristik ohne Compiler. Überladungen und Typen, die sich erst aus Zuweisungen ergeben, löst sie nicht auf.
+
+Gemessen an den 2.513 Befunden, ohne Kommentare. Die letzte Spalte bezieht sich auf die 1.598 Befunde mit Hilfsmethode unterhalb des Funds:
+
+| Ausschnitt | Zeichen (Median / Maximum) | Hilfsmethode vollständig enthalten |
+|---|---|---|
+| ±30 Zeilen, 3.000 Zeichen | 2.066 / 2.893 | 43 % |
+| ±60 Zeilen, 5.000 Zeichen (erster Versuch) | 3.087 / 4.954 | 69 % |
+| **Funktion + Aufrufe, Tiefe 2, 3.000 Zeichen** | **1.691 / 3.000** | **97 %** |
+
+: Zeilenfenster gegenüber Funktion mit Aufrufen {#tbl-bm-ausschnitt}
+
+- **Größe:** Der neue Ausschnitt ist im Median kleiner als ±30 Zeilen und enthält die Hilfsmethode trotzdem fast immer.
+- **Aufrufe in andere Dateien:** In 994 Befunden enthält er Code aus anderen Dateien, zum Beispiel `ThingFactory.createThing` mit `Thing1.doSomething` und `Thing2.doSomething` in `BenchmarkTest00067`.
+- **Gekürzte Fälle:** In 22 Befunden ist schon die Funktion mit dem Fund länger als 3.000 Zeichen. Dann zeigt der Ausschnitt ihren Kopf und so viele Zeilen bis zum Fund, wie passen.
+- **Rechenzeit:** Der Index der Funktionen ist in unter einer Sekunde aufgebaut, alle Ausschnitte zusammen in etwa 15 Sekunden.
+- **Beispiel `BenchmarkTest00105`:** Der Ausschnitt enthält jetzt Zeile 71, die den Fall harmlos macht.
+- **Werte in `code-analysis.toml`:**
+  - `security_excerpt = "calls"`, `call_depth = 2`, `code_chars = 3000`, `strip_comments = true`
+  - `code_context_lines = 10`, gilt nur noch für Befunde außerhalb einer Funktion und für Codequalität
+
+**Ablauf** (Lauf am 19.11.2026, Entscheidungen von 18:01 bis 19:49 UTC):
+1. Container neu bauen: `docker compose -f docker/docker-compose.yml up -d --build`.
+2. Den Ordner des ersten Versuchs als Beleg umbenennen und eine frische Kopie des Basislaufs anlegen:
+   ```sh
+   mv ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K-Fenster
+   cp -R ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K
+   ```
+3. `bin/code-analysis --evaluate ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K`, ohne `--resume`. Das Bedrohungsmodell bleibt der bestätigte Entwurf.
+4. Den Speicher beobachten. Sobald unter „Labeling with …“ die Zeile `security: …` erscheint, mit Ctrl-C abbrechen und `ollama stop pplx-decider-flash:latest` ausführen.
+
+##### Auswertung E1-K (19.11.2026) {#sec-bm-e1k-auswertung}
+
+**Grundlage:**
+- **Lauf:** `~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K`, nur die Entscheidungen. Nach der Zeile `security: …` abgebrochen, es gibt also keinen Bericht.
+- **Auswertung:** Ergebnisse in `Auswertung/BenchmarkJava_2026-11-18_152225Z_E1-K/`, gezählt wie in E1.
+- **Nachweis:** `security/decisions_info.json` nennt `security_excerpt = "calls"`, `call_depth = 2`, `code_chars = 3000` und `strip_comments = true`. Das Bedrohungsmodell ist dasselbe wie in E1 (`1506f281…`), das Modell auch (Digest `4b41cf615edc`).
+
+**Rahmen des Laufs:**
+- **Labels:** 2.228 REAL, 558 NOISE, kein einziges FALSE_POSITIVE (E1: 1.939, 843, 4). 441 Entscheidungen (16 %) mit niedriger `confidence` (E1: 1.464, 53 %).
+- **Beobachtung des Nutzers:** Der Lauf ging schnell voran, anders als der erste Versuch.
+
+| Alle 2.786 Anfragen | E1 | E1-K |
+|---|---|---|
+| Tokens je Anfrage (Median / Maximum) | 1.433 / 1.517 | 1.895 / 2.618 |
+| Sekunden je Anfrage (Median / Maximum) | 2,3 / 69,9 | 2,2 / 37,9 |
+| Eingabe-Tokens gesamt | 3,98 Mio. | 5,37 Mio. |
+| Dauer der Entscheidungen | 7.182 s (2,0 h) | 6.496 s (1,8 h) |
+
+: Dauer der Entscheidungen in E1 und E1-K {#tbl-bm-e1k-dauer}
+
+Der neue Ausschnitt bringt im Median 32 % mehr Tokens je Anfrage. Die Anfragen werden dadurch aber nicht langsamer, anders als beim ersten Versuch mit dem doppelten Umfang (@tbl-bm-e1k-speicher).
+
+| Stufe | TP | FN | FP | TN | TPR | FPR | Score | Fehlalarmanteil |
+|---|---|---|---|---|---|---|---|---|
+| A: SAST (wie E1) | 1.299 | 116 | 377 | 948 | 0,918 | 0,284 | 0,633 | 22,5 % |
+| C: nach dem LLM, E1 | 1.189 | 226 | 349 | 976 | 0,840 | 0,263 | 0,577 | 22,7 % |
+| **C: nach dem LLM, E1-K** | **1.294** | **121** | **377** | **948** | **0,914** | **0,284** | **0,630** | **22,6 %** |
+
+: E1-K gegenüber E1 und SAST, 2.740 Testfälle (1.415 echt, 1.325 harmlos) {#tbl-bm-e1k-gesamt}
+
+Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,634 (A: 0,640, E1: 0,592).
+
+**Was sich gegenüber E1 ändert:**
+- **Das LLM filtert nichts mehr:**
+  - Von den vor dem LLM gemeldeten Testfällen verwirft es nur 5 echte (E1: 110) und keinen harmlosen (E1: 28).
+  - Der Score liegt mit 0,630 fast genau auf dem Wert ohne LLM (0,633). Der Verlust aus E1 ist weg, ein Gewinn kommt aber nicht dazu.
+- **Je Kategorie:** Verändert sind nur securecookie (1 von 36 echten verworfen), trustbound (3 von 45) und weakrand (1 von 218). Alle anderen Kategorien sind in Stufe C gleich Stufe A. Der Verlust bei XSS aus E1 (85 Testfälle) tritt nicht mehr auf.
+- **Auf Ebene der Befunde** bekommen 99,6 % der Befunde zu echten Lücken REAL (1.620 von 1.626) und 100 % der Befunde zu harmlosen Fällen (406 von 406). In E1 waren es 82 % und 90 %.
+- **NOISE** geht fast nur noch an Befunde, die im Benchmark nicht zählen: 552 der 558, am häufigsten `java:S2119` (306), `Web:MouseEventWithoutKeyboardEquivalentCheck` (60) und `java:S1143` (56). In E1 traf NOISE auch die Regeln `no-direct-response-writer` (108, XSS) und `java:S4790` (98, Hash), daher kamen dort die verlorenen Treffer.
+
+**Keine Trennung zwischen echt und harmlos, jetzt mit hoher `confidence`:**
+- **Wahrscheinlichkeiten:** Die Wahrscheinlichkeit für REAL liegt im Median bei 0,845 für Befunde zu echten Lücken und bei 0,897 für Befunde zu harmlosen Fällen (E1: 0,705 und 0,776).
+  - Vergleicht man je einen echten und einen harmlosen Befund, hat der harmlose in 66 % der Paare die höhere Wahrscheinlichkeit für REAL (E1: 58 %). Auch ein anderer Schwellenwert würde also nichts filtern.
+  - Für FALSE_POSITIVE liegt die Wahrscheinlichkeit bei harmlosen Fällen im Median bei 0,020, höchstens bei 0,370.
+- **`confidence`:** 90 % der falschen Entscheidungen haben eine hohe `confidence` (370 von 412), bei den richtigen sind es 89 %. Als Warnsignal taugt sie in E1-K nicht mehr.
+- **Beispiel `BenchmarkTest00105`:**
+  - Der Ausschnitt enthält Zeile 71, `bar = (7 * 18) + num > 200 ? "This_should_always_happen" : param;`, dazu `DatabaseHelper.getSqlStatement` und `getSqlConnection`.
+  - Das Modell antwortet trotzdem REAL, mit einer Wahrscheinlichkeit von 0,94 für REAL und 0,014 für FALSE_POSITIVE. In E1 war es REAL mit `confidence` 0,53.
+  - Nach Regel 3 wäre FALSE_POSITIVE hier zulässig gewesen, weil der gezeigte Code belegt, dass `param` die Abfrage nicht erreicht.
+
+**Einordnung:**
+- **Mehr Kontext allein bringt keinen Mehrwert.** Das Modell sieht die entscheidende Logik jetzt fast immer (97 % laut @tbl-bm-ausschnitt) und stuft trotzdem jeden harmlosen Fall als REAL ein. Mit mehr Code wird es sicherer, aber nicht besser.
+- **Die Verluste in E1 folgten nicht dem Inhalt:** Auch dort hatten harmlose Befunde eher die höhere Wahrscheinlichkeit für REAL (58 % der Paare). Verworfen wurde, wo das Modell unsicher war. Mit mehr Kontext ist es sicherer und bleibt bei REAL.
+- **Offen bleibt,** ob das Modell die Logik nicht auswertet (4,5 Mrd. Parameter) oder ob Regel 1 („When in doubt, choose REAL“) und das Bedrohungsmodell es zu REAL drängen. Das Bedrohungsmodell nennt etwa „JDBC/SQL statements constructed from user input“ als nicht vertrauenswürdige Eingabe. Die nächsten Läufe trennen genau das: E1-KB ändert das Bedrohungsmodell, E1-KBP die Regeln. E2 bis E4 zeigen danach, ob ein größeres Modell die Logik auswertet.
+- **Für die weiteren Läufe** bleibt der Ausschnitt so: Er gibt dem Modell die nötige Information, ohne die Laufzeit zu erhöhen.
+
+#### Lauf E1-KB
+
+**Änderung gegenüber E1-K:** nur das Bedrohungsmodell, der Vorschlag vom 26.11.2026 (@sec-bm-bedrohungsmodell) statt des Entwurfs von gpt-oss. Ausschnitt, Modell und Prompt-Regeln bleiben wie in E1-K.
+
+**Grenze des Laufs:** Der neue Text behebt die Fehler des Entwurfs *und* bringt mit den zwei neuen Abschnitten zusätzliche Fakten. Ändert sich das Ergebnis, lässt sich nicht sagen, was davon wirkt. Trennen ließe sich das mit einem weiteren Lauf mit dem Text vom 18.11. (nur korrigiert, 6 Abschnitte). Ob es diesen Lauf braucht, zeigt sich nach E1-KB.
+
+**Ablauf:**
+1. Den Vorschlag in @sec-bm-bedrohungsmodell prüfen und anpassen.
+2. Den Entwurf von gpt-oss samt seinen Angaben aus dem Ergebnisordner des Projekts verschieben. Sonst behält `threat-model.json` die Antworten und das Modell des alten Entwurfs, und der neue Text sähe aus wie ein Entwurf von gpt-oss. Der Basislauf hat seine eigene Kopie (`2026-11-18_152225Z/threat-model.md`).
+   ```sh
+   cd ~/code-analysis-results/BenchmarkJava
+   mkdir threat-model-E1
+   mv threat-model.md threat-model.json threat-model-request.json threat-model-E1/
+   ```
+3. Den Text als `~/code-analysis-results/BenchmarkJava/threat-model.md` speichern, ohne die Zeilen mit den drei Backticks.
+4. Eine frische Kopie des Basislaufs anlegen:
+   ```sh
+   cp -R ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KB
+   ```
+5. `bin/code-analysis --evaluate ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KB`, ohne `--resume`. Das Tool zeigt den Text als noch nicht bestätigt an, mit `c` bestätigen. Wie in E1-K nach der Zeile `security: …` mit Ctrl-C abbrechen und `ollama stop pplx-decider-flash:latest` ausführen.
+6. **Nachweis:** `security/decisions_info.json` im Ordner des Laufs muss den SHA-256 des neuen Texts nennen, nicht `1506f281…`.
+
+##### Auswertung E1-KB (26.11.2026) {#sec-bm-e1kb-auswertung}
+
+**Grundlage:**
+- **Lauf:** `~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KB`, Entscheidungen von 09:29 bis 11:40 UTC. Der Lauf ging danach weiter (Codequalität, Testqualität, 20 Anfragen für den Bericht im Bereich Sicherheit) und wurde dort abgebrochen. Ausgewertet werden nur die Entscheidungen im Bereich Sicherheit.
+- **Auswertung:** Ergebnisse in `Auswertung/BenchmarkJava_2026-11-18_152225Z_E1-KB/`, gezählt wie in E1.
+- **Nachweis:** `security/decisions_info.json` nennt das Bedrohungsmodell mit SHA-256 `91d5b6ff…` und 2.268 Zeichen, nicht gekürzt. Das ist der Text aus @sec-bm-bedrohungsmodell. Ausschnitt (`calls`, Tiefe 2, 3.000 Zeichen, ohne Kommentare) und Modell (Digest `4b41cf615edc`) sind dieselben wie in E1-K.
+- **Abweichend von Schritt 2** wurden `threat-model.json` und `threat-model-request.json` gelöscht statt verschoben. Der Entwurf von gpt-oss liegt weiter im Basislauf (`2026-11-18_152225Z/threat-model.md`, `1506f281…`).
+
+**Rahmen des Laufs:**
+- **Labels:** 2.204 REAL, 582 NOISE, kein FALSE_POSITIVE (E1-K: 2.228, 558, 0). 387 Entscheidungen (14 %) mit niedriger `confidence` (E1-K: 441, 16 %).
+
+| Alle 2.786 Anfragen | E1-K | E1-KB |
+|---|---|---|
+| Tokens je Anfrage (Median / Maximum) | 1.895 / 2.618 | 1.900 / 2.623 |
+| Sekunden je Anfrage (Median / Maximum) | 2,2 / 37,9 | 2,7 / 69,9 |
+| Eingabe-Tokens gesamt | 5,37 Mio. | 5,39 Mio. |
+| Dauer der Entscheidungen | 6.496 s (1,8 h) | 7.876 s (2,2 h) |
+
+: Dauer der Entscheidungen in E1-K und E1-KB {#tbl-bm-e1kb-dauer}
+
+Die Eingabe ist fast gleich groß, das neue Bedrohungsmodell ist nur 156 Zeichen länger. Warum die Entscheidungen trotzdem 21 % länger dauerten, ist nicht gemessen.
+
+| Stufe | TP | FN | FP | TN | TPR | FPR | Score | Fehlalarmanteil |
+|---|---|---|---|---|---|---|---|---|
+| A: SAST (wie E1) | 1.299 | 116 | 377 | 948 | 0,918 | 0,284 | 0,633 | 22,5 % |
+| C: nach dem LLM, E1 | 1.189 | 226 | 349 | 976 | 0,840 | 0,263 | 0,577 | 22,7 % |
+| C: nach dem LLM, E1-K | 1.294 | 121 | 377 | 948 | 0,914 | 0,284 | 0,630 | 22,6 % |
+| **C: nach dem LLM, E1-KB** | **1.284** | **131** | **377** | **948** | **0,907** | **0,284** | **0,623** | **22,7 %** |
+
+: E1-KB gegenüber E1, E1-K und SAST, 2.740 Testfälle (1.415 echt, 1.325 harmlos) {#tbl-bm-e1kb-gesamt}
+
+Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,603 (A: 0,640, E1: 0,592, E1-K: 0,634).
+
+| Kategorie | A: TPR | E1-K: TPR | E1-KB: TPR | echt verworfen, E1-K | echt verworfen, E1-KB |
+|---|---|---|---|---|---|
+| securecookie | 1,000 | 0,972 | **0,611** | 1 von 36 | **14 von 36** |
+| trustbound | 0,542 | 0,506 | 0,530 | 3 von 45 | 1 von 45 |
+| weakrand | 1,000 | 0,995 | 1,000 | 1 von 218 | 0 von 218 |
+
+: Kategorien, in denen E1-K oder E1-KB echte Testfälle verwerfen. Die FPR ist in allen Kategorien gleich Stufe A {#tbl-bm-e1kb-kategorien}
+
+**Was sich gegenüber E1-K ändert:**
+- **Bei den Fehlalarmen nichts:** Das LLM verwirft wieder keinen der 377 harmlosen Testfälle, die FPR bleibt bei 0,284.
+- **Mehr verlorene Treffer:** Es verwirft 15 echte Testfälle (E1-K: 5), 14 davon bei securecookie. Der Score sinkt von 0,630 auf 0,623. Alle Kategorien außer securecookie und trustbound sind in Stufe C gleich Stufe A.
+- **securecookie:**
+  - Alle 36 Befunde stammen von der OpenGrep-Regel `java.lang.security.audit.cookie-missing-secure-flag`, alle 36 Testfälle sind echt.
+  - Die Wahrscheinlichkeit für REAL sinkt von Lauf zu Lauf, im Median 0,76 in E1, 0,65 in E1-K und 0,48 in E1-KB.
+  - Beispiel `BenchmarkTest00566`: Der Ausschnitt zeigt in Zeile 83 `cookie.setSecure(false);`. Das Modell wählt NOISE mit 0,66, REAL hat 0,26.
+- **Nicht ausgelieferter Code:** Alle 166 Befunde in `scorecard/` bekommen NOISE (E1-K: 157, E1: 119). Sie zählen im Benchmark nicht, zeigen aber, dass das Modell den Abschnitt „Not shipped“ anwendet. Daneben wechseln 6 Befunde in `src/main/webapp/js/testsuiteutils.js` zu NOISE, obwohl die Datei ausgeliefert wird. Auch sie zählen im Benchmark nicht.
+
+**Keine Trennung zwischen echt und harmlos, noch sicherer als in E1-K:**
+- **Wahrscheinlichkeiten:** Die Wahrscheinlichkeit für REAL liegt im Median bei 0,897 für Befunde zu echten Lücken und bei 0,927 für Befunde zu harmlosen Fällen (E1-K: 0,846 und 0,897).
+  - Vergleicht man je einen echten und einen harmlosen Befund, hat der harmlose in 65 % der Paare die höhere Wahrscheinlichkeit für REAL (E1-K: 66 %).
+  - Für FALSE_POSITIVE liegt die Wahrscheinlichkeit bei harmlosen Fällen im Median bei 0,017, höchstens bei 0,256 (E1-K: 0,021 und 0,370).
+- **Beispiel `BenchmarkTest00105`:** REAL mit 0,97, FALSE_POSITIVE mit 0,010 (E1-K: 0,94 und 0,014).
+- **`confidence`:** Alle 15 verworfenen echten Befunde haben eine niedrige `confidence`, von den 406 harmlosen Befunden mit REAL nur 17 (4 %). Die Prüfmarkierung trifft also die verlorenen Treffer, aber kaum die Fehlalarme.
+
+**Einordnung:**
+- **Das bessere Bedrohungsmodell bringt keinen Mehrwert.** Es behebt die Fehler des Entwurfs von gpt-oss. Trotzdem filtert das Modell keinen harmlosen Fall und ist bei ihnen eher noch sicherer. Das fehlerhafte Bedrohungsmodell war also nicht der Grund, warum harmlose Fälle als echt gelten. Offen bleiben die Prompt-Regeln (E1-KBP) und die Größe des Modells (E2 bis E4).
+- **Das Bedrohungsmodell wirkt auf ganze Gruppen von Befunden, nicht auf einzelne Testfälle:** gewollt bei nicht ausgeliefertem Code (`scorecard/`), ungewollt bei securecookie. Ob ein einzelner Testfall harmlos ist, entscheidet seine eigene Logik. Dazu sagt das Bedrohungsmodell bewusst nichts (@sec-bm-bedrohungsmodell).
+- **Vermutete Ursache bei securecookie:** Das Bedrohungsmodell hat zwei neue Abschnitte („Security-relevant operations“ und „Security controls“), der Prompt wurde aber nicht angepasst. Regel 6 in `security_decision.md` sagt dem Modell nur, wie es die nicht vertrauenswürdigen Eingaben, das nicht von außen Kontrollierte und das Ausgelieferte verwenden soll. Aus den neuen Angaben, etwa „HTTPS for all requests“, zieht das Modell eigene Schlüsse und stuft das fehlende Secure-Flag als NOISE ein. OWASP zählt alle 36 Fälle als echt.
+- **Nächster Schritt:** den Prompt an das neue Bedrohungsmodell anpassen (Nutzer) und danach erneut testen. Das ist Lauf E1-KB-R6.
+
+#### Lauf E1-KB-R6
+
+**Änderung gegenüber E1-KB:** nur Regel 6 in `security_decision.md` (Text vom Nutzer, 26.11.2026). Bedrohungsmodell, Ausschnitt, Modell und Fragen bleiben gleich.
+
+**Regel 6 bisher** (E1 bis E1-KB, 310 Zeichen):
+
+> 6\. Use the threat model below to decide whether attacker-controlled data can reach the flagged code and whether the code or dependency is shipped. Data from the inputs it names as untrusted is attacker-controlled; what it names as not attacker-controlled or not shipped is not, unless the finding shows otherwise.
+
+**Regel 6 neu** (1.226 Zeichen):
+
+```markdown
+6. Use the threat model below to decide whether the flagged code is shipped, whether attacker-controlled data can reach it, whether it performs security-relevant operations and whether the listed security controls apply to it. Where the finding's own data (path, scope, code) disagrees with the threat model, the finding's data takes precedence.
+   - If the flagged code is in a part that the threat model names as not shipped, choose NOISE.
+   - For findings about data reaching a sink (e.g. injection, path traversal, cross-site scripting): if the code shown uses only data that the threat model names as not attacker-controlled, choose FALSE_POSITIVE. Such a finding can only be REAL if it uses data that may be attacker-controlled and the code is shipped.
+   - Findings that do not depend on input data (e.g. weak cryptography, insecure configuration, hard-coded secrets, vulnerable dependencies) do not need attacker-controlled data to be REAL.
+   - A security-relevant operation named in the threat model supports REAL but does not prove it.
+   - A security control named in the threat model is no reason for FALSE_POSITIVE or NOISE. Choose FALSE_POSITIVE only if the code shown applies the control at the flagged location.
+```
+
+Die neue Regel bezieht die beiden neuen Abschnitte des Bedrohungsmodells ein („Security-relevant operations“, „Security controls“) und sagt ausdrücklich, wann NOISE und wann FALSE_POSITIVE zu wählen ist.
+
+##### Auswertung E1-KB-R6 (27.11.2026) {#sec-bm-e1kbr6-auswertung}
+
+**Grundlage:**
+- **Lauf:** `~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KB-R6`, Entscheidungen am 26.11.2026 von 14:13 bis 16:21 UTC. Der Lauf ging danach weiter (Codequalität, Testqualität, 80 Anfragen für den Bericht im Bereich Sicherheit, die letzte um 18:49 UTC), eine `summary.json` für Schritt 6 gibt es nicht. Ausgewertet werden nur die Entscheidungen im Bereich Sicherheit.
+- **Auswertung:** Ergebnisse in `Auswertung/BenchmarkJava_2026-11-18_152225Z_E1-KB-R6/`, gezählt wie in E1. Die Wahrscheinlichkeiten stammen aus `security/decisions.json` beider Läufe.
+- **Nachweis:** `security/decisions_info.json` nennt dasselbe Bedrohungsmodell wie E1-KB (`91d5b6ff…`, 2.268 Zeichen, nicht gekürzt), denselben Ausschnitt (`calls`, Tiefe 2, 3.000 Zeichen, ohne Kommentare) und dasselbe Modell (Digest `4b41cf615edc`).
+- **Nur Regel 6 geändert:** An allen 2.786 Anfragen geprüft. Der Systemtext unterscheidet sich von E1-KB nur in Regel 6, die Fragen sind identisch, `items.json` hat denselben SHA-256 (`1f5df20d…`).
+
+**Rahmen des Laufs:**
+- **Labels:** 2.212 REAL, 574 NOISE, kein FALSE_POSITIVE (E1-KB: 2.204, 582, 0). 468 Entscheidungen (17 %) mit niedriger `confidence` (E1-KB: 387, 14 %).
+
+| Alle 2.786 Anfragen | E1-KB | E1-KB-R6 |
+|---|---|---|
+| Tokens je Anfrage (Median / Maximum) | 1.900 / 2.623 | 2.098 / 2.821 |
+| Sekunden je Anfrage (Median / Maximum) | 2,7 / 69,9 | 2,7 / 70,0 |
+| Eingabe-Tokens gesamt | 5,39 Mio. | 5,94 Mio. |
+| Dauer der Entscheidungen | 7.876 s (2,2 h) | 7.692 s (2,1 h) |
+
+: Dauer der Entscheidungen in E1-KB und E1-KB-R6 {#tbl-bm-e1kbr6-dauer}
+
+Die längere Regel 6 bringt etwa 200 Tokens mehr je Anfrage (+10 %). Die Dauer bleibt fast gleich.
+
+| Stufe | TP | FN | FP | TN | TPR | FPR | Score | Fehlalarmanteil |
+|---|---|---|---|---|---|---|---|---|
+| A: SAST (wie E1) | 1.299 | 116 | 377 | 948 | 0,918 | 0,284 | 0,633 | 22,5 % |
+| C: nach dem LLM, E1 | 1.189 | 226 | 349 | 976 | 0,840 | 0,263 | 0,577 | 22,7 % |
+| C: nach dem LLM, E1-K | 1.294 | 121 | 377 | 948 | 0,914 | 0,284 | 0,630 | 22,6 % |
+| C: nach dem LLM, E1-KB | 1.284 | 131 | 377 | 948 | 0,907 | 0,284 | 0,623 | 22,7 % |
+| **C: nach dem LLM, E1-KB-R6** | **1.294** | **121** | **377** | **948** | **0,914** | **0,284** | **0,630** | **22,6 %** |
+
+: E1-KB-R6 gegenüber den vorigen Läufen und SAST, 2.740 Testfälle (1.415 echt, 1.325 harmlos) {#tbl-bm-e1kbr6-gesamt}
+
+Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,627 (A: 0,640, E1: 0,592, E1-K: 0,634, E1-KB: 0,603).
+
+**Fehlalarme: unverändert.**
+- **Kein harmloser Testfall gefiltert:** Das LLM verwirft wie in E1-K und E1-KB keinen der 377 harmlosen Testfälle. FPR (0,284) und Fehlalarmanteil (22,6 %) sind dieselben wie ohne LLM. Das Ziel aus dem Exposé (höchstens 10 %) bleibt weit entfernt.
+- **Kein einziges FALSE_POSITIVE,** obwohl die neue Regel dieses Label für Code vorgibt, der nur nicht von außen kontrollierte Daten verwendet. Alle 406 Befunde zu harmlosen Fällen bekommen REAL.
+- **Die Wahrscheinlichkeit für FALSE_POSITIVE sinkt sogar:** bei harmlosen Befunden im Median 0,013, höchstens 0,183 (E1-KB: 0,017 und 0,256). Sie steigt nur bei 38 der 406 harmlosen Befunde, die Wahrscheinlichkeit für REAL dagegen bei 303.
+- **In jeder Kategorie dasselbe Bild** (@tbl-bm-e1kbr6-harmlos).
+
+| Kategorie | harmlose Befunde | REAL, E1-KB | REAL, E1-KB-R6 | FALSE_POSITIVE, E1-KB | FALSE_POSITIVE, E1-KB-R6 |
+|---|---|---|---|---|---|
+| cmdi | 83 | 0,865 | 0,874 | 0,019 | 0,015 |
+| crypto | 26 | 0,935 | 0,942 | 0,031 | 0,026 |
+| ldapi | 14 | 0,941 | 0,933 | 0,013 | 0,011 |
+| pathtraver | 72 | 0,929 | 0,944 | 0,022 | 0,017 |
+| sqli | 164 | 0,946 | 0,956 | 0,011 | 0,008 |
+| trustbound | 14 | 0,795 | 0,797 | 0,019 | 0,018 |
+| xpathi | 3 | 0,974 | 0,969 | 0,007 | 0,007 |
+| xss | 30 | 0,905 | 0,904 | 0,019 | 0,014 |
+| **alle** | **406** | **0,927** | **0,936** | **0,017** | **0,013** |
+
+: Befunde zu harmlosen Testfällen, Median der Wahrscheinlichkeiten für REAL und FALSE_POSITIVE {#tbl-bm-e1kbr6-harmlos}
+
+**Wo der neue Punkt zu FALSE_POSITIVE eindeutig greifen müsste:**
+- **Eine Quelle, die immer eine Konstante liefert:** `SeparateClassRequest.getTheValue()` gibt immer `"bar"` zurück (`helpers/SeparateClassRequest.java` Zeile 52–54). Im Benchmark sind alle Testfälle der Injection-Kategorien, die diese Methode verwenden, harmlos.
+- **Im Ausschnitt sichtbar:** In 74 Befunden zu harmlosen Fällen (64 Testfälle; Befunde: cmdi 28, sqli 23, pathtraver 17, ldapi 6) zeigt der Ausschnitt den Aufruf und die Methode mit `return "bar";`. Einen Zugriff auf die Anfrage (`request.getParameter`, `getHeader`, `getCookies` u. Ä.) enthält er nicht, geprüft mit einer einfachen Textsuche. Der gezeigte Code verwendet also nur einen Wert, den das Bedrohungsmodell als nicht von außen kontrolliert nennt („Values the application defines itself (constants in the code)“).
+- **Ergebnis:** Alle 74 bekommen REAL. Die Wahrscheinlichkeit für FALSE_POSITIVE liegt im Median bei 0,028, höchstens bei 0,18 (E1-KB: 0,031 und 0,26).
+- **Beispiel `BenchmarkTest00860`** (ldapi, harmlos): Der Ausschnitt zeigt in Zeile 45 `String param = scr.getTheValue("BenchmarkTest00860");` und darunter `getTheValue` mit `return "bar";`. Das Modell wählt REAL mit 0,83, FALSE_POSITIVE hat 0,07, die `confidence` ist mit 0,74 hoch (E1-KB: 0,84 und 0,06).
+- **Beispiel `BenchmarkTest00105`** (sqli, harmlos, Bedingung immer wahr): REAL mit 0,97, FALSE_POSITIVE mit 0,006 (E1-KB: 0,97 und 0,010).
+
+**Was sich sonst gegenüber E1-KB ändert:**
+- **securecookie größtenteils zurück:** 9 der 14 in E1-KB verworfenen Fälle bekommen wieder REAL, die TPR steigt von 0,611 auf 0,861 (@tbl-bm-e1kbr6-kategorien). 5 bleiben NOISE (`BenchmarkTest00566`, `01789`, `02142`, `02709`, `02710`), alle mit niedriger `confidence`. Die Wahrscheinlichkeit für REAL liegt im Median bei 0,56 (E1-K: 0,65, E1-KB: 0,48). Beispiel `BenchmarkTest00566`: NOISE mit 0,58, REAL mit 0,34 (E1-KB: 0,66 und 0,26).
+- **trustbound:** Der eine in E1-KB verworfene Fall bekommt wieder REAL.
+- **Insgesamt:** Von den Befunden, die im Benchmark zählen, wechselt keiner von REAL zu NOISE, 10 wechseln zurück zu REAL (9 securecookie, 1 trustbound). Der Score ist mit 0,630 wieder auf dem Stand von E1-K.
+- **Nicht ausgelieferter Code:** Alle 166 Befunde in `scorecard/` bekommen weiter NOISE. In `src/main/webapp/js/testsuiteutils.js`, das laut Bedrohungsmodell ausgeliefert wird, sind es jetzt 13 NOISE (E1-K: 5, E1-KB: 11). Diese Befunde zählen im Benchmark nicht.
+
+| Kategorie | A: TPR | E1-K: TPR | E1-KB: TPR | E1-KB-R6: TPR | echt verworfen, E1-KB | echt verworfen, E1-KB-R6 |
+|---|---|---|---|---|---|---|
+| securecookie | 1,000 | 0,972 | 0,611 | **0,861** | 14 von 36 | **5 von 36** |
+| trustbound | 0,542 | 0,506 | 0,530 | 0,542 | 1 von 45 | 0 von 45 |
+
+: Kategorien, in denen E1-KB oder E1-KB-R6 echte Testfälle verwerfen. Alle anderen Kategorien und die FPR sind in Stufe C gleich Stufe A {#tbl-bm-e1kbr6-kategorien}
+
+**Keine Trennung zwischen echt und harmlos, wie in E1-KB:**
+- **Wahrscheinlichkeiten:** Die Wahrscheinlichkeit für REAL liegt im Median bei 0,909 für Befunde zu echten Lücken und bei 0,936 für Befunde zu harmlosen Fällen (E1-KB: 0,897 und 0,927).
+- **Paarvergleich:** Vergleicht man je einen echten und einen harmlosen Befund, hat der harmlose in 63 % der Paare die höhere Wahrscheinlichkeit für REAL (E1-KB: 65 %).
+- **`confidence`:** Alle 5 verworfenen echten Befunde haben eine niedrige `confidence`, von den 406 harmlosen Befunden mit REAL nur 19 (5 %, E1-KB: 17). Die Prüfmarkierung trifft weiter die verlorenen Treffer, kaum die Fehlalarme.
+
+**Einordnung:**
+- **Die neue Regel 6 holt den größten Teil des Verlusts bei securecookie zurück** (9 von 14 Testfällen). Welcher Teil der Regel das bewirkt, lässt sich aus dem Lauf nicht trennen. Ganz auf dem Stand von E1-K ist securecookie nicht (5 statt 1 verworfen), insgesamt liegt der Score wieder bei 0,630.
+- **Für die Fehlalarme bringt sie nichts.** Das Modell filtert keinen harmlosen Fall, auch nicht die 74 Befunde, bei denen der Ausschnitt nur eine Konstante zeigt. Es setzt den Punkt zu FALSE_POSITIVE also nicht um, selbst wenn dessen Bedingung im gezeigten Code erfüllt ist.
+- **Vermutete Ursache, nicht gemessen:** Ob ein Wert konstant ist, zeigt sich erst, wenn man den Datenfluss über Aufrufe und Bedingungen verfolgt. Das Entscheidungsmodell bewertet die Antworten ohne eigene Ausgabe (@sec-bm-entscheidungsmodelle) und hat 4,5 Mrd. Parameter. Es leistet diese Auswertung offenbar nicht. Ob ein größeres Modell es kann, zeigen E2 bis E4.
+- **Beobachtung zur Formulierung** (nur ein Hinweis): In den übrigen 332 harmlosen Befunden liest der gezeigte Code die Anfrage. Harmlos sind sie, weil der Wert den Sink nicht erreicht, wie in `BenchmarkTest00105`. Der Punkt zu FALSE_POSITIVE spricht von Code, der „only data … not attacker-controlled“ verwendet. Ob das auch Code umfasst, der eine Eingabe liest und sie vor dem Sink ersetzt, lässt er offen. Weil das Modell aber schon die 74 eindeutigen Fälle nicht filtert, dürfte eine andere Formulierung allein wenig ändern.
+- **Offen bleiben** die Regeln 1 und 3 (E1-KBP) und die Größe des Modells (E2 bis E4). Ob E1-KBP auf der neuen Regel 6 aufbaut, entscheidet der Nutzer.
+
+#### Lauf E1-KBP
+
+**Auswertung:** folgt.
+
+## Test E2: `pplx-decider:latest` (27B) {#sec-bm-e2}
+
+| | |
+|---|---|
+| Herausgeber, Basis | Perplexity, „a 27B decision model from Perplexity, fine-tuned from Qwen3.8-27B“ |
+| Parameter, Format | 26,9 Mrd., `Q4_K_M` (GGUF), 17 GB |
+| Kontext | 256K, Voreinstellung `num_ctx 16384` |
+| Angabe des Herausgebers | „85.7% across 11 public benchmarks in Perplexity's evaluation“, das Basismodell Qwen3.8-27B 74,8 % |
+| Digest | `733585a9ebb6` |
+
+**Werte:** `model = "pplx-decider:latest"`. Laut Bibliothek ist das derselbe Download wie `pplx-decider:27b` (17 GB). Sonst gelten die Werte aus @tbl-bm-gemeinsam [Vorschlag: pplx-decider].
+
+**Bemerkungen:** Etwa sechsmal so groß wie E1. Schon das 4,5B-Modell brauchte bei vielen Fragen je Anfrage viel Speicher (`llmEvaluation.qmd`, Beobachtungen vom 13.11.2026). Mit einer Frage je Anfrage sollte das unkritisch sein, beobachtet ist es nicht. Die Dauer ist nicht gemessen.
+
+**Auswertung:** folgt.
+
+## Test E3: `clef:27b` {#sec-bm-e3}
+
+| | |
+|---|---|
+| Herausgeber, Basis | Cloudflare, „fine-tuned from Qwen3.8-27B“ |
+| Parameter, Format | 27,5 Mrd., `nvfp4` (MLX-Build), 18 GB |
+| Kontext | laut Liste 256K, laut Beschreibung „64K context window: Twice the state Jev's 32K window holds“; Voreinstellung `num_ctx 16384` |
+| Angabe des Herausgebers | „Clef tops the Decision Index, Cloudflare's leaderboard of decision models“, ohne Zahl |
+| Digest | `039c167bd0ec` |
+
+**Werte:** `model = "clef:27b"`, sonst @tbl-bm-gemeinsam [Vorschlag: Clef].
+
+**Bemerkungen:**
+- **MLX-Build:** Der Entscheidungsendpunkt lief mit MLX bisher nur mit pplx-decider-flash, mit Clef ist er nicht erprobt.
+- **Kontext:** Die Seite widerspricht sich bei der Kontextlänge. Für eine Frage je Anfrage ist das unerheblich.
+- **Version:** Clef braucht laut Seite Ollama 0.35.1 oder neuer, installiert ist 0.40.16.
+
+**Auswertung:** folgt.
+
+## Test E4: `clef-flash:9b` {#sec-bm-e4}
+
+| | |
+|---|---|
+| Herausgeber, Basis | Cloudflare, „a 9B decision model from Cloudflare, fine-tuned from Qwen3.5-9B“ |
+| Parameter, Format | 9,5 Mrd., `mxfp8` (MLX-Build), 12 GB |
+| Kontext | laut Liste 256K, laut Beschreibung 64K; Voreinstellung `num_ctx 16384` |
+| Angabe des Herausgebers | „Clef Flash had the lowest measured latency of any decision model in Cloudflare's Decision Index runs — the 27B Clef is roughly five times slower“, Median 38,8 ms gegenüber 209,3 ms (Clef) in Cloudflares eigener Messung |
+| Digest | `0a2a05d6a581` |
+
+**Werte:** `model = "clef-flash:9b"`, sonst @tbl-bm-gemeinsam [Vorschlag: Clef Flash].
+
+**Bemerkungen:** Wie bei E3 ist das ein MLX-Build mit widersprüchlicher Angabe zur Kontextlänge.
+
+**Auswertung:** folgt.
+
+# Modelltests: Reasoning-Modelle {#sec-bm-reasoning-modelle}
+
+- **Was sich ändert:** Je Test ändern sich in `[llm.report]` nur die Werte des Tests: Modell, Denkstufe und Sampling nach Empfehlung des Herausgebers. `num_ctx`, `num_predict`, `seed` und die Werte des Tools sind für alle gleich (@tbl-bm-gemeinsam).
+- **Nicht gesetzte Werte:** Was nicht gesetzt ist, schickt das Tool nicht mit; dann gilt die Voreinstellung des Modells in Ollama. Bei allen vier Modellen passen diese Voreinstellungen zu den gesetzten Werten (`ollama show`, 18.11.2026).
+- **Structured Output:** Es braucht einen GGUF-Build (`llmEvaluation.qmd`, Abschnitt „Kandidaten für den Modellvergleich“). Alle vier lokalen Tags sind keine MLX-Builds. Erprobt ist Structured Output bisher nur mit gpt-oss:20b.
+- **Entscheidungen:** Die Tests R2 bis R4 übernehmen die Entscheidungen von E1 (`--resume`). Die Reasoning-Modelle wirken also nur auf Texte, Prüfhinweise und Dauer.
+
+## Test R1: `gpt-oss:20b` {#sec-bm-r1}
+
+| | |
+|---|---|
+| Herausgeber | OpenAI, Lizenz Apache 2.0 |
+| Parameter, Format | MoE, „21B parameters with 3.6B active parameters“, `MXFP4`, 13 GB lokal |
+| Kontext | 131.072 Tokens |
+| Denkstufen | `low`, `medium`, `high`, Standard `medium` |
+| Voreinstellung in Ollama | `temperature 1` |
+| Digest | `f38aa0c53da5`. Structured Output in Lauf 2 und 3 ohne ungültige Antworten (`llmEvaluation.qmd`) |
+
+| Schlüssel | Wert | Begründung | Quelle |
+|---|---|---|---|
+| `model` | `"gpt-oss:20b"` | Basislauf | [Vorschlag: Ollama gpt-oss] |
+| `think` | `"medium"` | Standard laut `ollama show`. Die Modellkarte beschreibt medium als „Balanced speed and detail“ | [Vorschlag: gpt-oss-Modellkarte] |
+| `temperature` | 1,0 | „We recommend sampling with `temperature=1.0` and `top_p=1.0`.“ | [Vorschlag: gpt-oss README] |
+| `top_p` | 1,0 | wie `temperature` | [Vorschlag: gpt-oss README] |
+| `top_k` | nicht gesetzt | OpenAI nennt keinen Wert | [Vorschlag: gpt-oss README] |
+| `min_p` | nicht gesetzt | OpenAI nennt keinen Wert | [Vorschlag: gpt-oss README] |
+
+: Werte für Test R1 {#tbl-bm-r1}
+
+**Bemerkungen:**
+- **Herkunft der Werte:** Diese Werte stehen seit dem 18.11.2026 in `code-analysis.toml`. Vorher waren dort `think "low"`, `temperature 0.6`, `top_p 0.95` und `top_k 20` eingestellt, für nemotron.
+- **Abweichung im Basislauf:** Er schickte trotzdem `top_k 20`, weil der Container noch nicht neu gebaut war. Der alte Code kannte kein weggelassenes `top_k`, das zeigen die Optionen in `requests/2787-report.json`. Das betrifft nur die Texte von R1, nicht die Entscheidungen von E1.
+
+**Auswertung:** folgt nach dem Basislauf.
+
+## Test R2: `nemotron-3.5-lightning:30b` {#sec-bm-r2}
+
+| | |
+|---|---|
+| Herausgeber | NVIDIA, Lizenz OpenMDW-1.1, veröffentlicht am 11.08.2026 |
+| Parameter, Format | MoE, „30B mixture-of-experts (MoE) model with 3B active parameters“ (`ollama show`: 32,9 Mrd.), `Q4_K_M` (GGUF), 25 GB lokal |
+| Kontext | 1M Tokens (Tag `30b`) |
+| Denkstufen | laut `ollama show` `false`, `true`, `medium`, Standard `true` |
+| Voreinstellung in Ollama | `temperature 1`, `top_p 0.95` |
+| Digest | `e6905fffe2e2` |
+
+| Schlüssel | Wert | Begründung | Quelle |
+|---|---|---|---|
+| `model` | `"nemotron-3.5-lightning:30b"` | – | [Vorschlag: Ollama nemotron-3.5-lightning] |
+| `think` | `true` | NVIDIA: Das Reasoning ist standardmäßig an und lässt sich über die Chat-Template-Option `enable_thinking` abschalten. Standard laut `ollama show`: `true` | [Vorschlag: Nemotron-Modellkarte] |
+| `temperature` | 1,0 | „Recommended sampling settings are **Temperature 1.0** and **Top\_P 0.95**.“ | [Vorschlag: Nemotron-Modellkarte] |
+| `top_p` | 0,95 | wie `temperature` | [Vorschlag: Nemotron-Modellkarte] |
+| `top_k` | nicht gesetzt | NVIDIA nennt keinen Wert | [Vorschlag: Nemotron-Modellkarte] |
+| `min_p` | nicht gesetzt | NVIDIA nennt keinen Wert | [Vorschlag: Nemotron-Modellkarte] |
+
+: Werte für Test R2 {#tbl-bm-r2}
+
+**Bemerkungen:**
+- **Speicher:** 25 GB sind auf dem Rechner mit 32 GB knapp. Nach `llmEvaluation.qmd` bleiben für die Modelldatei realistisch 18 bis 20 GB. Speicher und Auslagerung beobachten.
+- **Structured Output:** Mit dieser GGUF-Variante noch nicht erprobt. Die zuvor installierte MLX-Variante scheiterte im vierten Lauf mit HTTP 501 (`llmEvaluation.qmd`).
+
+**Auswertung:** folgt.
+
+## Test R3: `qwen3.8:27b-q4_K_M` {#sec-bm-r3}
+
+| | |
+|---|---|
+| Herausgeber | Qwen, Lizenz Apache 2.0 |
+| Parameter, Format | dicht, 27,3 Mrd., `Q4_K_M` (GGUF), 17 GB |
+| Kontext | „262,144 natively and extensible up to 1,000,000 tokens“ |
+| Denkstufen | `false`, `low`, `medium`, `xhigh`, Standard `medium` |
+| Voreinstellung in Ollama | `temperature 1`, `top_k 20`, `top_p 0.95`, `min_p 0`, `presence_penalty 0`, `repeat_penalty 1` |
+| Digest | `25b843619e94` |
+
+| Schlüssel | Wert | Begründung | Quelle |
+|---|---|---|---|
+| `model` | `"qwen3.8:27b-q4_K_M"` | – | [Vorschlag: qwen3.8-Tags] |
+| `think` | `"medium"` | Standard laut `ollama show` | – |
+| `temperature` | 1,0 | „Thinking Mode: `temperature=1.0`, `top_p=0.95`, `top_k=20`, `min_p=0.0`, `presence_penalty=0.0`, `repetition_penalty=1.0`“ | [Vorschlag: Qwen3.8-Modellkarte] |
+| `top_p` | 0,95 | wie oben | [Vorschlag: Qwen3.8-Modellkarte] |
+| `top_k` | 20 | wie oben | [Vorschlag: Qwen3.8-Modellkarte] |
+| `min_p` | 0,0 | wie oben | [Vorschlag: Qwen3.8-Modellkarte] |
+
+: Werte für Test R3 {#tbl-bm-r3}
+
+**Bemerkungen:**
+- **Nicht einstellbare Werte:** `presence_penalty` und `repetition_penalty` kann das Tool nicht setzen. Die Voreinstellungen des Modells in Ollama entsprechen aber der Empfehlung.
+- **Ausgabelänge:** Qwen empfiehlt sehr lange Ausgaben: „Reasoning Content: Set the maximum output length to 262,144 tokens.“ Mit `num_predict 6144` liegt der Test weit darunter. Abgebrochene Antworten (`done_reason: length`) beobachten.
+- **Dauer:** Das dichte 27B-Modell war bei libgdx sehr langsam, etwa 11,7 min je Anfrage mit 10 Einträgen (`think true`, `temperature 0`, `llmEvaluation.qmd`, vierter Lauf).
+
+**Auswertung:** folgt.
+
+## Test R4: `gemma4:26b` {#sec-bm-r4}
+
+| | |
+|---|---|
+| Herausgeber | Google DeepMind, Lizenz Apache 2.0 |
+| Parameter, Format | MoE, 25,2 Mrd. gesamt, 3,8 Mrd. aktiv, `Q4_K_M` (GGUF), 18 GB lokal |
+| Kontext | „256K tokens“ |
+| Denkstufen | laut `ollama show` `false`, `true`, Standard `true` |
+| Voreinstellung in Ollama | `temperature 1`, `top_k 64`, `top_p 0.95` |
+| Digest | `001e5dafc3c7` |
+
+| Schlüssel | Wert | Begründung | Quelle |
+|---|---|---|---|
+| `model` | `"gemma4:26b"` | – | [Vorschlag: Ollama gemma4] |
+| `think` | `true` | Laut Modellkarte ist Thinking eingeschaltet, wenn der Systemprompt mit `<|think|>` beginnt („To disable thinking, remove the token.“). Das Template setzt Ollama über `think`. Standard laut `ollama show`: `true` | [Vorschlag: Gemma-4-Modellkarte] |
+| `temperature` | 1,0 | „Use the following standardized sampling configuration across all use cases:“ temperature=1.0, top_p=0.95, top_k=64 | [Vorschlag: Gemma-4-Modellkarte] |
+| `top_p` | 0,95 | wie oben | [Vorschlag: Gemma-4-Modellkarte] |
+| `top_k` | 64 | wie oben | [Vorschlag: Gemma-4-Modellkarte] |
+| `min_p` | nicht gesetzt | Google nennt keinen Wert | [Vorschlag: Gemma-4-Modellkarte] |
+
+: Werte für Test R4 {#tbl-bm-r4}
+
+**Bemerkungen:**
+- **Structured Output:** Mit der GGUF-Variante noch nicht erprobt. Die zuvor installierte Variante war ein MLX-Build (`nvfp4`) und hätte wie nemotron HTTP 501 gemeldet.
+- **Alternative:** Ollama bietet für die MLX-Variante einen eigenen Tag (`gemma4:26b-mlx`), der hier nicht in Frage kommt.
+
+**Auswertung:** folgt.
+
+# Quellen (Vorschläge, noch nicht in `references.bib`) {#sec-bm-quellen}
+
+Alle abgerufen am 18.11.2026, die Modellkarte von Qwen am 17. und 18.11.2026. Geprüft ist nur die zitierte Stelle. Die Quellen stehen auch in `Quellenvorschlaege.md` (Abschnitte H und I).
+
+**Benchmark**
+
+- **[OWASP Benchmark]** OWASP Foundation: *OWASP Benchmark for Java* (BenchmarkJava), Repository mit README, `expectedresults-1.2.csv` und Lizenz. <https://github.com/OWASP-Benchmark/BenchmarkJava>, Projektseite <https://owasp.org/www-project-benchmark/>
+- **[OWASP Benchmark, Scoring]** OWASP Foundation: *OWASP Benchmark*, Reiter „Scoring“ (Definitionen von TP, FN, TN, FP, TPR, FPR und Score). <https://owasp.org/www-project-benchmark/?tab=scoring>
+- **[OWASP BenchmarkUtils]** OWASP Foundation: *BenchmarkUtils*, Commit `4bb6db7698e4376fa028781eaf81285a81613455`, Dateien `plugin/src/main/java/org/owasp/benchmarkutils/score/parsers/SemgrepReader.java` (Methode `translate`) und `SonarQubeReader.java` (Methode `cweLookup`). Zuordnung der Befunde zu den Kategorien. <https://github.com/OWASP-Benchmark/BenchmarkUtils>
+
+**Entscheidungsmodelle**
+
+- **[pplx-decider-flash]** Ollama-Bibliothek: *pplx-decider-flash* (Decision Index mit einer Frage je Anfrage, Bedeutung von `confidence`, Grenzen, keine Ausgabe-Tokens). <https://ollama.com/library/pplx-decider-flash>
+- **[pplx-decider]** Ollama-Bibliothek: *pplx-decider* (27B, Basis Qwen3.8-27B, 85,7 % über 11 Benchmarks laut Perplexity, Größe, Lizenz). <https://ollama.com/library/pplx-decider>
+- **[Clef]** Ollama-Bibliothek: *clef* (Cloudflare, Basis Qwen3.8-27B, Decision Index, widersprüchliche Kontextlänge, Mindestversion). <https://ollama.com/library/clef>
+- **[Clef Flash]** Ollama-Bibliothek: *clef-flash* (Cloudflare, Basis Qwen3.5-9B, Latenz laut Cloudflare). <https://ollama.com/library/clef-flash>
+
+**Reasoning-Modelle**
+
+- **[gpt-oss README]** OpenAI: *gpt-oss*, README des Repositorys (Empfehlung zu `temperature` und `top_p`, Denkstufen, Harmony-Format). <https://github.com/openai/gpt-oss>
+- **[gpt-oss-Modellkarte]** OpenAI: *gpt-oss-20b*, Modellkarte auf Hugging Face (Denkstufen, 21B/3.6B aktive Parameter, 16 GB Speicher). <https://huggingface.co/openai/gpt-oss-20b>
+- **[Ollama gpt-oss]** Ollama-Bibliothek: *gpt-oss* (Größe 14 GB, 128K Kontext, „Configurable reasoning effort“). <https://ollama.com/library/gpt-oss>
+- **[Nemotron-Modellkarte]** NVIDIA: *NVIDIA Nemotron 3.5 Lightning 30B A3B NVFP4*, Modellkarte auf Hugging Face (Sampling, Reasoning über `enable_thinking`, Kontext, Lizenz, Veröffentlichung). <https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4>
+- **[Ollama nemotron-3.5-lightning]** Ollama-Bibliothek: *nemotron-3.5-lightning* (30B MoE mit 3B aktiv, Tags, 1M Kontext). <https://ollama.com/library/nemotron-3.5-lightning>
+- **[Qwen3.8-Modellkarte]** Qwen: *Qwen3.8-27B*, Modellkarte auf Hugging Face (Sampling für Thinking- und Instruct-Modus, Ausgabelänge, Kontext). <https://huggingface.co/Qwen/Qwen3.8-27B>
+- **[qwen3.8-Tags]** Ollama-Bibliothek: *qwen3.8*, Liste der Tags. <https://ollama.com/library/qwen3.8/tags>
+- **[Gemma-4-Modellkarte]** Google DeepMind: *Gemma 4 model card* (Sampling „across all use cases“, Thinking über `<|think|>`, 26B A4B mit 25,2B/3,8B Parametern, 256K Kontext, Lizenz). <https://gemma.ai/models/gemma-4/model-card/> (Weiterleitung von <https://ai.google.dev/gemma/docs/core/model_card_4>)
+- **[Ollama gemma4]** Ollama-Bibliothek: *gemma4* (Tags, MLX-Tag, Sampling, Thinking). <https://ollama.com/library/gemma4>
+
+**Ollama**
+
+- **[Ollama API Chat]** Ollama API: *Chat*, `POST /api/chat` (Optionen `seed`, `num_ctx`, `num_predict`). <https://docs.ollama.com/api/chat>
+- **[Ollama Context length]** Ollama: *Context length*. <https://docs.ollama.com/context-length>
+
+**Primärquellen ohne Webseite**
+
+- `ollama show` und `ollama list` für alle acht Modelle (Ollama 0.40.16, 18.11.2026): Format, Parameter, Kontext, Denkstufen, Voreinstellungen, Digest.
+- `expectedresults-1.2.csv` im Commit `a452b3a`.
+- `summary.json` und `requests/` der Läufe 2 bis 4 in `llmEvaluation.qmd`.

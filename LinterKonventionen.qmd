@@ -22,7 +22,7 @@ Dieses Dokument hält fest, welche Formatter und Linter das Code-Analysis-Tool i
 
 ## Grundsatz der Festlegung
 
-- **Default-Stil:** Für jede Sprache wird der Standardstil eines etablierten Werkzeugs verwendet, mit möglichst wenig eigener Konfiguration. Eigene Abweichungen gibt es nur bei C/C++ (vier clang-format-Optionen und eine feste clang-tidy-Check-Liste).
+- **Default-Stil:** Für jede Sprache wird der Standardstil eines etablierten Werkzeugs verwendet, mit möglichst wenig eigener Konfiguration. Eigene Abweichungen gibt es nur bei C/C++ (vier clang-format-Optionen und eine feste clang-tidy-Check-Liste) und bei C# (Microsofts Modus „Recommended“ der .NET-Analyzer statt ihres Standardmodus, @sec-net-analyzer).
 - **Projektkonfiguration wird ignoriert:** Die Konfigurationsdateien des analysierten Projekts werden immer ignoriert, damit die Ergebnisse verschiedener Projekte vergleichbar sind (siehe @sec-projektkonfiguration).
 - **Sprachversion wird übernommen:** Die Sprachversion des Projekts (Java-Version, Python-Version, C++-Standard) ist keine Konfiguration im Sinne dieses Grundsatzes. Sie wird aus dem Projekt übernommen, weil die Werkzeuge sonst Code falsch lesen oder fehlerhaften Code erzeugen (siehe @sec-ruff-version und @sec-pmd-version).
 - **Geprüfte Arbeitskopie:** Die Formatter verändern Dateien direkt. Schritt 1 nimmt deshalb nur Projekte mit sauberem Git-Arbeitsverzeichnis an, sodass jede Änderung mit `git diff` nachvollzogen und zurückgenommen werden kann.
@@ -53,7 +53,8 @@ Kompilierters Java Script und TS Übersetzungsdateien werden auch ignoriert.
 | Werkzeug | Version | Container-Image |
 |---|---|---|
 | clang-format, clang-tidy | 22.1.8 | Debian 13 mit den LLVM-22-Paketen |
-| .NET SDK (`dotnet format`) | 10.0.403 | `mcr.microsoft.com/dotnet/sdk:10.0` |
+| .NET SDK (`dotnet format`, .NET-Analyzer) | 10.0.403 | `mcr.microsoft.com/dotnet/sdk:10.0` |
+| Maven, Gradle (Build für PMD, getestet am 26.11.2026) | 3.9.16, 9.9.1 auf JDK 21 | `code-analysis/test-java` (`eclipse-temurin:21-jdk-noble`), das Image von Schritt 5 |
 | google-java-format | 2.0.0 auf OpenJDK 21.0.13 | `eclipse-temurin:21-jdk` |
 | PMD | 7.29.0 auf OpenJDK 21.0.13 | `eclipse-temurin:21-jdk` |
 | Checkstyle (nur Vergleich, nicht gewählt) | 14.4.0 | `eclipse-temurin:21-jdk` |
@@ -73,8 +74,8 @@ Die Versionen sind festzuschreiben, weil sich Standardregeln und Standardstile z
 
 | Sprache | Werkzeuge | Befehle (in dieser Reihenfolge) |
 |---|---|---|
-| C# | dotnet format | `dotnet format` (mit ausgeblendeter `.editorconfig`) |
-| Java | google-java-format, PMD | `google-java-format --replace`, dann `pmd check … --use-version java-<Projektversion>` |
+| C# | dotnet format, .NET-Analyzer | `dotnet format`, dann `dotnet build -p:AnalysisMode=Recommended …` auf einer Kopie des Projekts (jeweils mit ausgeblendeter `.editorconfig` und `.globalconfig`) |
+| Java | google-java-format, PMD | `google-java-format --replace`, dann Build einer Kopie mit Maven oder Gradle und `pmd check … --use-version java-<Projektversion> --aux-classpath=…` |
 | JavaScript, TypeScript | Biome | `biome check --write --config-path=<projekt>/.code-analysis-biome.json --vcs-use-ignore-file=true …` |
 | Python | Ruff | `ruff check --fix --isolated --target-version py3X`, dann `ruff format --isolated --target-version py3X` |
 | C, C++ | clang-format, clang-tidy | `clang-format -i --style=…`, dann `clang-tidy … --config=…` (ohne `--fix`) |
@@ -90,7 +91,7 @@ Platzhalter in den Befehlen:
 
 ## Festlegung
 
-`dotnet format`, ausgeführt im Ordner mit der Solution- oder Projektdatei, ohne eigene Konfiguration. Die `.editorconfig`-Dateien des Projekts werden während des Laufs ausgeblendet.
+`dotnet format`, ausgeführt im Ordner mit der Solution- oder Projektdatei, ohne eigene Konfiguration. Danach laufen die .NET-Analyzer des SDK im Modus „Recommended“ beim Build einer Kopie des Projekts (@sec-net-analyzer, seit 26.11.2026). Die `.editorconfig`- und `.globalconfig`-Dateien des Projekts werden während beider Läufe ausgeblendet.
 
 ## Begründung und Belege
 
@@ -110,8 +111,59 @@ Platzhalter in den Befehlen:
 
 ## Grenzen
 
-- **Analyzer-Einstellungen in der Projektdatei bleiben wirksam.** Mit `<AnalysisMode>All</AnalysisMode>` in der `.csproj` machte `dotnet format` aus `public class` ein `internal class` und entfernte ein ungenutztes Feld, auch bei ausgeblendeter `.editorconfig`. Ohne diese Einstellung änderte es nur die Formatierung. Abschalten lässt sich das nur, indem man die Projektdatei verändert.
+- **Analyzer-Einstellungen in der Projektdatei bleiben wirksam.** Mit `<AnalysisMode>All</AnalysisMode>` in der `.csproj` machte `dotnet format` aus `public class` ein `internal class` und entfernte ein ungenutztes Feld, auch bei ausgeblendeter `.editorconfig`. Ohne diese Einstellung änderte es nur die Formatierung. Abschalten lässt sich das nur, indem man die Projektdatei verändert. Das gilt für `dotnet format`; für den Build mit den .NET-Analyzern setzt das Tool die Einstellung auf der Kommandozeile (@sec-net-analyzer).
 - **Projektcode wird ausgeführt.** „dotnet format may restore, compile, and run analyzers from the specified project or solution. Only invoke the tool against trusted code.“ [MS-format] Das Werkzeug läuft deshalb im Container.
+
+## Linter: .NET-Analyzer {#sec-net-analyzer}
+
+### Festlegung
+
+Nach `dotnet format` baut das Tool eine Kopie des Projekts (die Dateien, die Git kennt, so wie `dotnet format` sie hinterlassen hat) im Ausgabeordner, einmal je Solution bzw. Projektdatei:
+
+```bash
+dotnet build <kopie>/<solution oder projekt> --nologo -v q \
+  -p:AnalysisLevel=latest -p:AnalysisMode=Recommended -p:EnableNETAnalyzers=true -p:RunAnalyzersDuringBuild=true \
+  -p:TreatWarningsAsErrors=false -p:WarningsAsErrors= -p:CodeAnalysisTreatWarningsAsErrors=false \
+  -p:CustomAfterMicrosoftCommonTargets=<output>/code-analysis.targets -p:CodeAnalysisSarifDir=<output>/sarif
+```
+
+- **Befunde:** aus den SARIF-Protokollen des Compilers, jeder Befund nur einmal. Übernommen werden nur Microsofts Diagnosen (`CA…`, `CS…`, `IDE…`, `SYSLIB…`).
+- **Ausgelassen und im Bericht gezählt:** Befunde aus Analyzer-Paketen des Projekts (z. B. StyleCop `SA…`), im Code unterdrückte Befunde (`#pragma warning disable`) und Befunde in Dateien, die der Build erzeugt (`bin/`, `obj/`).
+- **Wenn der Build scheitert:** Der Lauf wird als `skipped` vermerkt, mit dem Grund. Es bleibt bei den Ergebnissen von `dotnet format`, wie vor dieser Festlegung.
+
+### Begründung und Belege
+
+- **`dotnet format` ersetzt keinen Linter.** Ohne Konfiguration behebt es nur die Regeln, die standardmäßig als Warnung gelten (@sec-csharp). Microsoft beschreibt den Standardmodus so: „Default mode, where certain rules are enabled as build warnings, certain rules are enabled as Visual Studio IDE suggestions, and the remainder are disabled.“ [MS-msbuild]
+- **Modus „Recommended“.** „More aggressive mode than `Minimum` mode, where more rules are enabled as build warnings.“ [MS-msbuild] Den Regelsatz legt also Microsoft fest, nicht das Tool, wie bei PMDs `quickstart` (@sec-java).
+- **Nicht „All“.** „All rules are enabled as build warnings“ [MS-msbuild]. Im Test (unten) kamen damit Regeln wie `CA1303` dazu („Retrieve the following string(s) from a resource table instead“).
+- **Code-Style-Regeln bleiben aus.** `EnforceCodeStyleInBuild` brachte im Test keinen Befund, denn: „All code style rules that are configured to be warnings or errors will execute on build and report violations.“ [MS-msbuild] Diese Einstellung steht in der `.editorconfig` des Projekts, die ausgeblendet wird.
+- **SARIF.** „The ErrorLog option causes the compiler to output a Static Analysis Results Interchange Format (SARIF) log.“ [MS-errorlog] Das Format ist dasselbe wie bei PMD und Biome.
+- **Kein zusätzliches Werkzeug.** Die Analyzer gehören zum .NET SDK, dessen Version im Image festgeschrieben ist. Geprüft und nicht gewählt wurden JetBrains InspectCode (eigenes, proprietäres Regelwerk), die Roslynator-CLI („The CLI does not include analyzers“, das Projekt muss vorher gebaut sein) und StyleCop.Analyzers (nur Stilregeln, wird als NuGet-Paket ins Projekt eingetragen).
+
+### Testergebnisse
+
+Getestet am 26.11.2026 im Image `code-analysis/lint-dotnet` (SDK 10.0.403).
+
+| Modus | Regeln als Warnung (SDK 10.0.403) | Befunde in der Beispieldatei | neu dazugekommen |
+|---|---|---|---|
+| `Default` | 29 laut [MS-analysis] | 2 | ungenutzte Variable `CS0219`, `throw e;` `CA2200` |
+| `Minimum` | 92 | nicht getestet | |
+| `Recommended` | 145 | 8 | Kultur und Format (`CA1304`, `CA1305`, `CA1311`, `CA1862`), `nameof` (`CA1507`), `ThrowIfNull` (`CA1510`) |
+| `All` | 280 | 14 | u. a. unsicherer Zufall `CA5394`, nicht freigegebener `FileStream` `CA2000`, Literal aus Ressourcentabelle `CA1303` |
+
+: .NET-Analyzer nach Modus; Zahl der Regeln aus den Dateien `analysislevel_10_<modus>.globalconfig` des SDK, für `Default` aus der Dokumentation {#tbl-net-analyzer}
+
+- **Projekteinstellungen.** In einer Solution mit zwei Projekten setzte eine `.csproj` `<AnalysisMode>None</AnalysisMode>` und `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`. Ohne die Eigenschaften des Tools gab es keinen Befund, mit ihnen Befunde, und der Build lief durch. Eigenschaften auf der Kommandozeile setzen sich also gegen die Projektdatei durch.
+- **`WarningsAsErrors`.** Mit `<WarningsAsErrors>CA1305</WarningsAsErrors>` scheiterte der Build mit „error CA1305“. Erst `-p:WarningsAsErrors=` machte daraus wieder eine Warnung.
+- **`.globalconfig`.** Eine `.globalconfig` des Projekts mit `dotnet_diagnostic.CA1304.severity = none` unterdrückte `CA1304` auch mit den Eigenschaften des Tools. Sie wird deshalb ausgeblendet.
+- **Ein Protokoll je Projekt.** Mit `-p:ErrorLog=…/$(MSBuildProjectName).sarif` entstand eine Datei, die wörtlich so hieß: Globale Eigenschaften werden nicht ausgewertet. Über die eigene `.targets`-Datei entstand je Projekt eine Datei.
+- **Unterdrückte Befunde.** Ein mit `#pragma warning disable CA1305` unterdrückter Befund stand im SARIF-Protokoll mit `"suppressions": [{"kind": "inSource", …}]`. Das Tool zählt solche Befunde und übernimmt sie nicht.
+
+### Grenzen
+
+- **Ein Build ist nötig.** Er braucht Netzwerkzugriff für die NuGet-Pakete und führt die Build-Logik des Projekts aus (im Container, wie bei `dotnet format`). Scheitert er, gibt es keine Befunde der Analyzer.
+- **`<NoWarn>` bleibt wirksam.** Überschreiben ließe es sich nur zusammen mit den Einträgen des SDK selbst. Das Tool vermerkt die Fundstelle im Bericht.
+- **Überschneidung mit Schritt 3.** SonarQube baut C#-Projekte ebenfalls und deckt mit eigenen Regeln einen Teil derselben Fälle ab, etwa unsicheren Zufall.
 
 # Java {#sec-java}
 
@@ -120,8 +172,12 @@ Platzhalter in den Befehlen:
 ```bash
 java -jar google-java-format-<version>-all-deps.jar --replace <alle .java-Dateien>
 
+# Build einer Kopie (seit 26.11.2026, @sec-pmd-typen), z. B. mit Maven:
+mvn -B -q -DskipTests compile dependency:build-classpath -Dmdep.outputFile=code-analysis-classpath.txt
+
 pmd check -d <projekt> --exclude <projekt>/target --exclude <projekt>/build \
   -R rulesets/java/quickstart.xml --use-version java-<Projektversion> \
+  --aux-classpath=file:<output>/aux-classpath.txt \
   --no-fail-on-violation --no-cache --no-progress \
   -f sarif -r <output>/pmd.sarif
 ```
@@ -189,9 +245,20 @@ Das Tool liest die Version deshalb aus der Build-Datei:
 - **Build-Ausgaben.** Mit `--exclude` wurde eine Java-Datei unter `target/generated-sources` nicht analysiert.
 - **Lombok.** Private Felder einer mit `@Getter` annotierten Klasse wurden nicht als ungenutzt gemeldet, obwohl die Lombok-Bibliothek fehlte.
 
-### Grenze: Typinformationen
+### Typinformationen: Build einer Kopie {#sec-pmd-typen}
 
-PMD analysiert den Quelltext, ohne das Projekt zu bauen. Ohne die Abhängigkeiten des Projekts im „auxclasspath“ gilt: „Not providing the correct auxClasspath might result in false positives or negatives for some rules“ [PMD-java]. Das Tool baut Java-Projekte in Schritt 2 bewusst nicht. Ein Build bräuchte das passende JDK und Netzwerkzugriff und würde die Build-Plugins des Projekts ausführen.
+PMD liest den Quelltext. Typen aus den Abhängigkeiten kennt es nur über den „auxclasspath“: „Not providing the correct auxClasspath might result in false positives or negatives for some rules“ [PMD-java]. Bis zum 25.11.2026 baute das Tool Java-Projekte in Schritt 2 nicht. Seit dem 26.11.2026 baut es vor PMD eine Kopie des Projekts:
+
+- **Kopie:** die Dateien, die Git kennt, so wie google-java-format sie hinterlassen hat, im Ausgabeordner. Das Projekt selbst wird nicht gebaut.
+- **Build:** mit dem Maven- oder Gradle-Build des Projekts, mit denselben Befehlen wie für SonarQube in Schritt 3 (Maven `compile dependency:build-classpath`, Gradle `classes` und ein Task, der den Klassenpfad schreibt). Tests werden nicht übersetzt. Hat das Projekt einen Wrapper (`mvnw`, `gradlew`), wird er verwendet.
+- **Image:** `code-analysis/test-java` mit JDK 21, Maven und Gradle (das Image von Schritt 5). Das JDK 27 des PMD-Images passt nicht, weil ältere Gradle-Versionen nicht auf dem neuesten JDK laufen.
+- **Klassenpfad für PMD:** die übersetzten Klassen (`target/classes`, `build/classes/java/main`) und die Bibliotheken. Die Klassen des JDK selbst nimmt PMD wie bisher aus dem JDK, auf dem es läuft. Die Warnung, die PMD dazu ausgibt, ist abgeschaltet.
+- **Wenn der Build scheitert** (oder es keinen Maven- oder Gradle-Build gibt): PMD läuft wie bisher ohne Typinformationen, und der Bericht vermerkt das.
+- **Danach** löscht das Tool die Kopie und die Caches der Abhängigkeiten. Die Protokolle des Builds bleiben.
+
+**Test am 26.11.2026** (Maven-Projekt mit Guava als Abhängigkeit): Der Build lief im Image `test-java` durch, PMD bekam den Klassenpfad. Die Befunde waren mit und ohne Klassenpfad dieselben (`MissingOverride` bei einem Guava-Interface, `LooseCoupling` und `UseCollectionIsEmpty` bei `ImmutableList`). Ob der Klassenpfad auf echten Projekten Befunde ändert, ist nicht gemessen.
+
+**Grenzen:** Der Build braucht Netzwerkzugriff und führt die Build-Logik und Plugins des Projekts aus (im Container). Java-Projekte werden damit in Schritt 2 und in Schritt 3 gebaut.
 
 # JavaScript und TypeScript {#sec-biome}
 
@@ -368,15 +435,49 @@ clang-tidy läuft nach clang-format, ohne `--fix` und ohne `--quiet`.
 ```bash
 # C und C++ vor C++11
 clang-tidy datei.c -p build/ \
-  --config="{Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*'}"
+  --config="{Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,readability-*'}"
 
 # C++11 und neuer: zusätzlich modernize-*
 clang-tidy datei.cpp -p build/ \
-  --config="{Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,modernize-*'}"
+  --config="{Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,readability-*,modernize-*'}"
 ```
+
+`readability-*` ist seit dem 26.11.2026 Teil der Liste. Die Tests weiter unten in diesem Abschnitt (ohne `--fix`, Kompilierungsdatenbank, Pilotlauf) liefen noch ohne diese Gruppe.
 
 ### Begründung und Belege
 
+**Belege zur Check-Auswahl** (nachgetragen am 26.11.2026, gemessen mit clang-tidy 22.1.8 im Tool-Image `code-analysis/lint-cpp`):
+
+- **Kein nutzbarer Standard.** Anders als Ruff, Biome oder Clippy bringt clang-tidy 22 keine Standardauswahl an Checks mit.
+  - Die Release Notes von LLVM 22.1.0 nennen unter „Potentially Breaking Changes“: „Removed clang-analyzer-* checks from default checks in clang-tidy.“ und „From now on, users should specify explicitly that they want CSA checks to run in clang-tidy via clang-analyzer-*.“ [LLVM22-RN]
+  - Ohne Konfiguration gibt `clang-tidy --dump-config` nur `Checks: 'clang-diagnostic-*'` aus, also die Warnungen des Compilers. `clang-tidy --list-checks` listet keinen einzigen Check.
+  - **Test:** Eine C-Datei mit `atoi(s)` und `strcpy(buf, s)` ergab ohne `-checks` keinen Befund.
+    - Mit der Liste ohne `readability-*` kamen zwei Befunde: `[bugprone-unchecked-string-to-number-conversion,cert-err34-c]` für `atoi` und `[clang-analyzer-security.insecureAPI.strcpy]` mit „CWE-119“ für `strcpy`.
+    - Mit `readability-*` kamen drei dazu: zweimal `readability-identifier-length` („parameter name 's' is too short, expected at least 3 characters“, ebenso für `x`) und einmal `readability-magic-numbers` für die `8` in `char buf[8]`.
+- **Gruppen der Dokumentation.** clang-tidy ordnet jeden Check über sein Präfix einer Gruppe zu: „There are currently the following groups of checks:“ [ClangTidy-22]. Die Festlegung aktiviert ganze Gruppen und wählt keine einzelnen Checks aus.
+
+| Gruppe | Beschreibung in der Dokumentation [ClangTidy-22] | Checks in 22.1.8 | aktiviert |
+|---|---|---|---|
+| `clang-analyzer-` | „Clang Static Analyzer checks.“ | 128 | ja |
+| `bugprone-` | „Checks that target bug-prone code constructs.“ | 103 | ja |
+| `cert-` | „Checks related to CERT Secure Coding Guidelines.“ | 41 | ja |
+| `performance-` | „Checks that target performance-related issues.“ | 19 | ja |
+| `modernize-` | „Checks that advocate usage of modern (currently "modern" means "C++11") language constructs.“ | 46 | nur ab C++11 |
+| `readability-` | „Checks that target readability-related issues that don't relate to any particular coding style.“ | 57 | ja |
+| `cppcoreguidelines-` | „Checks related to C++ Core Guidelines.“ | 42 | nein |
+| `hicpp-` | „Checks related to High Integrity C++ Coding Standard.“ | 31 | nein |
+| `misc-` | „Checks that we didn't have a better category for.“ | 27 | nein |
+| `portability-` | „Checks that target portability-related issues that don't relate to any particular coding style.“ | 5 | nein |
+| `concurrency-` | „Checks related to concurrent programming (including threads, fibers, coroutines, etc.).“ | 2 | nein |
+| 14 Gruppen für bestimmte Projekte, Bibliotheken oder Plattformen: `google-` (20), `abseil-` (20), `android-` (15), `llvm-` (11), `objc-` (9), `fuchsia-` (9), `altera-` (5), `llvmlibc-` (4), `openmp-` (2), `mpi-` (2), `darwin-` (2), `boost-` (2), `zircon-` (1), `linuxkernel-` (1) | z. B. „Checks related to Google coding conventions.“, „Checks related to Abseil library.“, „Checks related to Android.“ | 103 | nein |
+| **Summe** | | **604** | **348** (C, C++ vor C++11) bzw. **394** (C++11 und neuer) |
+
+: Check-Gruppen von clang-tidy 22.1.8; Anzahl mit `clang-tidy --list-checks -checks="-*,<gruppe>-*"` {#tbl-clang-tidy-gruppen}
+
+- **`cert-` besteht fast nur aus Aliasen.**
+  - In der Check-Liste für Version 22 stehen 40 der 41 `cert-`-Checks in der Tabelle „Check aliases“, nur `cert-err33-c` ist ein eigener Check [ClangTidy-list-22]. Die 41 Namen stimmen mit `--list-checks` überein.
+  - Sind Alias und Ziel-Check beide aktiv, meldet clang-tidy den Fund nur einmal, mit beiden Namen (Test oben: `[bugprone-unchecked-string-to-number-conversion,cert-err34-c]`). `cert-` erzeugt also keine doppelten Befunde. Es ergänzt die Regelnummer des CERT-Standards.
+  - 26 Aliase zeigen auf `bugprone-`-Checks und 2 auf `readability-`-Checks, die ohnehin aktiv sind. 9 zeigen auf Checks aus Gruppen, die sonst nicht aktiv sind: 8 aus `misc-`, 1 aus `concurrency-`. Ein Beispiel ist `cert-msc30-c` → `misc-predictable-rand`. Über `cert-` kommen also aus diesen Gruppen genau die Checks dazu, die einer CERT-Regel zugeordnet sind.
 - **Kompilierungsdatenbank.** „-p <build-path> is used to read a compile command database.“ [ClangTidy] Ohne `compile_commands.json` kennt clang-tidy weder die Include-Pfade noch die Makros oder den Sprachstandard. Das `-std=`-Flag darin entscheidet über die Check-Liste.
 - **`--config` statt Projektdatei.** clang-tidy sucht nur dann nach `.clang-tidy`-Dateien, wenn `--config` leer ist [ClangTidy]. Im Test unterdrückte eine `.clang-tidy` des Projekts mit `Checks: '-*'` ohne `--config` alle Befunde; mit `--config` hatte sie keine Wirkung.
 - **Ohne `--quiet`.** `--quiet` unterdrückt laut Dokumentation nur Statistiken [ClangTidy]. Im Test waren die Befunde mit und ohne `--quiet` identisch; es fielen nur diese Zeilen auf stderr weg:
@@ -447,6 +548,8 @@ Zunächst wurde eine aus Standards (SEI CERT, C++ Core Guidelines) abgeleitete K
 Bei tinyxml2 entfielen 63 % der Befunde auf zwei Checks: `modernize-use-nullptr` (223) und `cppcoreguidelines-explicit-virtual-functions` (55).
 
 Die Konfiguration wurde zugunsten der hier festgelegten kurzen Check-Liste verworfen. *Begründung: vom Autor zu ergänzen.*
+
+**Zahl der Checks zum Vergleich** (Stand 26.11.2026): Die verworfene Auswahl hatte 209 Checks für C und 303 für C++. Die festgelegte Liste aktiviert mit clang-tidy 22.1.8 348 bzw. 394 Checks (@tbl-clang-tidy-gruppen). Kurz ist die Festlegung also nur in der Schreibweise (fünf bzw. sechs Gruppen statt einzelner Checks), nicht in der Zahl der Checks. Mit welcher clang-tidy-Version die 209 und 303 gezählt wurden, ist nicht festgehalten. Die verworfene Konfiguration selbst ist nicht mehr vorhanden. Die Pilotprojekte cJSON und tinyxml2 wurden mit der festgelegten Liste noch nicht geprüft.
 
 # Rust {#sec-rust}
 
@@ -593,8 +696,8 @@ Einige Einstellungen lassen sich nur durch Ändern von Projektdateien abschalten
 
 - **Kleine Beispieldateien statt echter Projekte:** Wie viele Befunde auf echten Projekten entstehen und wie viele davon Fehlalarme sind, wurde nicht gemessen. Dafür wäre ein Pilotlauf pro Sprache auf echten Open-Source-Projekten nötig.
 - **Standardwerte der Hersteller:** Die Standardregeln sind von den Herstellern gewählt und nicht an den analysierten Projekten geprüft. Ausnahme ist Clippy, dessen Dokumentation für die standardmäßig warnenden Gruppen ausdrücklich Fehlalarmfreiheit anstrebt.
-- **Fehlende Typinformationen bei PMD:** Ohne Build-Klassenpfad sind einzelne Fehlalarme oder übersehene Befunde möglich (@sec-java).
-- **`dotnet format` ohne Konfiguration** wendet nur wenige Analyzer-Korrekturen an und ersetzt keinen vollständigen Linter (@sec-csharp).
+- **Fehlende Typinformationen bei PMD:** Nur wenn der Build der Kopie scheitert, läuft PMD ohne Klassenpfad. Dann sind einzelne Fehlalarme oder übersehene Befunde möglich (@sec-pmd-typen).
+- **Builds in Schritt 2:** C#- und Java-Projekte werden für die Linter gebaut. Scheitert der Build, fehlen bei C# die Befunde der .NET-Analyzer, und es bleibt bei `dotnet format` (@sec-net-analyzer).
 - **Generierte Dateien** werden an Markierungen im Kopfkommentar erkannt. Von Hand gepflegte Dateien mit einer solchen Markierung werden mit ausgelassen, Generatoren ohne Markierung nicht erkannt (@sec-generiert).
 
 # Quellen (noch nicht in `references.bib`) {#sec-quellen}
@@ -605,6 +708,8 @@ Diese Quellen sind noch nicht in Zotero angelegt und stehen deshalb nicht in `re
 
 - **[MS-format]** Microsoft Learn: *dotnet format command*. <https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-format>
 - **[MS-analysis]** Microsoft Learn: *Code analysis in .NET* (Abschnitte „Enabled rules“, „Code-style analysis“). <https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview>
+- **[MS-msbuild]** Microsoft Learn: *MSBuild properties for Microsoft.NET.Sdk*, Abschnitte `AnalysisMode`, `AnalysisLevel`, `EnforceCodeStyleInBuild`. <https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props> (abgerufen am 26.11.2026)
+- **[MS-errorlog]** Microsoft Learn: *C# Compiler Options to report errors and warnings*, Abschnitt `ErrorLog`. <https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/errors-warnings> (abgerufen am 26.11.2026)
 - **[GJF]** google-java-format, README. <https://github.com/google/google-java-format>
 - **[Google-style]** Google Java Style Guide. <https://google.github.io/styleguide/javaguide.html>
 - **[CS-google]** Checkstyle: *Google's Style*. <https://checkstyle.org/google-style.html>
@@ -626,6 +731,9 @@ Diese Quellen sind noch nicht in Zotero angelegt und stehen deshalb nicht in `re
 - **[ClangFormat]** Clang: *Clang-Format Style Options*. <https://clang.llvm.org/docs/ClangFormatStyleOptions.html>
 - **[LLVM-CS]** LLVM Coding Standards. <https://llvm.org/docs/CodingStandards.html>
 - **[ClangTidy]** clang-tidy documentation. <https://clang.llvm.org/extra/clang-tidy/>
+- **[ClangTidy-22]** clang-tidy documentation, Quelltext für Version 22 (`release/22.x`), Tabelle der Check-Gruppen. <https://raw.githubusercontent.com/llvm/llvm-project/release/22.x/clang-tools-extra/docs/clang-tidy/index.rst> (abgerufen am 26.11.2026)
+- **[ClangTidy-list-22]** clang-tidy: *Clang-Tidy Checks*, Quelltext für Version 22 (`release/22.x`), Tabelle „Check aliases“. <https://raw.githubusercontent.com/llvm/llvm-project/release/22.x/clang-tools-extra/docs/clang-tidy/checks/list.rst> (abgerufen am 26.11.2026)
+- **[LLVM22-RN]** Extra Clang Tools 22.1.0 Release Notes, Abschnitte „Potentially Breaking Changes“ und „Improvements to clang-tidy“. <https://releases.llvm.org/22.1.0/tools/clang/tools/extra/docs/ReleaseNotes.html> (abgerufen am 26.11.2026)
 - **[rustfmt]** rustfmt, README. <https://github.com/rust-lang/rustfmt>
 - **[Rust-style]** The Rust Style Guide. <https://doc.rust-lang.org/style-guide/>
 - **[Clippy-usage]** Clippy documentation: *Usage*. <https://doc.rust-lang.org/clippy/usage.html>

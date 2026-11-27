@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Felix Krauß">
+
+<title>Besprechung: Ergebnisse bis zum 27.11.</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="Besprechung271126_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Besprechung271126_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Besprechung271126_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Besprechung271126_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="Besprechung271126_files/libs/quarto-html/popper.min.js"></script>
+<script src="Besprechung271126_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Besprechung271126_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Besprechung271126_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Besprechung271126_files/libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Besprechung271126_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Besprechung271126_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Besprechung271126_files/libs/bootstrap/bootstrap-d0a4af45de66b11030a5673244ae2f01.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="dark">
+
+
+</head>
+
+<body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Zum Hauptinhalt springen</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Inhaltsverzeichnis</h2>
+   
+  <ul>
+  <li><a href="#toolentscheidungen" id="toc-toolentscheidungen" class="nav-link active" data-scroll-target="#toolentscheidungen"><span class="header-section-number">1</span> Toolentscheidungen</a>
+  <ul class="collapse">
+  <li><a href="#spracherkennung" id="toc-spracherkennung" class="nav-link" data-scroll-target="#spracherkennung"><span class="header-section-number">1.1</span> Spracherkennung</a></li>
+  <li><a href="#bedrohungsmodell" id="toc-bedrohungsmodell" class="nav-link" data-scroll-target="#bedrohungsmodell"><span class="header-section-number">1.2</span> Bedrohungsmodell</a></li>
+  <li><a href="#linter--und-formatter-konventionen" id="toc-linter--und-formatter-konventionen" class="nav-link" data-scroll-target="#linter--und-formatter-konventionen"><span class="header-section-number">1.3</span> Linter- und Formatter-Konventionen</a>
+  <ul class="collapse">
+  <li><a href="#c" id="toc-c" class="nav-link" data-scroll-target="#c"><span class="header-section-number">1.3.1</span> C</a></li>
+  <li><a href="#java" id="toc-java" class="nav-link" data-scroll-target="#java"><span class="header-section-number">1.3.2</span> Java</a></li>
+  <li><a href="#javascript-und-typescript" id="toc-javascript-und-typescript" class="nav-link" data-scroll-target="#javascript-und-typescript"><span class="header-section-number">1.3.3</span> JavaScript und TypeScript</a></li>
+  <li><a href="#python" id="toc-python" class="nav-link" data-scroll-target="#python"><span class="header-section-number">1.3.4</span> Python</a></li>
+  <li><a href="#c-und-c" id="toc-c-und-c" class="nav-link" data-scroll-target="#c-und-c"><span class="header-section-number">1.3.5</span> C und C++</a></li>
+  <li><a href="#rust" id="toc-rust" class="nav-link" data-scroll-target="#rust"><span class="header-section-number">1.3.6</span> Rust</a></li>
+  </ul></li>
+  <li><a href="#statische-codeanalyse" id="toc-statische-codeanalyse" class="nav-link" data-scroll-target="#statische-codeanalyse"><span class="header-section-number">1.4</span> Statische Codeanalyse</a></li>
+  <li><a href="#prüfung-der-abhängigkeiten" id="toc-prüfung-der-abhängigkeiten" class="nav-link" data-scroll-target="#prüfung-der-abhängigkeiten"><span class="header-section-number">1.5</span> Prüfung der Abhängigkeiten</a></li>
+  <li><a href="#tests" id="toc-tests" class="nav-link" data-scroll-target="#tests"><span class="header-section-number">1.6</span> Tests</a>
+  <ul class="collapse">
+  <li><a href="#erkennung" id="toc-erkennung" class="nav-link" data-scroll-target="#erkennung"><span class="header-section-number">1.6.1</span> Erkennung</a></li>
+  <li><a href="#ausführung" id="toc-ausführung" class="nav-link" data-scroll-target="#ausführung"><span class="header-section-number">1.6.2</span> Ausführung</a></li>
+  <li><a href="#testabdeckung" id="toc-testabdeckung" class="nav-link" data-scroll-target="#testabdeckung"><span class="header-section-number">1.6.3</span> Testabdeckung</a></li>
+  <li><a href="#mutation-testing" id="toc-mutation-testing" class="nav-link" data-scroll-target="#mutation-testing"><span class="header-section-number">1.6.4</span> Mutation Testing</a></li>
+  </ul></li>
+  <li><a href="#llm-bewertung-und-audit-schritt-6" id="toc-llm-bewertung-und-audit-schritt-6" class="nav-link" data-scroll-target="#llm-bewertung-und-audit-schritt-6"><span class="header-section-number">1.7</span> LLM-Bewertung und Audit (Schritt 6)</a></li>
+  </ul></li>
+  <li><a href="#bisherige-tests" id="toc-bisherige-tests" class="nav-link" data-scroll-target="#bisherige-tests"><span class="header-section-number">2</span> Bisherige Tests</a>
+  <ul class="collapse">
+  <li><a href="#kleines-projekt-webshop" id="toc-kleines-projekt-webshop" class="nav-link" data-scroll-target="#kleines-projekt-webshop"><span class="header-section-number">2.1</span> Kleines Projekt (Webshop)</a></li>
+  <li><a href="#großes-projekt-libgdx" id="toc-großes-projekt-libgdx" class="nav-link" data-scroll-target="#großes-projekt-libgdx"><span class="header-section-number">2.2</span> Großes Projekt (libgdx)</a></li>
+  <li><a href="#owasp-benchmark-for-java" id="toc-owasp-benchmark-for-java" class="nav-link" data-scroll-target="#owasp-benchmark-for-java"><span class="header-section-number">2.3</span> OWASP Benchmark for Java</a></li>
+  </ul></li>
+  <li><a href="#ausblick" id="toc-ausblick" class="nav-link" data-scroll-target="#ausblick"><span class="header-section-number">3</span> Ausblick</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="Besprechung271126.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Besprechung: Ergebnisse bis zum 27.11.</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor:in</div>
+    <div class="quarto-title-meta-contents">
+             <p>Felix Krauß </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Veröffentlichungsdatum</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">27. November 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="toolentscheidungen" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Toolentscheidungen</h1>
+<section id="spracherkennung" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="spracherkennung"><span class="header-section-number">1.1</span> Spracherkennung</h2>
+<ul>
+<li>Die Programmiersprache wird erkannt. Weiter geht es nur, wenn die Sprache unterstützt wird, das Projekt einen Paketmanager verwendet und ein Git-Repository ohne offene Änderungen ist.</li>
+<li>Bei mehreren Programmiersprachen reicht es, wenn für die meistverwendete Sprache ein Paketmanager vorliegt. Die anderen unterstützten Sprachen werden im weiteren Verlauf trotzdem geprüft, egal wie klein ihr Anteil ist.</li>
+</ul>
+</section>
+<section id="bedrohungsmodell" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="bedrohungsmodell"><span class="header-section-number">1.2</span> Bedrohungsmodell</h2>
+<ul>
+<li>Erste Tests mit dem Tool haben ergeben, dass das Entscheidungsmodell ohne Kontext sehr viele unsichere Entscheidungen trifft (libgdx: 60 % der Sicherheitsentscheidungen mit niedriger Confidence). Daher wurde ein Bedrohungsmodell eingeführt, das dem Modell als Kontext mitgegeben wird. Es besteht aus acht Abschnitten:
+<ul>
+<li>Was für eine Software ist es, wofür wird sie verwendet, und wie kann sie erreicht werden?</li>
+<li>Wo kommen unkontrollierte Eingaben von außen herein, und welche Teile des Projekts lesen sie?</li>
+<li>Vertrauenswürdige Daten: Welche Daten sind „kontrolliert“, können also nicht von außen beeinflusst werden, und warum?</li>
+<li>Sicherheitsrelevante Operationen: Welche Operationen führt die Software aus, die sicherheitsrelevant sind (z. B. SQL, Betriebssystembefehle, Dateizugriffe), und wofür werden Kryptografie, Hashes, Zufallszahlen und Cookies verwendet?</li>
+<li>Welche Schutzmechanismen gibt es, wo werden sie verwendet, und was fehlt?</li>
+<li>Was aus dem Projekt wird tatsächlich an den Nutzer ausgeliefert?</li>
+<li>Was aus dem Projekt wird nicht an den Nutzer ausgeliefert, z. B. Tests?</li>
+<li>Stellen, an denen man sich unsicher ist, am besten keine.</li>
+</ul></li>
+<li>Das Tool verlangt ein Bedrohungsmodell. Zuerst war geplant, dass das Reasoning-LLM eins generiert und der Nutzer es nur prüft. Es hat sich aber gezeigt, dass das generierte Bedrohungsmodell nicht besonders gut ist, weil das Modell nur die Dokumentation liest, nicht den Code. Deshalb erstellt der Nutzer das Bedrohungsmodell standardmäßig selbst: Das Tool legt eine Vorlage an und wartet, bis der Nutzer sie ausgefüllt und bestätigt hat. Ohne Terminal (z. B. in CI) und ohne bestätigtes Bedrohungsmodell bricht das Tool ab. Man kann einstellen, dass das Tool das Bedrohungsmodell generiert. Es wird aber dringend empfohlen, es dann manuell zu prüfen und zu überarbeiten.</li>
+<li>Das Bedrohungsmodell soll kurz sein: Die Modelle sehen höchstens 2.500 Zeichen davon, längere Texte werden gekürzt.</li>
+</ul>
+</section>
+<section id="linter--und-formatter-konventionen" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="linter--und-formatter-konventionen"><span class="header-section-number">1.3</span> Linter- und Formatter-Konventionen</h2>
+<ul>
+<li>Generierte Dateien werden ignoriert. Alles, was mit „generated“, „auto-generated“ oder Ähnlichem markiert ist, wird dabei erkannt. Die Liste mit allen Erkennungsmerkmalen ist im Tool in den Docs festgehalten. Minifiziertes und kompiliertes JavaScript sowie Übersetzungsdateien mit TS-Endung werden auch ignoriert.</li>
+<li>Für alle Linter und Formatter wird, wenn möglich, die Standardkonfiguration verwendet, die Konfiguration des Projekts wird ignoriert. Linter- und Formatter-Konfigurationen sind oft eine Präferenz des Entwicklers. Hier geht es eher darum, für jede Sprache einheitlichen und vergleichbaren Code zu bekommen, als um perfekte Linter-Ergebnisse. Für jede Sprache eine eigene Linter- und Formatter-Konfiguration aufzusetzen, die auf beliebige Projekte anwendbar ist, würde hohen Aufwand bedeuten und an dieser Stelle den Rahmen und den Fokus der Thesis sprengen.</li>
+</ul>
+<section id="c" class="level3" data-number="1.3.1">
+<h3 data-number="1.3.1" class="anchored" data-anchor-id="c"><span class="header-section-number">1.3.1</span> C</h3>
+<ul>
+<li><code>dotnet format</code> wird mit den Standardeinstellungen verwendet. Es formatiert und lintet nach Microsofts .NET-Standard, die projekteigene Konfiguration (<code>.editorconfig</code>) wird ignoriert.</li>
+<li>Bei Code Quality werden standardmäßig nur wenige Regeln angewendet (29), bei Code Style standardmäßig keine.</li>
+<li>Da <code>dotnet format</code> damit keinen richtigen Linter ersetzt, wird zusätzlich eine Kopie des Projekts gebaut. Dabei laufen die .NET-Analyzer aus dem SDK im Modus „Recommended“ von Microsoft (145 Regeln), projekteigene Einstellungen werden dabei überschrieben.</li>
+<li>Schlägt der Build fehl, wird das notiert, und es bleibt bei den Ergebnissen von <code>dotnet format</code>.</li>
+</ul>
+</section>
+<section id="java" class="level3" data-number="1.3.2">
+<h3 data-number="1.3.2" class="anchored" data-anchor-id="java"><span class="header-section-number">1.3.2</span> Java</h3>
+<ul>
+<li>Als Formatter wird google-java-format verwendet. Es formatiert den Code nach dem Google Java Style, entfernt außerdem ungenutzte Imports und sortiert die Imports.</li>
+<li>Es wird ein JDK benötigt, das mindestens der Java-Version des Projekts entspricht. Daher verwendet der Container das neueste JDK (27).</li>
+<li>Als Linter wird PMD mit dem Standard-Regelsatz „quickstart“ verwendet, den PMD als Einstieg empfiehlt.</li>
+<li>PMD muss wissen, welche Java-Version der Code hat. Das Tool liest sie aus <code>pom.xml</code> bzw. <code>build.gradle</code> und übergibt sie an PMD. PMD selbst läuft immer auf dem JDK 27. Wird keine Version gefunden, verwendet PMD seine Standardversion.</li>
+<li>Damit PMD die Typinformationen (Klassenpfad) bekommt, wird vorher eine Kopie des Projekts mit Maven bzw. Gradle gebaut, mit JDK 21, weil ältere Gradle-Versionen auf dem neuesten JDK nicht laufen. Ohne Typinformationen kann es laut PMD zu False Positives und False Negatives kommen. Der Build braucht Netzwerkzugriff und läuft wie die anderen Werkzeuge im Container.</li>
+<li>Schlägt der Build fehl, wird das notiert, und PMD läuft wie bisher nur auf dem Quelltext.</li>
+</ul>
+</section>
+<section id="javascript-und-typescript" class="level3" data-number="1.3.3">
+<h3 data-number="1.3.3" class="anchored" data-anchor-id="javascript-und-typescript"><span class="header-section-number">1.3.3</span> JavaScript und TypeScript</h3>
+<ul>
+<li>Biome als Linter und Formatter. Es wendet sichere Formatierungen und Linter-Fixes direkt an.</li>
+<li>Keine Konfiguration notwendig, es wird der Standard von Biome verwendet. Die <code>biome.json</code> des Projekts wird ignoriert.</li>
+<li>Eine Einstellung: Biome liest die <code>.gitignore</code> und ignoriert alle Dateien, die dort stehen.</li>
+</ul>
+</section>
+<section id="python" class="level3" data-number="1.3.4">
+<h3 data-number="1.3.4" class="anchored" data-anchor-id="python"><span class="header-section-number">1.3.4</span> Python</h3>
+<ul>
+<li>Ruff als Linter und Formatter. Es wendet die Linter-Regeln mit automatischen Fixes an und formatiert dann den Code nach den Standardregeln von Ruff.</li>
+<li>Ruff wird mit <code>--isolated</code> ausgeführt, damit Projektkonfigurationen ignoriert werden.</li>
+<li>Ruff muss die Python-Version des Projekts kennen. Sie wird aus den Projektdateien (<code>requires-python</code>) ausgelesen und übergeben. Wird keine gefunden, läuft Ruff ohne Angabe, und das wird im Bericht notiert.</li>
+</ul>
+</section>
+<section id="c-und-c" class="level3" data-number="1.3.5">
+<h3 data-number="1.3.5" class="anchored" data-anchor-id="c-und-c"><span class="header-section-number">1.3.5</span> C und C++</h3>
+<ul>
+<li>clang-format mit vier Anpassungen an der Formatierung für bessere Lesbarkeit, sonst Standard-LLVM-Stil.</li>
+<li>clang-tidy als Linter. Dafür gibt es keine Standardkonfiguration, und clang-tidy kann sehr viele Checks.</li>
+<li>Der Einfachheit halber werden für C und für C++ vor C++11 alle <code>bugprone</code>-, <code>cert</code>-, <code>clang-analyzer</code>-, <code>readability</code>- und <code>performance</code>-Checks verwendet. Ab C++11 werden zusätzlich alle <code>modernize</code>-Checks verwendet.</li>
+<li>clang-tidy meldet nur und wendet keine Fixes an, da es keine Option wie bei Ruff oder Biome gibt, die nur „sichere“ Fixes anwendet.</li>
+</ul>
+</section>
+<section id="rust" class="level3" data-number="1.3.6">
+<h3 data-number="1.3.6" class="anchored" data-anchor-id="rust"><span class="header-section-number">1.3.6</span> Rust</h3>
+<ul>
+<li><code>cargo clippy</code> und <code>cargo fmt</code> werden angewendet. Clippy ist der Linter mit Standardkonfiguration und wendet seine automatischen Fixes an. rustfmt formatiert danach nach dem Rust Style Guide.</li>
+</ul>
+</section>
+</section>
+<section id="statische-codeanalyse" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="statische-codeanalyse"><span class="header-section-number">1.4</span> Statische Codeanalyse</h2>
+<ul>
+<li>OpenGrep und SonarQube laufen in eigenen Containern.</li>
+<li>Die stabile Version von OpenGrep analysiert nicht dateiübergreifend. Sie kann Daten nur über Funktionsgrenzen hinweg innerhalb einer Datei verfolgen.</li>
+<li>Version 2.0 von OpenGrep könnte dateiübergreifend analysieren, ist aber als Alpha-Version „for testing only“ gekennzeichnet.</li>
+<li>OpenGrep hat keine eigenen Regeln. Aktuell können entweder die opengrep-rules oder die semgrep-rules verwendet werden, jeweils kombiniert mit zusätzlichen Open-Source-Regeln für C und C++ (0xdea-semgrep-rules).</li>
+<li>Problem der opengrep-rules: Sie sind ein Fork der semgrep-rules (Stand Dezember 2024), also schon etwas veraltet, und laut README nur für Forschung, Tests und Benchmarks gedacht.</li>
+<li>Die semgrep-rules haben eine eigene Lizenz. Sie sind für die eigene (auch geschäftliche) Nutzung freigegeben, dürfen aber weder kopiert noch weitergegeben werden. Ergebnisse, die damit erzeugt werden, dürfen nicht veröffentlicht werden. Sie sind also theoretisch nutzbar, aber jeder Nutzer muss die Bedingungen kennen und die Regeln selbst herunterladen. Sie mit dem Tool auszuliefern oder als Standard zu verwenden, wäre in diesem Fall problematisch.</li>
+<li>C, C++ und Rust sind bei OpenGrep nur im Alpha-Stadium.</li>
+<li>SonarQube unterstützt Rust in der neuesten Version des Community Build (26.11) nicht mehr. Daher wird die Version 26.9 verwendet, dort ist Rust noch abgedeckt.</li>
+<li>SonarQube läuft mit dem Standardprofil „Sonar way“. Für C und C++ wird „Sonar way + sonar-cxx rules“ verwendet, weil C und C++ im „Sonar way“ der Community Edition nicht enthalten sind.</li>
+<li>SonarQube hat in der Community Edition generell wenige Sicherheitsprüfungen, eher Code Smells und Bugs. Gerade bei C und C++ geht es nur um Wartbarkeit. Regeln, die schon durch die Linter abgedeckt sind, werden ignoriert (Clippy bei Rust, Compiler- und Analyzer-Warnungen bei C#).</li>
+<li>Java-Projekte werden für SonarQube vorher gebaut, weil die Java-Analyse den Bytecode braucht. Schlägt der Build fehl, ist die Analyse ungenauer.</li>
+<li>Über die Web-API von SonarQube lassen sich höchstens 10.000 Issues je Suche abholen. Beim OWASP Benchmark waren es 26.513, das Tool hat also nur einen Teil bekommen.</li>
+<li>Zusammengefasst: Weder SonarQube noch OpenGrep können dateiübergreifend prüfen. Hier eventuell später um ein Tool erweitern, das Abhängigkeiten dateiübergreifend darstellt und prüft, entweder mit LLM oder mit einem statischen Tool.</li>
+</ul>
+</section>
+<section id="prüfung-der-abhängigkeiten" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="prüfung-der-abhängigkeiten"><span class="header-section-number">1.5</span> Prüfung der Abhängigkeiten</h2>
+<ul>
+<li>Es wird immer einmal der OSV-Scanner verwendet und, wenn vorhanden, der eigene Audit des Paketmanagers, um Sicherheitslücken in Abhängigkeiten zu erkennen. Alle Prüfungen laufen parallel.</li>
+<li>Für C und C++ hilft der OSV-Scanner kaum: Er liest zwar die Lock-Datei von Conan, die OSV-Datenbank hat aber keine Daten zu Conan-Paketen. vcpkg und Conda werden gar nicht unterstützt.</li>
+<li>Bei JavaScript mit Bun als Paketmanager werden die Lock-Dateien älterer Bun-Versionen (<code>bun.lockb</code>, Binärformat) nicht erkannt.</li>
+<li>Sonst wird für jeden Paketmanager der Sprache jeweils ein Audit ausgeführt. Probleme damit: Für die C-Paketmanager gibt es nur <code>conan audit</code>, und das nur mit einem (kostenlosen) Token. Für vcpkg und Conda kann gar kein Audit durchgeführt werden. Frage dazu: Kann der Support für C raus? Ist das für die Hochschule relevant? Falls nein, würde ich ihn herausnehmen, da C an allen Stellen Probleme macht.</li>
+<li>Bei Java (Maven, Gradle) gibt es keinen eigenen Audit, hier wird nur der OSV-Scanner verwendet. Eventuell würde sich bei Java zusätzlich OWASP Dependency-Check anbieten.</li>
+</ul>
+</section>
+<section id="tests" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="tests"><span class="header-section-number">1.6</span> Tests</h2>
+<section id="erkennung" class="level3" data-number="1.6.1">
+<h3 data-number="1.6.1" class="anchored" data-anchor-id="erkennung"><span class="header-section-number">1.6.1</span> Erkennung</h3>
+<ul>
+<li>Je Sprache wird nach den typischen Mustern der Test-Frameworks gesucht, wie Tests benannt bzw. markiert werden (z. B. <code>test_*.py</code> bei pytest, <code>@Test</code> bei JUnit). Alles Gefundene wird als erkannter Test markiert. Die spezifische Erkennung pro Sprache steht in der Dokumentation.</li>
+<li>Bei der Erkennung werden keine einzelnen Tests gezählt, sondern Dateien, die Tests enthalten. Sie werden je Build-Einheit (z. B. ein Maven-Build oder eine <code>package.json</code>) zu einer Test-Suite zusammengefasst, und jede Suite wird ausgeführt. Das Ergebnis liegt dann je Test vor.</li>
+<li>Unter C und C++ werden nur Tests gefunden, die in CMake (<code>CMakeLists.txt</code>) registriert sind. Alles andere wird nicht geprüft.</li>
+</ul>
+</section>
+<section id="ausführung" class="level3" data-number="1.6.2">
+<h3 data-number="1.6.2" class="anchored" data-anchor-id="ausführung"><span class="header-section-number">1.6.2</span> Ausführung</h3>
+<ul>
+<li>Die Tests laufen auf einer Kopie des Projekts in einem Container der jeweiligen Sprache. Die Abhängigkeiten des Paketmanagers werden mit Netzwerk vorgeladen. Die Tests selbst laufen standardmäßig ohne Netzwerk, können aber mit Netzwerkzugriff ausgeführt werden. Das ist über die <code>.toml</code> konfigurierbar, der Nutzer wird aber darauf hingewiesen, Tests mit Netzwerk nur bei vertrauenswürdigen Projekten auszuführen.</li>
+<li>Wenn Schritt 2 durch die Formatierung den Code verändert hat, laufen die Tests zweimal: einmal auf dem formatierten Stand und einmal auf dem letzten Commit (HEAD), also dem unveränderten Projektstand. Bei gleichem Ergebnis wird es nicht erwähnt. Tests, die unterschiedliche Ergebnisse haben, werden aufgelistet.</li>
+<li>Tests in Conda-Umgebungen und JavaScript-Tests, die einen Browser brauchen (Playwright, Cypress, Karma), werden derzeit nicht ausgeführt. Genauso wenig Tests wie z. B. Android-Tests, die eine eigene, spezifische Laufzeitumgebung brauchen.</li>
+</ul>
+</section>
+<section id="testabdeckung" class="level3" data-number="1.6.3">
+<h3 data-number="1.6.3" class="anchored" data-anchor-id="testabdeckung"><span class="header-section-number">1.6.3</span> Testabdeckung</h3>
+<ul>
+<li>Für das Messen der Testabdeckung gibt es je Sprache bzw. Umgebung ein festes Werkzeug. Gemessen wird Zeilen- und Zweigabdeckung, ohne Mindestwert.</li>
+<li>Es gibt viele Probleme mit dem Messen der Testabdeckung, da unterschiedlich gemessen wird und teilweise alte Frameworks und bestimmte Testkonventionen nicht erkannt werden.</li>
+<li>Frage hierzu: Brauchen wir die Testabdeckung? Falls ja, nur eingeschränkt. Ohne die Einstufung des LLMs am Ende sagt die Abdeckung sowieso nichts über die Qualität der Tests aus.</li>
+</ul>
+</section>
+<section id="mutation-testing" class="level3" data-number="1.6.4">
+<h3 data-number="1.6.4" class="anchored" data-anchor-id="mutation-testing"><span class="header-section-number">1.6.4</span> Mutation Testing</h3>
+<ul>
+<li>Pro Sprache bzw. Umgebung ein Werkzeug. Es wird nicht der ganze Code mutiert, sondern nur eine Stichprobe. Die Stichprobe besteht nicht aus einzelnen Tests, sondern aus einzelnen Quelldateien, die von den Tests abgedeckt werden (standardmäßig 20, mit festem Seed, also wiederholbar). Grund ist, dass Mutation Tests zum Teil mehrere Stunden dauern können. Zusätzlich gilt ein Zeitlimit von 60 Minuten je Lauf.</li>
+<li>C und C++ werden nicht mutiert.</li>
+</ul>
+</section>
+</section>
+<section id="llm-bewertung-und-audit-schritt-6" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="llm-bewertung-und-audit-schritt-6"><span class="header-section-number">1.7</span> LLM-Bewertung und Audit (Schritt 6)</h2>
+<ul>
+<li>Zwei lokale Modelle über Ollama bewerten die Ergebnisse der Schritte 2 bis 5. Sie werden nie gleichzeitig geladen, weil der Speicher (32 GB) sonst nicht reicht.</li>
+<li>Drei Bereiche:
+<ul>
+<li><strong>Sicherheit:</strong> die Abhängigkeiten (Schritt 4) und die Befunde aus Schritt 3, die das Werkzeug selbst als Sicherheitsproblem oder Bug einstuft oder gar nicht einstuft.</li>
+<li><strong>Codequalität:</strong> die Linter-Ergebnisse (Schritt 2) und die übrigen Befunde aus Schritt 3, gruppiert nach Werkzeug und Regel.</li>
+<li><strong>Testqualität:</strong> Tests, Abdeckung und Mutanten (Schritt 5).</li>
+</ul></li>
+<li>Alles, was sich berechnen lässt, macht das Tool selbst und nicht das LLM: Kennungen vergeben, Duplikate zusammenführen (auch über Werkzeuge hinweg), Gruppen bilden, Zählen und das Audit am Ende zusammenbauen. Die Modelle labeln und schreiben nur.</li>
+<li><strong>Entscheidungsmodell</strong> (<code>pplx-decider-flash</code>, 4,5 Mrd. Parameter): vergibt für jeden Eintrag ein Label: REAL, FALSE_POSITIVE oder NOISE (technisch richtig, aber nicht relevant, z. B. Code in Tests). Es erzeugt keinen Text, sondern bewertet nur die Antwortmöglichkeiten mit Wahrscheinlichkeiten. Entscheidungen mit niedriger Confidence werden zur manuellen Prüfung markiert.</li>
+<li><strong>Reasoning-Modell</strong> (in den Tests <code>gpt-oss:20b</code>): schreibt die Texte der Berichte, also Titel, Beschreibungen, Empfehlungen, Begründungen und Zusammenfassungen. Es ändert nie ein Label. Es braucht Structured Output, das funktioniert in Ollama nur mit GGUF-Modellen, nicht mit MLX-Builds.</li>
+<li>Für Sicherheitsbefunde kann das Tool statt einiger Zeilen um den Fund auch die ganze Funktion mit dem Fund und die dort aufgerufenen Funktionen mitgeben, auch aus anderen Dateien (zwei Ebenen tief, höchstens 3.000 Zeichen). Das Bedrohungsmodell wird nur im Bereich Sicherheit verwendet.</li>
+<li>Ergebnis ist ein Audit (<code>audit.md</code>, <code>audit.json</code>) mit Übersicht, Kennzahlen, den drei Bereichen und einer Liste der Einträge, die manuell geprüft werden sollten.</li>
+<li>Schritt 6 lässt sich auf einem früheren Lauf wiederholen, z. B. nach einer Änderung am Prompt, ohne die Schritte 2 bis 5 neu laufen zu lassen.</li>
+</ul>
+</section>
+</section>
+<section id="bisherige-tests" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Bisherige Tests</h1>
+<section id="kleines-projekt-webshop" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="kleines-projekt-webshop"><span class="header-section-number">2.1</span> Kleines Projekt (Webshop)</h2>
+<ul>
+<li>Erster Lauf: Das Reasoning-Modell war ein MLX-Build und konnte kein Structured Output, daher keine Texte. Seitdem werden nur GGUF-Modelle verwendet.</li>
+<li>Zweiter Lauf: 87 Minuten für Schritt 6. Im Bereich Sicherheit landeten 614 Einträge, davon waren aber nur 15 laut Werkzeug Sicherheitsbefunde, 494 kamen von einer einzigen Regel zur Übersetzung (i18n).</li>
+<li>Daraufhin werden die Befunde nach der Einstufung des Werkzeugs auf die Bereiche Sicherheit und Codequalität aufgeteilt. Dritter Lauf: 31 statt 614 Einträge im Bereich Sicherheit, Schritt 6 brauchte 19 statt 87 Minuten.</li>
+</ul>
+</section>
+<section id="großes-projekt-libgdx" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="großes-projekt-libgdx"><span class="header-section-number">2.2</span> Großes Projekt (libgdx)</h2>
+<ul>
+<li>2.527 Einträge im Bereich Sicherheit, 60 % der Entscheidungen mit niedriger Confidence, vor allem bei den C-Regeln von 0xdea. Das war der Anlass für das Bedrohungsmodell.</li>
+<li>Die Texte des Reasoning-Modells (<code>qwen3.8:27b</code>) dauerten etwa 11,7 Minuten je Anfrage. Hochgerechnet wären das mehr als zwei Tage gewesen. Daher werden Sicherheitsbefunde jetzt gruppiert, nur schwere Befunde bekommen einen eigenen Text: 160 statt 2.527 Einträge.</li>
+</ul>
+</section>
+<section id="owasp-benchmark-for-java" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="owasp-benchmark-for-java"><span class="header-section-number">2.3</span> OWASP Benchmark for Java</h2>
+<ul>
+<li>Projekt mit bekannter Lösung: 2.740 Testfälle, davon 1.415 echte Lücken und 1.325 harmlose Fälle, die nur verwundbar aussehen. Daran lässt sich messen, ob das Entscheidungsmodell Fehlalarme herausfiltert.</li>
+<li><strong>OpenGrep und SonarQube allein</strong> erkennen 92 % der echten Lücken, melden aber auch 28 % der harmlosen Fälle. 22,5 % aller Meldungen sind Fehlalarme, das Ziel aus dem Exposé ist höchstens 10 %.</li>
+<li><strong>Mit dem Entscheidungsmodell</strong> (<code>pplx-decider-flash</code>) wurde es im ersten Lauf schlechter: Es verwarf 110 echte Lücken und nur 28 Fehlalarme. Danach habe ich je Lauf eine Sache geändert:
+<ul>
+<li><strong>Mehr Kontext</strong> (Funktion mit Aufrufen, ohne Kommentare): Die verlorenen Treffer sind weg, aber das Modell filtert keinen einzigen Fehlalarm mehr.</li>
+<li><strong>Neues, korrigiertes Bedrohungsmodell:</strong> wieder kein Fehlalarm gefiltert, dazu neue Verluste bei den Cookies (das Modell schloss aus „HTTPS for all requests“, dass das fehlende Secure-Flag egal ist).</li>
+<li><strong>Prompt-Regel 6 an das Bedrohungsmodell angepasst:</strong> Die Verluste bei den Cookies sind größtenteils behoben, Fehlalarme werden aber weiterhin nicht gefiltert. Auch dort, wo der Code sichtbar nur eine Konstante verwendet, wählt das Modell REAL.</li>
+</ul></li>
+<li><strong>Zwischenergebnis:</strong> Mit dem kleinen Entscheidungsmodell bringt der LLM-Schritt bisher keinen Mehrwert beim Filtern von Fehlalarmen. Harmlose Fälle bekommen im Median sogar eine etwas höhere Wahrscheinlichkeit für REAL als echte Lücken.</li>
+<li><strong>Einschränkungen:</strong> Der Benchmark ist öffentlich und könnte in den Trainingsdaten der Modelle stecken. Außerdem fehlt bei SonarQube ein Teil der Ergebnisse (Grenze von 10.000 Issues, Java ohne Bytecode analysiert).</li>
+</ul>
+</section>
+</section>
+<section id="ausblick" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Ausblick</h1>
+<ul>
+<li>Prompt-Regeln 1 („When in doubt, choose REAL“) und 3 anpassen und erneut testen.</li>
+<li>Größere Entscheidungsmodelle vergleichen: <code>clef-flash</code> (9 Mrd.), <code>pplx-decider</code> und <code>clef</code> (je etwa 27 Mrd.). Damit zeigt sich, ob ein größeres Modell die Logik im Code auswertet.</li>
+<li>Reasoning-Modelle vergleichen (<code>gpt-oss:20b</code>, <code>nemotron-3.5-lightning</code>, <code>qwen3.8:27b</code>, <code>gemma4:26b</code>): Qualität der Texte und Dauer.</li>
+<li>Eigene, nicht veröffentlichte Beispiele mit bekannten Sicherheitslücken, damit die Ergebnisse nicht von Trainingsdaten profitieren.</li>
+</ul>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollbarer Code","output":"Scrollbare Ausgabe"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

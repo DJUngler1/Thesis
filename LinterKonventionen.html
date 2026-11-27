@@ -93,7 +93,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#grundsatz-der-festlegung" id="toc-grundsatz-der-festlegung" class="nav-link" data-scroll-target="#grundsatz-der-festlegung"><span class="header-section-number">1.1</span> Grundsatz der Festlegung</a></li>
   <li><a href="#prüfmethode" id="toc-prüfmethode" class="nav-link" data-scroll-target="#prüfmethode"><span class="header-section-number">1.2</span> Prüfmethode</a></li>
-  <li><a href="#testumgebung" id="toc-testumgebung" class="nav-link" data-scroll-target="#testumgebung"><span class="header-section-number">1.3</span> Testumgebung</a></li>
+  <li><a href="#generierte-dateien" id="toc-generierte-dateien" class="nav-link" data-scroll-target="#generierte-dateien"><span class="header-section-number">1.3</span> Generierte Dateien</a></li>
+  <li><a href="#testumgebung" id="toc-testumgebung" class="nav-link" data-scroll-target="#testumgebung"><span class="header-section-number">1.4</span> Testumgebung</a></li>
   </ul></li>
   <li><a href="#übersicht-der-festlegungen" id="toc-übersicht-der-festlegungen" class="nav-link" data-scroll-target="#übersicht-der-festlegungen"><span class="header-section-number">2</span> Übersicht der Festlegungen</a></li>
   <li><a href="#sec-csharp" id="toc-sec-csharp" class="nav-link" data-scroll-target="#sec-csharp"><span class="header-section-number">3</span> C</a>
@@ -102,10 +103,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#begründung-und-belege" id="toc-begründung-und-belege" class="nav-link" data-scroll-target="#begründung-und-belege"><span class="header-section-number">3.2</span> Begründung und Belege</a></li>
   <li><a href="#testergebnisse" id="toc-testergebnisse" class="nav-link" data-scroll-target="#testergebnisse"><span class="header-section-number">3.3</span> Testergebnisse</a></li>
   <li><a href="#grenzen" id="toc-grenzen" class="nav-link" data-scroll-target="#grenzen"><span class="header-section-number">3.4</span> Grenzen</a></li>
+  <li><a href="#sec-net-analyzer" id="toc-sec-net-analyzer" class="nav-link" data-scroll-target="#sec-net-analyzer"><span class="header-section-number">3.5</span> Linter: .NET-Analyzer</a>
+  <ul class="collapse">
+  <li><a href="#festlegung-1" id="toc-festlegung-1" class="nav-link" data-scroll-target="#festlegung-1"><span class="header-section-number">3.5.1</span> Festlegung</a></li>
+  <li><a href="#begründung-und-belege-1" id="toc-begründung-und-belege-1" class="nav-link" data-scroll-target="#begründung-und-belege-1"><span class="header-section-number">3.5.2</span> Begründung und Belege</a></li>
+  <li><a href="#testergebnisse-1" id="toc-testergebnisse-1" class="nav-link" data-scroll-target="#testergebnisse-1"><span class="header-section-number">3.5.3</span> Testergebnisse</a></li>
+  <li><a href="#grenzen-1" id="toc-grenzen-1" class="nav-link" data-scroll-target="#grenzen-1"><span class="header-section-number">3.5.4</span> Grenzen</a></li>
+  </ul></li>
   </ul></li>
   <li><a href="#sec-java" id="toc-sec-java" class="nav-link" data-scroll-target="#sec-java"><span class="header-section-number">4</span> Java</a>
   <ul class="collapse">
-  <li><a href="#festlegung-1" id="toc-festlegung-1" class="nav-link" data-scroll-target="#festlegung-1"><span class="header-section-number">4.1</span> Festlegung</a></li>
+  <li><a href="#festlegung-2" id="toc-festlegung-2" class="nav-link" data-scroll-target="#festlegung-2"><span class="header-section-number">4.1</span> Festlegung</a></li>
   <li><a href="#google-java-format-formatter" id="toc-google-java-format-formatter" class="nav-link" data-scroll-target="#google-java-format-formatter"><span class="header-section-number">4.2</span> google-java-format (Formatter)</a></li>
   <li><a href="#pmd-linter" id="toc-pmd-linter" class="nav-link" data-scroll-target="#pmd-linter"><span class="header-section-number">4.3</span> PMD (Linter)</a>
   <ul class="collapse">
@@ -113,14 +121,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#regelsatz" id="toc-regelsatz" class="nav-link" data-scroll-target="#regelsatz"><span class="header-section-number">4.3.2</span> Regelsatz</a></li>
   <li><a href="#sec-pmd-version" id="toc-sec-pmd-version" class="nav-link" data-scroll-target="#sec-pmd-version"><span class="header-section-number">4.3.3</span> Java-Version</a></li>
   <li><a href="#verhalten-im-test" id="toc-verhalten-im-test" class="nav-link" data-scroll-target="#verhalten-im-test"><span class="header-section-number">4.3.4</span> Verhalten im Test</a></li>
-  <li><a href="#grenze-typinformationen" id="toc-grenze-typinformationen" class="nav-link" data-scroll-target="#grenze-typinformationen"><span class="header-section-number">4.3.5</span> Grenze: Typinformationen</a></li>
+  <li><a href="#sec-pmd-typen" id="toc-sec-pmd-typen" class="nav-link" data-scroll-target="#sec-pmd-typen"><span class="header-section-number">4.3.5</span> Typinformationen: Build einer Kopie</a></li>
   </ul></li>
   </ul></li>
   <li><a href="#sec-biome" id="toc-sec-biome" class="nav-link" data-scroll-target="#sec-biome"><span class="header-section-number">5</span> JavaScript und TypeScript</a>
   <ul class="collapse">
-  <li><a href="#festlegung-2" id="toc-festlegung-2" class="nav-link" data-scroll-target="#festlegung-2"><span class="header-section-number">5.1</span> Festlegung</a></li>
-  <li><a href="#begründung-und-belege-1" id="toc-begründung-und-belege-1" class="nav-link" data-scroll-target="#begründung-und-belege-1"><span class="header-section-number">5.2</span> Begründung und Belege</a></li>
-  <li><a href="#testergebnisse-1" id="toc-testergebnisse-1" class="nav-link" data-scroll-target="#testergebnisse-1"><span class="header-section-number">5.3</span> Testergebnisse</a></li>
+  <li><a href="#festlegung-3" id="toc-festlegung-3" class="nav-link" data-scroll-target="#festlegung-3"><span class="header-section-number">5.1</span> Festlegung</a></li>
+  <li><a href="#begründung-und-belege-2" id="toc-begründung-und-belege-2" class="nav-link" data-scroll-target="#begründung-und-belege-2"><span class="header-section-number">5.2</span> Begründung und Belege</a></li>
+  <li><a href="#testergebnisse-2" id="toc-testergebnisse-2" class="nav-link" data-scroll-target="#testergebnisse-2"><span class="header-section-number">5.3</span> Testergebnisse</a></li>
   <li><a href="#sec-biome-gitignore" id="toc-sec-biome-gitignore" class="nav-link" data-scroll-target="#sec-biome-gitignore"><span class="header-section-number">5.4</span> Ordner aus <code>.gitignore</code> ausschließen</a>
   <ul class="collapse">
   <li><a href="#problem" id="toc-problem" class="nav-link" data-scroll-target="#problem"><span class="header-section-number">5.4.1</span> Problem</a></li>
@@ -131,39 +139,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#sec-ruff" id="toc-sec-ruff" class="nav-link" data-scroll-target="#sec-ruff"><span class="header-section-number">6</span> Python</a>
   <ul class="collapse">
-  <li><a href="#festlegung-3" id="toc-festlegung-3" class="nav-link" data-scroll-target="#festlegung-3"><span class="header-section-number">6.1</span> Festlegung</a></li>
-  <li><a href="#begründung-und-belege-2" id="toc-begründung-und-belege-2" class="nav-link" data-scroll-target="#begründung-und-belege-2"><span class="header-section-number">6.2</span> Begründung und Belege</a></li>
-  <li><a href="#testergebnisse-2" id="toc-testergebnisse-2" class="nav-link" data-scroll-target="#testergebnisse-2"><span class="header-section-number">6.3</span> Testergebnisse</a></li>
+  <li><a href="#festlegung-4" id="toc-festlegung-4" class="nav-link" data-scroll-target="#festlegung-4"><span class="header-section-number">6.1</span> Festlegung</a></li>
+  <li><a href="#begründung-und-belege-3" id="toc-begründung-und-belege-3" class="nav-link" data-scroll-target="#begründung-und-belege-3"><span class="header-section-number">6.2</span> Begründung und Belege</a></li>
+  <li><a href="#testergebnisse-3" id="toc-testergebnisse-3" class="nav-link" data-scroll-target="#testergebnisse-3"><span class="header-section-number">6.3</span> Testergebnisse</a></li>
   <li><a href="#sec-ruff-version" id="toc-sec-ruff-version" class="nav-link" data-scroll-target="#sec-ruff-version"><span class="header-section-number">6.4</span> <code>--isolated</code> braucht <code>--target-version</code></a></li>
   </ul></li>
   <li><a href="#sec-cpp" id="toc-sec-cpp" class="nav-link" data-scroll-target="#sec-cpp"><span class="header-section-number">7</span> C und C++</a>
   <ul class="collapse">
   <li><a href="#formatter-clang-format" id="toc-formatter-clang-format" class="nav-link" data-scroll-target="#formatter-clang-format"><span class="header-section-number">7.1</span> Formatter: clang-format</a>
   <ul class="collapse">
-  <li><a href="#festlegung-4" id="toc-festlegung-4" class="nav-link" data-scroll-target="#festlegung-4"><span class="header-section-number">7.1.1</span> Festlegung</a></li>
-  <li><a href="#begründung-und-belege-3" id="toc-begründung-und-belege-3" class="nav-link" data-scroll-target="#begründung-und-belege-3"><span class="header-section-number">7.1.2</span> Begründung und Belege</a></li>
+  <li><a href="#festlegung-5" id="toc-festlegung-5" class="nav-link" data-scroll-target="#festlegung-5"><span class="header-section-number">7.1.1</span> Festlegung</a></li>
+  <li><a href="#begründung-und-belege-4" id="toc-begründung-und-belege-4" class="nav-link" data-scroll-target="#begründung-und-belege-4"><span class="header-section-number">7.1.2</span> Begründung und Belege</a></li>
   </ul></li>
   <li><a href="#linter-clang-tidy" id="toc-linter-clang-tidy" class="nav-link" data-scroll-target="#linter-clang-tidy"><span class="header-section-number">7.2</span> Linter: clang-tidy</a>
   <ul class="collapse">
-  <li><a href="#festlegung-5" id="toc-festlegung-5" class="nav-link" data-scroll-target="#festlegung-5"><span class="header-section-number">7.2.1</span> Festlegung</a></li>
-  <li><a href="#begründung-und-belege-4" id="toc-begründung-und-belege-4" class="nav-link" data-scroll-target="#begründung-und-belege-4"><span class="header-section-number">7.2.2</span> Begründung und Belege</a></li>
+  <li><a href="#festlegung-6" id="toc-festlegung-6" class="nav-link" data-scroll-target="#festlegung-6"><span class="header-section-number">7.2.1</span> Festlegung</a></li>
+  <li><a href="#begründung-und-belege-5" id="toc-begründung-und-belege-5" class="nav-link" data-scroll-target="#begründung-und-belege-5"><span class="header-section-number">7.2.2</span> Begründung und Belege</a></li>
   <li><a href="#warum-ohne---fix" id="toc-warum-ohne---fix" class="nav-link" data-scroll-target="#warum-ohne---fix"><span class="header-section-number">7.2.3</span> Warum ohne <code>--fix</code></a></li>
-  <li><a href="#sec-verworfen" id="toc-sec-verworfen" class="nav-link" data-scroll-target="#sec-verworfen"><span class="header-section-number">7.2.4</span> Verworfene Alternative: umfangreiche Check-Auswahl</a></li>
+  <li><a href="#sec-compile-db" id="toc-sec-compile-db" class="nav-link" data-scroll-target="#sec-compile-db"><span class="header-section-number">7.2.4</span> Kompilierungsdatenbank</a></li>
+  <li><a href="#sec-verworfen" id="toc-sec-verworfen" class="nav-link" data-scroll-target="#sec-verworfen"><span class="header-section-number">7.2.5</span> Verworfene Alternative: umfangreiche Check-Auswahl</a></li>
   </ul></li>
   </ul></li>
   <li><a href="#sec-rust" id="toc-sec-rust" class="nav-link" data-scroll-target="#sec-rust"><span class="header-section-number">8</span> Rust</a>
   <ul class="collapse">
-  <li><a href="#festlegung-6" id="toc-festlegung-6" class="nav-link" data-scroll-target="#festlegung-6"><span class="header-section-number">8.1</span> Festlegung</a></li>
-  <li><a href="#begründung-und-belege-5" id="toc-begründung-und-belege-5" class="nav-link" data-scroll-target="#begründung-und-belege-5"><span class="header-section-number">8.2</span> Begründung und Belege</a></li>
-  <li><a href="#testergebnisse-3" id="toc-testergebnisse-3" class="nav-link" data-scroll-target="#testergebnisse-3"><span class="header-section-number">8.3</span> Testergebnisse</a></li>
+  <li><a href="#festlegung-7" id="toc-festlegung-7" class="nav-link" data-scroll-target="#festlegung-7"><span class="header-section-number">8.1</span> Festlegung</a></li>
+  <li><a href="#begründung-und-belege-6" id="toc-begründung-und-belege-6" class="nav-link" data-scroll-target="#begründung-und-belege-6"><span class="header-section-number">8.2</span> Begründung und Belege</a></li>
+  <li><a href="#testergebnisse-4" id="toc-testergebnisse-4" class="nav-link" data-scroll-target="#testergebnisse-4"><span class="header-section-number">8.3</span> Testergebnisse</a></li>
   </ul></li>
-  <li><a href="#sec-projektkonfiguration" id="toc-sec-projektkonfiguration" class="nav-link" data-scroll-target="#sec-projektkonfiguration"><span class="header-section-number">9</span> Projektkonfiguration</a>
+  <li><a href="#sec-generiert" id="toc-sec-generiert" class="nav-link" data-scroll-target="#sec-generiert"><span class="header-section-number">9</span> Generierte Dateien</a>
   <ul class="collapse">
   <li><a href="#entscheidung" id="toc-entscheidung" class="nav-link" data-scroll-target="#entscheidung"><span class="header-section-number">9.1</span> Entscheidung</a></li>
-  <li><a href="#nicht-ignorierbar" id="toc-nicht-ignorierbar" class="nav-link" data-scroll-target="#nicht-ignorierbar"><span class="header-section-number">9.2</span> Nicht ignorierbar</a></li>
+  <li><a href="#erkennung" id="toc-erkennung" class="nav-link" data-scroll-target="#erkennung"><span class="header-section-number">9.2</span> Erkennung</a></li>
+  <li><a href="#umsetzung-in-den-werkzeugen" id="toc-umsetzung-in-den-werkzeugen" class="nav-link" data-scroll-target="#umsetzung-in-den-werkzeugen"><span class="header-section-number">9.3</span> Umsetzung in den Werkzeugen</a></li>
+  <li><a href="#h-dateien" id="toc-h-dateien" class="nav-link" data-scroll-target="#h-dateien"><span class="header-section-number">9.4</span> <code>.h</code>-Dateien</a></li>
+  <li><a href="#test-an-libgdx" id="toc-test-an-libgdx" class="nav-link" data-scroll-target="#test-an-libgdx"><span class="header-section-number">9.5</span> Test an libgdx</a></li>
+  <li><a href="#grenzen-2" id="toc-grenzen-2" class="nav-link" data-scroll-target="#grenzen-2"><span class="header-section-number">9.6</span> Grenzen</a></li>
   </ul></li>
-  <li><a href="#sec-offen" id="toc-sec-offen" class="nav-link" data-scroll-target="#sec-offen"><span class="header-section-number">10</span> Grenzen und offene Punkte</a></li>
-  <li><a href="#sec-quellen" id="toc-sec-quellen" class="nav-link" data-scroll-target="#sec-quellen"><span class="header-section-number">11</span> Quellen (noch nicht in <code>references.bib</code>)</a></li>
+  <li><a href="#sec-projektkonfiguration" id="toc-sec-projektkonfiguration" class="nav-link" data-scroll-target="#sec-projektkonfiguration"><span class="header-section-number">10</span> Projektkonfiguration</a>
+  <ul class="collapse">
+  <li><a href="#entscheidung-1" id="toc-entscheidung-1" class="nav-link" data-scroll-target="#entscheidung-1"><span class="header-section-number">10.1</span> Entscheidung</a></li>
+  <li><a href="#nicht-ignorierbar" id="toc-nicht-ignorierbar" class="nav-link" data-scroll-target="#nicht-ignorierbar"><span class="header-section-number">10.2</span> Nicht ignorierbar</a></li>
+  </ul></li>
+  <li><a href="#sec-offen" id="toc-sec-offen" class="nav-link" data-scroll-target="#sec-offen"><span class="header-section-number">11</span> Grenzen und offene Punkte</a></li>
+  <li><a href="#sec-quellen" id="toc-sec-quellen" class="nav-link" data-scroll-target="#sec-quellen"><span class="header-section-number">12</span> Quellen (noch nicht in <code>references.bib</code>)</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="LinterKonventionen.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
 </div>
@@ -207,8 +225,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="grundsatz-der-festlegung" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="grundsatz-der-festlegung"><span class="header-section-number">1.1</span> Grundsatz der Festlegung</h2>
 <ul>
-<li><strong>Default-Stil:</strong> Für jede Sprache wird der Standardstil eines etablierten Werkzeugs verwendet, mit möglichst wenig eigener Konfiguration. Eigene Abweichungen gibt es nur bei C/C++ (vier clang-format-Optionen und eine feste clang-tidy-Check-Liste).</li>
-<li><strong>Projektkonfiguration wird ignoriert:</strong> Die Konfigurationsdateien des analysierten Projekts werden immer ignoriert, damit die Ergebnisse verschiedener Projekte vergleichbar sind (siehe <a href="#sec-projektkonfiguration" class="quarto-xref">Kapitel&nbsp;9</a>).</li>
+<li><strong>Default-Stil:</strong> Für jede Sprache wird der Standardstil eines etablierten Werkzeugs verwendet, mit möglichst wenig eigener Konfiguration. Eigene Abweichungen gibt es nur bei C/C++ (vier clang-format-Optionen und eine feste clang-tidy-Check-Liste) und bei C# (Microsofts Modus „Recommended“ der .NET-Analyzer statt ihres Standardmodus, <a href="#sec-net-analyzer" class="quarto-xref">Kapitel&nbsp;3.5</a>).</li>
+<li><strong>Projektkonfiguration wird ignoriert:</strong> Die Konfigurationsdateien des analysierten Projekts werden immer ignoriert, damit die Ergebnisse verschiedener Projekte vergleichbar sind (siehe <a href="#sec-projektkonfiguration" class="quarto-xref">Kapitel&nbsp;10</a>).</li>
 <li><strong>Sprachversion wird übernommen:</strong> Die Sprachversion des Projekts (Java-Version, Python-Version, C++-Standard) ist keine Konfiguration im Sinne dieses Grundsatzes. Sie wird aus dem Projekt übernommen, weil die Werkzeuge sonst Code falsch lesen oder fehlerhaften Code erzeugen (siehe <a href="#sec-ruff-version" class="quarto-xref">Kapitel&nbsp;6.4</a> und <a href="#sec-pmd-version" class="quarto-xref">Kapitel&nbsp;4.3.3</a>).</li>
 <li><strong>Geprüfte Arbeitskopie:</strong> Die Formatter verändern Dateien direkt. Schritt 1 nimmt deshalb nur Projekte mit sauberem Git-Arbeitsverzeichnis an, sodass jede Änderung mit <code>git diff</code> nachvollzogen und zurückgenommen werden kann.</li>
 </ul>
@@ -218,11 +236,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><strong>Dokumentation im Original:</strong> Jede Aussage über ein Werkzeug wurde in dessen offizieller Dokumentation nachgelesen. Zitate sind wörtlich und stehen in der Originalsprache (Englisch).</li>
 <li><strong>Eigene Tests:</strong> Das Verhalten wurde am 07.11.2026 in Docker-Containern mit festen Werkzeugversionen getestet (<a href="#tbl-versionen" class="quarto-xref">Tabelle&nbsp;1</a>).</li>
-<li><strong>Art der Testprojekte:</strong> Die Tests liefen auf kleinen, eigens angelegten Beispieldateien, die gezielt einzelne Fälle enthalten. Sie zeigen, <em>wie</em> sich ein Werkzeug verhält, sagen aber nichts darüber, wie viele Befunde auf echten Projekten entstehen oder wie viele davon Fehlalarme sind (siehe <a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;10</a>).</li>
+<li><strong>Art der Testprojekte:</strong> Die Tests liefen auf kleinen, eigens angelegten Beispieldateien, die gezielt einzelne Fälle enthalten. Sie zeigen, <em>wie</em> sich ein Werkzeug verhält, sagen aber nichts darüber, wie viele Befunde auf echten Projekten entstehen oder wie viele davon Fehlalarme sind (siehe <a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;11</a>).</li>
 </ol>
 </section>
-<section id="testumgebung" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="testumgebung"><span class="header-section-number">1.3</span> Testumgebung</h2>
+<section id="generierte-dateien" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="generierte-dateien"><span class="header-section-number">1.3</span> Generierte Dateien</h2>
+<p>Dateien im Projekt die als generiert markeirt sind werden ignoriert vom linter un formater</p>
+<p>Dateien die mit folgenden lines markiert sind werden ignoriert: - <code>@generated</code> - <code>&lt;auto-generated&gt;</code> or <code>&lt;autogenerated&gt;</code> - <code>code generated</code>, <code>automatically generated</code>, <code>auto-generated</code>, <code>machine generated</code> - <code>do not edit</code>, <code>do not modify</code>, <code>do not make changes</code> - “changes … will be lost” - a comment line starting with <code>Generated by</code>/<code>from</code>/<code>with</code>/<code>using</code> - <code>This file</code>/<code>code</code>/<code>class</code>/<code>module</code> <code>is</code>/<code>was</code> … <code>generated</code></p>
+<p>Kompilierters Java Script und TS Übersetzungsdateien werden auch ignoriert.</p>
+</section>
+<section id="testumgebung" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="testumgebung"><span class="header-section-number">1.4</span> Testumgebung</h2>
 <div id="tbl-versionen" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-versionen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -249,50 +273,61 @@ Tabelle&nbsp;1: Getestete Werkzeugversionen
 <td>Debian 13 mit den LLVM-22-Paketen</td>
 </tr>
 <tr class="even">
-<td>.NET SDK (<code>dotnet format</code>)</td>
+<td>.NET SDK (<code>dotnet format</code>, .NET-Analyzer)</td>
 <td>10.0.403</td>
 <td><code>mcr.microsoft.com/dotnet/sdk:10.0</code></td>
 </tr>
 <tr class="odd">
+<td>Maven, Gradle (Build für PMD, getestet am 26.11.2026)</td>
+<td>3.9.16, 9.9.1 auf JDK 21</td>
+<td><code>code-analysis/test-java</code> (<code>eclipse-temurin:21-jdk-noble</code>), das Image von Schritt 5</td>
+</tr>
+<tr class="even">
 <td>google-java-format</td>
 <td>2.0.0 auf OpenJDK 21.0.13</td>
 <td><code>eclipse-temurin:21-jdk</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>PMD</td>
 <td>7.29.0 auf OpenJDK 21.0.13</td>
 <td><code>eclipse-temurin:21-jdk</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Checkstyle (nur Vergleich, nicht gewählt)</td>
 <td>14.4.0</td>
 <td><code>eclipse-temurin:21-jdk</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Biome</td>
 <td>2.6.6 auf Node 22</td>
 <td><code>node:22-slim</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Ruff</td>
 <td>0.17.4</td>
 <td><code>python:3.13-slim</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Python (nur Kompatibilitätsprüfung)</td>
 <td>3.8.20</td>
 <td><code>python:3.8-slim</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Rust-Toolchain (cargo, Clippy, rustfmt)</td>
 <td>1.99.1, Clippy 0.1.99</td>
 <td><code>rust:1-slim</code></td>
+</tr>
+<tr class="odd">
+<td>CMake, Conan, vcpkg (nur Kompilierungsdatenbank, <a href="#sec-compile-db" class="quarto-xref">Kapitel&nbsp;7.2.4</a>)</td>
+<td>3.31.6, 2.34.0, 2026.10.16</td>
+<td>Debian 13 mit den LLVM-22-Paketen</td>
 </tr>
 </tbody>
 </table>
 </div>
 </figure>
 </div>
+<p>Die Tool-Images, die das Code-Analysis-Tool tatsächlich verwendet, sind in <code>docker/linters/</code> des Tool-Repositorys festgelegt. Sie verwenden dieselben Werkzeugversionen; für Java wird dort das neueste JDK (27) verwendet (siehe <a href="#sec-java" class="quarto-xref">Kapitel&nbsp;4</a>).</p>
 <p>Die Versionen sind festzuschreiben, weil sich Standardregeln und Standardstile zwischen Versionen ändern. Ruff aktiviert in Version 0.17.4 zum Beispiel 407 Regeln standardmäßig (siehe <a href="#sec-ruff" class="quarto-xref">Kapitel&nbsp;6</a>).</p>
 </section>
 </section>
@@ -314,13 +349,13 @@ Tabelle&nbsp;1: Getestete Werkzeugversionen
 <tbody>
 <tr class="odd">
 <td>C#</td>
-<td>dotnet format</td>
-<td><code>dotnet format</code> (mit ausgeblendeter <code>.editorconfig</code>)</td>
+<td>dotnet format, .NET-Analyzer</td>
+<td><code>dotnet format</code>, dann <code>dotnet build -p:AnalysisMode=Recommended …</code> auf einer Kopie des Projekts (jeweils mit ausgeblendeter <code>.editorconfig</code> und <code>.globalconfig</code>)</td>
 </tr>
 <tr class="even">
 <td>Java</td>
 <td>google-java-format, PMD</td>
-<td><code>google-java-format --replace</code>, dann <code>pmd check … --use-version java-&lt;Projektversion&gt;</code></td>
+<td><code>google-java-format --replace</code>, dann Build einer Kopie mit Maven oder Gradle und <code>pmd check … --use-version java-&lt;Projektversion&gt; --aux-classpath=…</code></td>
 </tr>
 <tr class="odd">
 <td>JavaScript, TypeScript</td>
@@ -355,7 +390,7 @@ Tabelle&nbsp;1: Getestete Werkzeugversionen
 <h1 data-number="3"><span class="header-section-number">3</span> C</h1>
 <section id="festlegung" class="level2" data-number="3.1">
 <h2 data-number="3.1" class="anchored" data-anchor-id="festlegung"><span class="header-section-number">3.1</span> Festlegung</h2>
-<p><code>dotnet format</code>, ausgeführt im Ordner mit der Solution- oder Projektdatei, ohne eigene Konfiguration. Die <code>.editorconfig</code>-Dateien des Projekts werden während des Laufs ausgeblendet.</p>
+<p><code>dotnet format</code>, ausgeführt im Ordner mit der Solution- oder Projektdatei, ohne eigene Konfiguration. Danach laufen die .NET-Analyzer des SDK im Modus „Recommended“ beim Build einer Kopie des Projekts (<a href="#sec-net-analyzer" class="quarto-xref">Kapitel&nbsp;3.5</a>, seit 26.11.2026). Die <code>.editorconfig</code>- und <code>.globalconfig</code>-Dateien des Projekts werden während beider Läufe ausgeblendet.</p>
 </section>
 <section id="begründung-und-belege" class="level2" data-number="3.2">
 <h2 data-number="3.2" class="anchored" data-anchor-id="begründung-und-belege"><span class="header-section-number">3.2</span> Begründung und Belege</h2>
@@ -384,21 +419,122 @@ Tabelle&nbsp;1: Getestete Werkzeugversionen
 <section id="grenzen" class="level2" data-number="3.4">
 <h2 data-number="3.4" class="anchored" data-anchor-id="grenzen"><span class="header-section-number">3.4</span> Grenzen</h2>
 <ul>
-<li><strong>Analyzer-Einstellungen in der Projektdatei bleiben wirksam.</strong> Mit <code>&lt;AnalysisMode&gt;All&lt;/AnalysisMode&gt;</code> in der <code>.csproj</code> machte <code>dotnet format</code> aus <code>public class</code> ein <code>internal class</code> und entfernte ein ungenutztes Feld, auch bei ausgeblendeter <code>.editorconfig</code>. Ohne diese Einstellung änderte es nur die Formatierung. Abschalten lässt sich das nur, indem man die Projektdatei verändert.</li>
+<li><strong>Analyzer-Einstellungen in der Projektdatei bleiben wirksam.</strong> Mit <code>&lt;AnalysisMode&gt;All&lt;/AnalysisMode&gt;</code> in der <code>.csproj</code> machte <code>dotnet format</code> aus <code>public class</code> ein <code>internal class</code> und entfernte ein ungenutztes Feld, auch bei ausgeblendeter <code>.editorconfig</code>. Ohne diese Einstellung änderte es nur die Formatierung. Abschalten lässt sich das nur, indem man die Projektdatei verändert. Das gilt für <code>dotnet format</code>; für den Build mit den .NET-Analyzern setzt das Tool die Einstellung auf der Kommandozeile (<a href="#sec-net-analyzer" class="quarto-xref">Kapitel&nbsp;3.5</a>).</li>
 <li><strong>Projektcode wird ausgeführt.</strong> „dotnet format may restore, compile, and run analyzers from the specified project or solution. Only invoke the tool against trusted code.“ [MS-format] Das Werkzeug läuft deshalb im Container.</li>
 </ul>
+</section>
+<section id="sec-net-analyzer" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="sec-net-analyzer"><span class="header-section-number">3.5</span> Linter: .NET-Analyzer</h2>
+<section id="festlegung-1" class="level3" data-number="3.5.1">
+<h3 data-number="3.5.1" class="anchored" data-anchor-id="festlegung-1"><span class="header-section-number">3.5.1</span> Festlegung</h3>
+<p>Nach <code>dotnet format</code> baut das Tool eine Kopie des Projekts (die Dateien, die Git kennt, so wie <code>dotnet format</code> sie hinterlassen hat) im Ausgabeordner, einmal je Solution bzw. Projektdatei:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">dotnet</span> build <span class="op">&lt;</span>kopie<span class="op">&gt;</span>/<span class="op">&lt;</span>solution oder projekt<span class="op">&gt;</span> --nologo <span class="at">-v</span> q <span class="dt">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-p:AnalysisLevel</span><span class="op">=</span>latest <span class="at">-p:AnalysisMode</span><span class="op">=</span>Recommended <span class="at">-p:EnableNETAnalyzers</span><span class="op">=</span>true <span class="at">-p:RunAnalyzersDuringBuild</span><span class="op">=</span>true <span class="dt">\</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-p:TreatWarningsAsErrors</span><span class="op">=</span>false <span class="at">-p:WarningsAsErrors</span><span class="op">=</span> <span class="at">-p:CodeAnalysisTreatWarningsAsErrors</span><span class="op">=</span>false <span class="dt">\</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-p:CustomAfterMicrosoftCommonTargets</span><span class="op">=&lt;</span>output<span class="op">&gt;</span>/code-analysis.targets <span class="at">-p:CodeAnalysisSarifDir</span><span class="op">=&lt;</span>output<span class="op">&gt;</span>/sarif</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Befunde:</strong> aus den SARIF-Protokollen des Compilers, jeder Befund nur einmal. Übernommen werden nur Microsofts Diagnosen (<code>CA…</code>, <code>CS…</code>, <code>IDE…</code>, <code>SYSLIB…</code>).</li>
+<li><strong>Ausgelassen und im Bericht gezählt:</strong> Befunde aus Analyzer-Paketen des Projekts (z. B. StyleCop <code>SA…</code>), im Code unterdrückte Befunde (<code>#pragma warning disable</code>) und Befunde in Dateien, die der Build erzeugt (<code>bin/</code>, <code>obj/</code>).</li>
+<li><strong>Wenn der Build scheitert:</strong> Der Lauf wird als <code>skipped</code> vermerkt, mit dem Grund. Es bleibt bei den Ergebnissen von <code>dotnet format</code>, wie vor dieser Festlegung.</li>
+</ul>
+</section>
+<section id="begründung-und-belege-1" class="level3" data-number="3.5.2">
+<h3 data-number="3.5.2" class="anchored" data-anchor-id="begründung-und-belege-1"><span class="header-section-number">3.5.2</span> Begründung und Belege</h3>
+<ul>
+<li><strong><code>dotnet format</code> ersetzt keinen Linter.</strong> Ohne Konfiguration behebt es nur die Regeln, die standardmäßig als Warnung gelten (<a href="#sec-csharp" class="quarto-xref">Kapitel&nbsp;3</a>). Microsoft beschreibt den Standardmodus so: „Default mode, where certain rules are enabled as build warnings, certain rules are enabled as Visual Studio IDE suggestions, and the remainder are disabled.“ [MS-msbuild]</li>
+<li><strong>Modus „Recommended“.</strong> „More aggressive mode than <code>Minimum</code> mode, where more rules are enabled as build warnings.“ [MS-msbuild] Den Regelsatz legt also Microsoft fest, nicht das Tool, wie bei PMDs <code>quickstart</code> (<a href="#sec-java" class="quarto-xref">Kapitel&nbsp;4</a>).</li>
+<li><strong>Nicht „All“.</strong> „All rules are enabled as build warnings“ [MS-msbuild]. Im Test (unten) kamen damit Regeln wie <code>CA1303</code> dazu („Retrieve the following string(s) from a resource table instead“).</li>
+<li><strong>Code-Style-Regeln bleiben aus.</strong> <code>EnforceCodeStyleInBuild</code> brachte im Test keinen Befund, denn: „All code style rules that are configured to be warnings or errors will execute on build and report violations.“ [MS-msbuild] Diese Einstellung steht in der <code>.editorconfig</code> des Projekts, die ausgeblendet wird.</li>
+<li><strong>SARIF.</strong> „The ErrorLog option causes the compiler to output a Static Analysis Results Interchange Format (SARIF) log.“ [MS-errorlog] Das Format ist dasselbe wie bei PMD und Biome.</li>
+<li><strong>Kein zusätzliches Werkzeug.</strong> Die Analyzer gehören zum .NET SDK, dessen Version im Image festgeschrieben ist. Geprüft und nicht gewählt wurden JetBrains InspectCode (eigenes, proprietäres Regelwerk), die Roslynator-CLI („The CLI does not include analyzers“, das Projekt muss vorher gebaut sein) und StyleCop.Analyzers (nur Stilregeln, wird als NuGet-Paket ins Projekt eingetragen).</li>
+</ul>
+</section>
+<section id="testergebnisse-1" class="level3" data-number="3.5.3">
+<h3 data-number="3.5.3" class="anchored" data-anchor-id="testergebnisse-1"><span class="header-section-number">3.5.3</span> Testergebnisse</h3>
+<p>Getestet am 26.11.2026 im Image <code>code-analysis/lint-dotnet</code> (SDK 10.0.403).</p>
+<div id="tbl-net-analyzer" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-net-analyzer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;2: .NET-Analyzer nach Modus; Zahl der Regeln aus den Dateien <code>analysislevel_10_&lt;modus&gt;.globalconfig</code> des SDK, für <code>Default</code> aus der Dokumentation
+</figcaption>
+<div aria-describedby="tbl-net-analyzer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Modus</th>
+<th>Regeln als Warnung (SDK 10.0.403)</th>
+<th>Befunde in der Beispieldatei</th>
+<th>neu dazugekommen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Default</code></td>
+<td>29 laut [MS-analysis]</td>
+<td>2</td>
+<td>ungenutzte Variable <code>CS0219</code>, <code>throw e;</code> <code>CA2200</code></td>
+</tr>
+<tr class="even">
+<td><code>Minimum</code></td>
+<td>92</td>
+<td>nicht getestet</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>Recommended</code></td>
+<td>145</td>
+<td>8</td>
+<td>Kultur und Format (<code>CA1304</code>, <code>CA1305</code>, <code>CA1311</code>, <code>CA1862</code>), <code>nameof</code> (<code>CA1507</code>), <code>ThrowIfNull</code> (<code>CA1510</code>)</td>
+</tr>
+<tr class="even">
+<td><code>All</code></td>
+<td>280</td>
+<td>14</td>
+<td>u. a. unsicherer Zufall <code>CA5394</code>, nicht freigegebener <code>FileStream</code> <code>CA2000</code>, Literal aus Ressourcentabelle <code>CA1303</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><strong>Projekteinstellungen.</strong> In einer Solution mit zwei Projekten setzte eine <code>.csproj</code> <code>&lt;AnalysisMode&gt;None&lt;/AnalysisMode&gt;</code> und <code>&lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;</code>. Ohne die Eigenschaften des Tools gab es keinen Befund, mit ihnen Befunde, und der Build lief durch. Eigenschaften auf der Kommandozeile setzen sich also gegen die Projektdatei durch.</li>
+<li><strong><code>WarningsAsErrors</code>.</strong> Mit <code>&lt;WarningsAsErrors&gt;CA1305&lt;/WarningsAsErrors&gt;</code> scheiterte der Build mit „error CA1305“. Erst <code>-p:WarningsAsErrors=</code> machte daraus wieder eine Warnung.</li>
+<li><strong><code>.globalconfig</code>.</strong> Eine <code>.globalconfig</code> des Projekts mit <code>dotnet_diagnostic.CA1304.severity = none</code> unterdrückte <code>CA1304</code> auch mit den Eigenschaften des Tools. Sie wird deshalb ausgeblendet.</li>
+<li><strong>Ein Protokoll je Projekt.</strong> Mit <code>-p:ErrorLog=…/$(MSBuildProjectName).sarif</code> entstand eine Datei, die wörtlich so hieß: Globale Eigenschaften werden nicht ausgewertet. Über die eigene <code>.targets</code>-Datei entstand je Projekt eine Datei.</li>
+<li><strong>Unterdrückte Befunde.</strong> Ein mit <code>#pragma warning disable CA1305</code> unterdrückter Befund stand im SARIF-Protokoll mit <code>"suppressions": [{"kind": "inSource", …}]</code>. Das Tool zählt solche Befunde und übernimmt sie nicht.</li>
+</ul>
+</section>
+<section id="grenzen-1" class="level3" data-number="3.5.4">
+<h3 data-number="3.5.4" class="anchored" data-anchor-id="grenzen-1"><span class="header-section-number">3.5.4</span> Grenzen</h3>
+<ul>
+<li><strong>Ein Build ist nötig.</strong> Er braucht Netzwerkzugriff für die NuGet-Pakete und führt die Build-Logik des Projekts aus (im Container, wie bei <code>dotnet format</code>). Scheitert er, gibt es keine Befunde der Analyzer.</li>
+<li><strong><code>&lt;NoWarn&gt;</code> bleibt wirksam.</strong> Überschreiben ließe es sich nur zusammen mit den Einträgen des SDK selbst. Das Tool vermerkt die Fundstelle im Bericht.</li>
+<li><strong>Überschneidung mit Schritt 3.</strong> SonarQube baut C#-Projekte ebenfalls und deckt mit eigenen Regeln einen Teil derselben Fälle ab, etwa unsicheren Zufall.</li>
+</ul>
+</section>
 </section>
 </section>
 <section id="sec-java" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Java</h1>
-<section id="festlegung-1" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="festlegung-1"><span class="header-section-number">4.1</span> Festlegung</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">java</span> <span class="at">-jar</span> google-java-format-<span class="op">&lt;</span>version<span class="op">&gt;</span>-all-deps.jar <span class="at">--replace</span> <span class="op">&lt;</span>alle .java-Dateien<span class="op">&gt;</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pmd</span> check <span class="at">-d</span> <span class="op">&lt;</span>projekt<span class="op">&gt;</span> --exclude <span class="op">&lt;</span>projekt<span class="op">&gt;</span>/target <span class="at">--exclude</span> <span class="op">&lt;</span>projekt<span class="op">&gt;</span>/build <span class="dt">\</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-R</span> rulesets/java/quickstart.xml <span class="at">--use-version</span> java-<span class="op">&lt;</span>Projektversion<span class="op">&gt;</span> <span class="dt">\</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--no-fail-on-violation</span> <span class="at">--no-cache</span> <span class="at">--no-progress</span> <span class="dt">\</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-f</span> sarif <span class="at">-r</span> <span class="op">&lt;</span>output<span class="op">&gt;</span>/pmd.sarif</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="festlegung-2" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="festlegung-2"><span class="header-section-number">4.1</span> Festlegung</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">java</span> <span class="at">-jar</span> google-java-format-<span class="op">&lt;</span>version<span class="op">&gt;</span>-all-deps.jar <span class="at">--replace</span> <span class="op">&lt;</span>alle .java-Dateien<span class="op">&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Build einer Kopie (seit 26.11.2026, @sec-pmd-typen), z. B. mit Maven:</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">mvn</span> <span class="at">-B</span> <span class="at">-q</span> <span class="at">-DskipTests</span> compile dependency:build-classpath <span class="at">-Dmdep.outputFile</span><span class="op">=</span>code-analysis-classpath.txt</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pmd</span> check <span class="at">-d</span> <span class="op">&lt;</span>projekt<span class="op">&gt;</span> --exclude <span class="op">&lt;</span>projekt<span class="op">&gt;</span>/target <span class="at">--exclude</span> <span class="op">&lt;</span>projekt<span class="op">&gt;</span>/build <span class="dt">\</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">-R</span> rulesets/java/quickstart.xml <span class="at">--use-version</span> java-<span class="op">&lt;</span>Projektversion<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--aux-classpath</span><span class="op">=</span>file:<span class="op">&lt;</span>output<span class="op">&gt;</span>/aux-classpath.txt <span class="dt">\</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--no-fail-on-violation</span> <span class="at">--no-cache</span> <span class="at">--no-progress</span> <span class="dt">\</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">-f</span> sarif <span class="at">-r</span> <span class="op">&lt;</span>output<span class="op">&gt;</span>/pmd.sarif</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="google-java-format-formatter" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="google-java-format-formatter"><span class="header-section-number">4.2</span> google-java-format (Formatter)</h2>
@@ -422,7 +558,7 @@ Tabelle&nbsp;1: Getestete Werkzeugversionen
 <div id="tbl-pmd-checkstyle" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pmd-checkstyle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;2: Vergleich PMD und Checkstyle auf derselben Beispieldatei
+Tabelle&nbsp;3: Vergleich PMD und Checkstyle auf derselben Beispieldatei
 </figcaption>
 <div aria-describedby="tbl-pmd-checkstyle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -526,20 +662,30 @@ Tabelle&nbsp;2: Vergleich PMD und Checkstyle auf derselben Beispieldatei
 <li><strong>Lombok.</strong> Private Felder einer mit <code>@Getter</code> annotierten Klasse wurden nicht als ungenutzt gemeldet, obwohl die Lombok-Bibliothek fehlte.</li>
 </ul>
 </section>
-<section id="grenze-typinformationen" class="level3" data-number="4.3.5">
-<h3 data-number="4.3.5" class="anchored" data-anchor-id="grenze-typinformationen"><span class="header-section-number">4.3.5</span> Grenze: Typinformationen</h3>
-<p>PMD analysiert den Quelltext, ohne das Projekt zu bauen. Ohne die Abhängigkeiten des Projekts im „auxclasspath“ gilt: „Not providing the correct auxClasspath might result in false positives or negatives for some rules“ [PMD-java]. Das Tool baut Java-Projekte in Schritt 2 bewusst nicht. Ein Build bräuchte das passende JDK und Netzwerkzugriff und würde die Build-Plugins des Projekts ausführen.</p>
+<section id="sec-pmd-typen" class="level3" data-number="4.3.5">
+<h3 data-number="4.3.5" class="anchored" data-anchor-id="sec-pmd-typen"><span class="header-section-number">4.3.5</span> Typinformationen: Build einer Kopie</h3>
+<p>PMD liest den Quelltext. Typen aus den Abhängigkeiten kennt es nur über den „auxclasspath“: „Not providing the correct auxClasspath might result in false positives or negatives for some rules“ [PMD-java]. Bis zum 25.11.2026 baute das Tool Java-Projekte in Schritt 2 nicht. Seit dem 26.11.2026 baut es vor PMD eine Kopie des Projekts:</p>
+<ul>
+<li><strong>Kopie:</strong> die Dateien, die Git kennt, so wie google-java-format sie hinterlassen hat, im Ausgabeordner. Das Projekt selbst wird nicht gebaut.</li>
+<li><strong>Build:</strong> mit dem Maven- oder Gradle-Build des Projekts, mit denselben Befehlen wie für SonarQube in Schritt 3 (Maven <code>compile dependency:build-classpath</code>, Gradle <code>classes</code> und ein Task, der den Klassenpfad schreibt). Tests werden nicht übersetzt. Hat das Projekt einen Wrapper (<code>mvnw</code>, <code>gradlew</code>), wird er verwendet.</li>
+<li><strong>Image:</strong> <code>code-analysis/test-java</code> mit JDK 21, Maven und Gradle (das Image von Schritt 5). Das JDK 27 des PMD-Images passt nicht, weil ältere Gradle-Versionen nicht auf dem neuesten JDK laufen.</li>
+<li><strong>Klassenpfad für PMD:</strong> die übersetzten Klassen (<code>target/classes</code>, <code>build/classes/java/main</code>) und die Bibliotheken. Die Klassen des JDK selbst nimmt PMD wie bisher aus dem JDK, auf dem es läuft. Die Warnung, die PMD dazu ausgibt, ist abgeschaltet.</li>
+<li><strong>Wenn der Build scheitert</strong> (oder es keinen Maven- oder Gradle-Build gibt): PMD läuft wie bisher ohne Typinformationen, und der Bericht vermerkt das.</li>
+<li><strong>Danach</strong> löscht das Tool die Kopie und die Caches der Abhängigkeiten. Die Protokolle des Builds bleiben.</li>
+</ul>
+<p><strong>Test am 26.11.2026</strong> (Maven-Projekt mit Guava als Abhängigkeit): Der Build lief im Image <code>test-java</code> durch, PMD bekam den Klassenpfad. Die Befunde waren mit und ohne Klassenpfad dieselben (<code>MissingOverride</code> bei einem Guava-Interface, <code>LooseCoupling</code> und <code>UseCollectionIsEmpty</code> bei <code>ImmutableList</code>). Ob der Klassenpfad auf echten Projekten Befunde ändert, ist nicht gemessen.</p>
+<p><strong>Grenzen:</strong> Der Build braucht Netzwerkzugriff und führt die Build-Logik und Plugins des Projekts aus (im Container). Java-Projekte werden damit in Schritt 2 und in Schritt 3 gebaut.</p>
 </section>
 </section>
 </section>
 <section id="sec-biome" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> JavaScript und TypeScript</h1>
-<section id="festlegung-2" class="level2" data-number="5.1">
-<h2 data-number="5.1" class="anchored" data-anchor-id="festlegung-2"><span class="header-section-number">5.1</span> Festlegung</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> @biomejs/biome@<span class="op">&lt;</span>version<span class="op">&gt;</span> check <span class="at">--write</span> <span class="dt">\</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config-path</span><span class="op">=&lt;</span>projekt<span class="op">&gt;</span>/.code-analysis-biome.json <span class="dt">\</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--vcs-enabled</span><span class="op">=</span>true <span class="at">--vcs-client-kind</span><span class="op">=</span>git <span class="at">--vcs-use-ignore-file</span><span class="op">=</span>true <span class="dt">\</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--reporter</span><span class="op">=</span>sarif <span class="at">--reporter-file</span><span class="op">=&lt;</span>output<span class="op">&gt;</span>/biome.sarif .</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="festlegung-3" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="festlegung-3"><span class="header-section-number">5.1</span> Festlegung</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> @biomejs/biome@<span class="op">&lt;</span>version<span class="op">&gt;</span> check <span class="at">--write</span> <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config-path</span><span class="op">=&lt;</span>projekt<span class="op">&gt;</span>/.code-analysis-biome.json <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--vcs-enabled</span><span class="op">=</span>true <span class="at">--vcs-client-kind</span><span class="op">=</span>git <span class="at">--vcs-use-ignore-file</span><span class="op">=</span>true <span class="dt">\</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--reporter</span><span class="op">=</span>sarif <span class="at">--reporter-file</span><span class="op">=&lt;</span>output<span class="op">&gt;</span>/biome.sarif .</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Ablauf eines Laufs:</p>
 <ol type="1">
 <li>Das Tool verschiebt alle <code>biome.json</code>- und <code>biome.jsonc</code>-Dateien des Projekts aus dem Projekt heraus.</li>
@@ -549,8 +695,8 @@ Tabelle&nbsp;2: Vergleich PMD und Checkstyle auf derselben Beispieldatei
 </ol>
 <p>Warum der Ablauf so aussieht, steht in <a href="#sec-biome-gitignore" class="quarto-xref">Kapitel&nbsp;5.4</a>.</p>
 </section>
-<section id="begründung-und-belege-1" class="level2" data-number="5.2">
-<h2 data-number="5.2" class="anchored" data-anchor-id="begründung-und-belege-1"><span class="header-section-number">5.2</span> Begründung und Belege</h2>
+<section id="begründung-und-belege-2" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="begründung-und-belege-2"><span class="header-section-number">5.2</span> Begründung und Belege</h2>
 <ul>
 <li><strong>Was <code>check</code> tut.</strong> <code>biome check</code> „Checks the specified files for formatting, linting, and assist actions“. <code>--write</code> „Applies formatting changes, safe lint fixes, and safe assist actions.“ [Biome-CLI]</li>
 <li><strong>Kein Konfigurationszwang.</strong> „If no configuration is found, Biome’s default configuration is used.“ [Biome-configure]</li>
@@ -561,8 +707,8 @@ Tabelle&nbsp;2: Vergleich PMD und Checkstyle auf derselben Beispieldatei
 </ul></li>
 </ul>
 </section>
-<section id="testergebnisse-1" class="level2" data-number="5.3">
-<h2 data-number="5.3" class="anchored" data-anchor-id="testergebnisse-1"><span class="header-section-number">5.3</span> Testergebnisse</h2>
+<section id="testergebnisse-2" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="testergebnisse-2"><span class="header-section-number">5.3</span> Testergebnisse</h2>
 <ul>
 <li><strong>Geändert:</strong> Biome stellte die Einrückung auf Tabs und die Anführungszeichen auf doppelte um, ergänzte Semikolons und sortierte die Imports.</li>
 <li><strong>Nicht geändert:</strong> Unsichere Korrekturen wendet Biome nicht an.
@@ -610,7 +756,7 @@ Tabelle&nbsp;2: Vergleich PMD und Checkstyle auf derselben Beispieldatei
 <div id="tbl-biome-vcs" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-biome-vcs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;3: Kombination von <code>--config-path</code> und <code>.gitignore</code>-Optionen
+Tabelle&nbsp;4: Kombination von <code>--config-path</code> und <code>.gitignore</code>-Optionen
 </figcaption>
 <div aria-describedby="tbl-biome-vcs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -653,20 +799,20 @@ Tabelle&nbsp;3: Kombination von <code>--config-path</code> und <code>.gitignore<
 <li><strong>Ohne <code>.git</code>-Ordner:</strong> Das funktionierte auch in einem Ordner ohne <code>.git</code>. Biome liest also nur die Ignore-Dateien und braucht kein Git-Repository.</li>
 <li><strong>Aufräumen:</strong> Nach dem Lauf wurden die verschobenen Dateien zurückgelegt und die eigene Datei gelöscht.</li>
 </ul>
-<p>Mit <code>.gitignore</code> liest Biome bewusst eine Datei des Projekts. Sie bestimmt aber nur, <em>welche</em> Dateien zum Quellcode gehören, nicht <em>wie</em> sie geprüft werden. Der Grundsatz aus <a href="#sec-projektkonfiguration" class="quarto-xref">Kapitel&nbsp;9</a> bleibt damit gewahrt.</p>
+<p>Mit <code>.gitignore</code> liest Biome bewusst eine Datei des Projekts. Sie bestimmt aber nur, <em>welche</em> Dateien zum Quellcode gehören, nicht <em>wie</em> sie geprüft werden. Der Grundsatz aus <a href="#sec-projektkonfiguration" class="quarto-xref">Kapitel&nbsp;10</a> bleibt damit gewahrt.</p>
 </section>
 </section>
 </section>
 <section id="sec-ruff" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> Python</h1>
-<section id="festlegung-3" class="level2" data-number="6.1">
-<h2 data-number="6.1" class="anchored" data-anchor-id="festlegung-3"><span class="header-section-number">6.1</span> Festlegung</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ruff</span> check <span class="at">--fix</span> <span class="at">--isolated</span> <span class="at">--target-version</span> py3X .</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ruff</span> format <span class="at">--isolated</span> <span class="at">--target-version</span> py3X .</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="festlegung-4" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="festlegung-4"><span class="header-section-number">6.1</span> Festlegung</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ruff</span> check <span class="at">--fix</span> <span class="at">--isolated</span> <span class="at">--target-version</span> py3X .</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ruff</span> format <span class="at">--isolated</span> <span class="at">--target-version</span> py3X .</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>py3X</code> ist die Untergrenze von <code>requires-python</code> in der <code>pyproject.toml</code> des Projekts, zum Beispiel wird <code>&gt;=3.8</code> zu <code>py38</code>. Ohne Angabe entfällt <code>--target-version</code>.</p>
 </section>
-<section id="begründung-und-belege-2" class="level2" data-number="6.2">
-<h2 data-number="6.2" class="anchored" data-anchor-id="begründung-und-belege-2"><span class="header-section-number">6.2</span> Begründung und Belege</h2>
+<section id="begründung-und-belege-3" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="begründung-und-belege-3"><span class="header-section-number">6.2</span> Begründung und Belege</h2>
 <ul>
 <li><strong>Formatter.</strong> <code>ruff format</code> ist ein Ersatz für Black: „the formatter is intended to emit near-identical output when run over existing Black-formatted code“ [Ruff-formatter]. Die Standardwerte sind Zeilenlänge 88, Einrückung 4, doppelte Anführungszeichen und Einrückung mit Leerzeichen [Ruff-settings].</li>
 <li><strong>Nur sichere Korrekturen.</strong> „Ruff only applies safe fixes by default.“ [Ruff-linter]</li>
@@ -675,8 +821,8 @@ Tabelle&nbsp;3: Kombination von <code>--config-path</code> und <code>.gitignore<
 <li><strong>Projektkonfiguration.</strong> Ruff liest <code>pyproject.toml</code>, <code>ruff.toml</code> und <code>.ruff.toml</code>: „For each file, Ruff uses the “closest” config file in the directory hierarchy.“ [Ruff-config] Die Option <code>--isolated</code> bedeutet laut Hilfe: „Ignore all configuration files“.</li>
 </ul>
 </section>
-<section id="testergebnisse-2" class="level2" data-number="6.3">
-<h2 data-number="6.3" class="anchored" data-anchor-id="testergebnisse-2"><span class="header-section-number">6.3</span> Testergebnisse</h2>
+<section id="testergebnisse-3" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="testergebnisse-3"><span class="header-section-number">6.3</span> Testergebnisse</h2>
 <ul>
 <li><strong>Unbenutzter Import:</strong> wurde entfernt (Regel F401, sichere Korrektur).</li>
 <li><strong>Unbenutzte lokale Variable:</strong> wurde gemeldet, aber <em>nicht</em> entfernt (Regel F841). Der Grund laut Dokumentation: „This rule’s fix is marked as unsafe because removing an unused variable assignment may delete comments that are attached to the assignment.“ [Ruff-F841] Erst <code>--unsafe-fixes</code> würde sie entfernen.</li>
@@ -688,7 +834,7 @@ Tabelle&nbsp;3: Kombination von <code>--config-path</code> und <code>.gitignore<
 <div id="tbl-ruff-version" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ruff-version-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;4: Ruff mit und ohne Zielversion
+Tabelle&nbsp;5: Ruff mit und ohne Zielversion
 </figcaption>
 <div aria-describedby="tbl-ruff-version-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -737,13 +883,13 @@ Tabelle&nbsp;4: Ruff mit und ohne Zielversion
 <h1 data-number="7"><span class="header-section-number">7</span> C und C++</h1>
 <section id="formatter-clang-format" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="formatter-clang-format"><span class="header-section-number">7.1</span> Formatter: clang-format</h2>
-<section id="festlegung-4" class="level3" data-number="7.1.1">
-<h3 data-number="7.1.1" class="anchored" data-anchor-id="festlegung-4"><span class="header-section-number">7.1.1</span> Festlegung</h3>
+<section id="festlegung-5" class="level3" data-number="7.1.1">
+<h3 data-number="7.1.1" class="anchored" data-anchor-id="festlegung-5"><span class="header-section-number">7.1.1</span> Festlegung</h3>
 <p>Basis ist der LLVM-Stil mit vier Änderungen:</p>
 <div id="tbl-clang-format" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-clang-format-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;5: Abweichungen vom LLVM-Stil
+Tabelle&nbsp;6: Abweichungen vom LLVM-Stil
 </figcaption>
 <div aria-describedby="tbl-clang-format-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -780,10 +926,10 @@ Tabelle&nbsp;5: Abweichungen vom LLVM-Stil
 </div>
 </figure>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">clang-format</span> <span class="at">-i</span> <span class="at">--style</span><span class="op">=</span><span class="st">"{BasedOnStyle: LLVM, ColumnLimit: 100, IndentWidth: 4, AccessModifierOffset: -4, SortIncludes: false}"</span> <span class="op">&lt;</span>dateien<span class="op">&gt;</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">clang-format</span> <span class="at">-i</span> <span class="at">--style</span><span class="op">=</span><span class="st">"{BasedOnStyle: LLVM, ColumnLimit: 100, IndentWidth: 4, AccessModifierOffset: -4, SortIncludes: false}"</span> <span class="op">&lt;</span>dateien<span class="op">&gt;</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="begründung-und-belege-3" class="level3" data-number="7.1.2">
-<h3 data-number="7.1.2" class="anchored" data-anchor-id="begründung-und-belege-3"><span class="header-section-number">7.1.2</span> Begründung und Belege</h3>
+<section id="begründung-und-belege-4" class="level3" data-number="7.1.2">
+<h3 data-number="7.1.2" class="anchored" data-anchor-id="begründung-und-belege-4"><span class="header-section-number">7.1.2</span> Begründung und Belege</h3>
 <ul>
 <li><strong>LLVM-Stil.</strong> Der LLVM-Stil ist „A style complying with the LLVM coding standards“ [ClangFormat], [LLVM-CS]. Die Standardwerte stammen aus <code>--dump-config</code> von clang-format 22.1.8:
 <ul>
@@ -809,20 +955,146 @@ Tabelle&nbsp;5: Abweichungen vom LLVM-Stil
 </section>
 <section id="linter-clang-tidy" class="level2" data-number="7.2">
 <h2 data-number="7.2" class="anchored" data-anchor-id="linter-clang-tidy"><span class="header-section-number">7.2</span> Linter: clang-tidy</h2>
-<section id="festlegung-5" class="level3" data-number="7.2.1">
-<h3 data-number="7.2.1" class="anchored" data-anchor-id="festlegung-5"><span class="header-section-number">7.2.1</span> Festlegung</h3>
+<section id="festlegung-6" class="level3" data-number="7.2.1">
+<h3 data-number="7.2.1" class="anchored" data-anchor-id="festlegung-6"><span class="header-section-number">7.2.1</span> Festlegung</h3>
 <p>clang-tidy läuft nach clang-format, ohne <code>--fix</code> und ohne <code>--quiet</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># C und C++ vor C++11</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">clang-tidy</span> datei.c <span class="at">-p</span> build/ <span class="dt">\</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config</span><span class="op">=</span><span class="st">"{Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*'}"</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># C++11 und neuer: zusätzlich modernize-*</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">clang-tidy</span> datei.cpp <span class="at">-p</span> build/ <span class="dt">\</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config</span><span class="op">=</span><span class="st">"{Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,modernize-*'}"</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># C und C++ vor C++11</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">clang-tidy</span> datei.c <span class="at">-p</span> build/ <span class="dt">\</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config</span><span class="op">=</span><span class="st">"{Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,readability-*'}"</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># C++11 und neuer: zusätzlich modernize-*</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="ex">clang-tidy</span> datei.cpp <span class="at">-p</span> build/ <span class="dt">\</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config</span><span class="op">=</span><span class="st">"{Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,readability-*,modernize-*'}"</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>readability-*</code> ist seit dem 26.11.2026 Teil der Liste. Die Tests weiter unten in diesem Abschnitt (ohne <code>--fix</code>, Kompilierungsdatenbank, Pilotlauf) liefen noch ohne diese Gruppe.</p>
 </section>
-<section id="begründung-und-belege-4" class="level3" data-number="7.2.2">
-<h3 data-number="7.2.2" class="anchored" data-anchor-id="begründung-und-belege-4"><span class="header-section-number">7.2.2</span> Begründung und Belege</h3>
+<section id="begründung-und-belege-5" class="level3" data-number="7.2.2">
+<h3 data-number="7.2.2" class="anchored" data-anchor-id="begründung-und-belege-5"><span class="header-section-number">7.2.2</span> Begründung und Belege</h3>
+<p><strong>Belege zur Check-Auswahl</strong> (nachgetragen am 26.11.2026, gemessen mit clang-tidy 22.1.8 im Tool-Image <code>code-analysis/lint-cpp</code>):</p>
 <ul>
+<li><strong>Kein nutzbarer Standard.</strong> Anders als Ruff, Biome oder Clippy bringt clang-tidy 22 keine Standardauswahl an Checks mit.
+<ul>
+<li>Die Release Notes von LLVM 22.1.0 nennen unter „Potentially Breaking Changes“: „Removed clang-analyzer-* checks from default checks in clang-tidy.“ und „From now on, users should specify explicitly that they want CSA checks to run in clang-tidy via clang-analyzer-*.“ [LLVM22-RN]</li>
+<li>Ohne Konfiguration gibt <code>clang-tidy --dump-config</code> nur <code>Checks: 'clang-diagnostic-*'</code> aus, also die Warnungen des Compilers. <code>clang-tidy --list-checks</code> listet keinen einzigen Check.</li>
+<li><strong>Test:</strong> Eine C-Datei mit <code>atoi(s)</code> und <code>strcpy(buf, s)</code> ergab ohne <code>-checks</code> keinen Befund.
+<ul>
+<li>Mit der Liste ohne <code>readability-*</code> kamen zwei Befunde: <code>[bugprone-unchecked-string-to-number-conversion,cert-err34-c]</code> für <code>atoi</code> und <code>[clang-analyzer-security.insecureAPI.strcpy]</code> mit „CWE-119“ für <code>strcpy</code>.</li>
+<li>Mit <code>readability-*</code> kamen drei dazu: zweimal <code>readability-identifier-length</code> („parameter name ‘s’ is too short, expected at least 3 characters“, ebenso für <code>x</code>) und einmal <code>readability-magic-numbers</code> für die <code>8</code> in <code>char buf[8]</code>.</li>
+</ul></li>
+</ul></li>
+<li><strong>Gruppen der Dokumentation.</strong> clang-tidy ordnet jeden Check über sein Präfix einer Gruppe zu: „There are currently the following groups of checks:“ [ClangTidy-22]. Die Festlegung aktiviert ganze Gruppen und wählt keine einzelnen Checks aus.</li>
+</ul>
+<div id="tbl-clang-tidy-gruppen" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-clang-tidy-gruppen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;7: Check-Gruppen von clang-tidy 22.1.8; Anzahl mit <code>clang-tidy --list-checks -checks="-*,&lt;gruppe&gt;-*"</code>
+</figcaption>
+<div aria-describedby="tbl-clang-tidy-gruppen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Gruppe</th>
+<th>Beschreibung in der Dokumentation [ClangTidy-22]</th>
+<th>Checks in 22.1.8</th>
+<th>aktiviert</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>clang-analyzer-</code></td>
+<td>„Clang Static Analyzer checks.“</td>
+<td>128</td>
+<td>ja</td>
+</tr>
+<tr class="even">
+<td><code>bugprone-</code></td>
+<td>„Checks that target bug-prone code constructs.“</td>
+<td>103</td>
+<td>ja</td>
+</tr>
+<tr class="odd">
+<td><code>cert-</code></td>
+<td>„Checks related to CERT Secure Coding Guidelines.“</td>
+<td>41</td>
+<td>ja</td>
+</tr>
+<tr class="even">
+<td><code>performance-</code></td>
+<td>„Checks that target performance-related issues.“</td>
+<td>19</td>
+<td>ja</td>
+</tr>
+<tr class="odd">
+<td><code>modernize-</code></td>
+<td>„Checks that advocate usage of modern (currently “modern” means “C++11”) language constructs.“</td>
+<td>46</td>
+<td>nur ab C++11</td>
+</tr>
+<tr class="even">
+<td><code>readability-</code></td>
+<td>„Checks that target readability-related issues that don’t relate to any particular coding style.“</td>
+<td>57</td>
+<td>ja</td>
+</tr>
+<tr class="odd">
+<td><code>cppcoreguidelines-</code></td>
+<td>„Checks related to C++ Core Guidelines.“</td>
+<td>42</td>
+<td>nein</td>
+</tr>
+<tr class="even">
+<td><code>hicpp-</code></td>
+<td>„Checks related to High Integrity C++ Coding Standard.“</td>
+<td>31</td>
+<td>nein</td>
+</tr>
+<tr class="odd">
+<td><code>misc-</code></td>
+<td>„Checks that we didn’t have a better category for.“</td>
+<td>27</td>
+<td>nein</td>
+</tr>
+<tr class="even">
+<td><code>portability-</code></td>
+<td>„Checks that target portability-related issues that don’t relate to any particular coding style.“</td>
+<td>5</td>
+<td>nein</td>
+</tr>
+<tr class="odd">
+<td><code>concurrency-</code></td>
+<td>„Checks related to concurrent programming (including threads, fibers, coroutines, etc.).“</td>
+<td>2</td>
+<td>nein</td>
+</tr>
+<tr class="even">
+<td>14 Gruppen für bestimmte Projekte, Bibliotheken oder Plattformen: <code>google-</code> (20), <code>abseil-</code> (20), <code>android-</code> (15), <code>llvm-</code> (11), <code>objc-</code> (9), <code>fuchsia-</code> (9), <code>altera-</code> (5), <code>llvmlibc-</code> (4), <code>openmp-</code> (2), <code>mpi-</code> (2), <code>darwin-</code> (2), <code>boost-</code> (2), <code>zircon-</code> (1), <code>linuxkernel-</code> (1)</td>
+<td>z. B. „Checks related to Google coding conventions.“, „Checks related to Abseil library.“, „Checks related to Android.“</td>
+<td>103</td>
+<td>nein</td>
+</tr>
+<tr class="odd">
+<td><strong>Summe</strong></td>
+<td></td>
+<td><strong>604</strong></td>
+<td><strong>348</strong> (C, C++ vor C++11) bzw. <strong>394</strong> (C++11 und neuer)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><p><strong><code>cert-</code> besteht fast nur aus Aliasen.</strong></p>
+<ul>
+<li>In der Check-Liste für Version 22 stehen 40 der 41 <code>cert-</code>-Checks in der Tabelle „Check aliases“, nur <code>cert-err33-c</code> ist ein eigener Check [ClangTidy-list-22]. Die 41 Namen stimmen mit <code>--list-checks</code> überein.</li>
+<li>Sind Alias und Ziel-Check beide aktiv, meldet clang-tidy den Fund nur einmal, mit beiden Namen (Test oben: <code>[bugprone-unchecked-string-to-number-conversion,cert-err34-c]</code>). <code>cert-</code> erzeugt also keine doppelten Befunde. Es ergänzt die Regelnummer des CERT-Standards.</li>
+<li>26 Aliase zeigen auf <code>bugprone-</code>-Checks und 2 auf <code>readability-</code>-Checks, die ohnehin aktiv sind. 9 zeigen auf Checks aus Gruppen, die sonst nicht aktiv sind: 8 aus <code>misc-</code>, 1 aus <code>concurrency-</code>. Ein Beispiel ist <code>cert-msc30-c</code> → <code>misc-predictable-rand</code>. Über <code>cert-</code> kommen also aus diesen Gruppen genau die Checks dazu, die einer CERT-Regel zugeordnet sind.</li>
+</ul></li>
 <li><p><strong>Kompilierungsdatenbank.</strong> „-p <build-path> is used to read a compile command database.“ [ClangTidy] Ohne <code>compile_commands.json</code> kennt clang-tidy weder die Include-Pfade noch die Makros oder den Sprachstandard. Das <code>-std=</code>-Flag darin entscheidet über die Check-Liste.</build-path></p></li>
 <li><p><strong><code>--config</code> statt Projektdatei.</strong> clang-tidy sucht nur dann nach <code>.clang-tidy</code>-Dateien, wenn <code>--config</code> leer ist [ClangTidy]. Im Test unterdrückte eine <code>.clang-tidy</code> des Projekts mit <code>Checks: '-*'</code> ohne <code>--config</code> alle Befunde; mit <code>--config</code> hatte sie keine Wirkung.</p></li>
 <li><p><strong>Ohne <code>--quiet</code>.</strong> <code>--quiet</code> unterdrückt laut Dokumentation nur Statistiken [ClangTidy]. Im Test waren die Befunde mit und ohne <code>--quiet</code> identisch; es fielen nur diese Zeilen auf stderr weg:</p>
@@ -833,7 +1105,7 @@ Suppressed 4 warnings (3 in non-user code, 1 NOLINT).</code></pre>
 <li><p><strong><code>modernize-*</code> enthält reine Stil-Checks.</strong></p>
 <ul>
 <li><code>modernize-use-trailing-return-type</code> meldete beide Funktionen der Testdatei, also 2 der 4 Befunde (die anderen beiden kamen von <code>modernize-use-nullptr</code>).</li>
-<li>Im Pilotlauf mit der früheren, umfangreicheren Konfiguration (<a href="#sec-verworfen" class="quarto-xref">Kapitel&nbsp;7.2.4</a>) entfielen bei tinyxml2 223 von 440 Befunden allein auf <code>modernize-use-nullptr</code>.</li>
+<li>Im Pilotlauf mit der früheren, umfangreicheren Konfiguration (<a href="#sec-verworfen" class="quarto-xref">Kapitel&nbsp;7.2.5</a>) entfielen bei tinyxml2 223 von 440 Befunden allein auf <code>modernize-use-nullptr</code>.</li>
 </ul></li>
 </ul>
 </section>
@@ -855,8 +1127,63 @@ Der Code kompilierte danach weiter, aber jede Funktionssignatur des Projekts war
 </ul>
 <p>Möglich, aber nicht festgelegt: Mit <code>--export-fixes=&lt;datei&gt;</code> schrieb clang-tidy alle 19 Korrekturvorschläge in eine YAML-Datei, ohne Dateien zu ändern. Laut Hilfe können sie später „with clang-apply-replacements“ angewendet werden.</p>
 </section>
-<section id="sec-verworfen" class="level3" data-number="7.2.4">
-<h3 data-number="7.2.4" class="anchored" data-anchor-id="sec-verworfen"><span class="header-section-number">7.2.4</span> Verworfene Alternative: umfangreiche Check-Auswahl</h3>
+<section id="sec-compile-db" class="level3" data-number="7.2.4">
+<h3 data-number="7.2.4" class="anchored" data-anchor-id="sec-compile-db"><span class="header-section-number">7.2.4</span> Kompilierungsdatenbank</h3>
+<p>Die meisten C/C++-Projekte liefern keine <code>compile_commands.json</code> mit. Das Tool beschafft sie deshalb in dieser Reihenfolge:</p>
+<ol type="1">
+<li><strong>Vorhandene Datei:</strong> Eine <code>compile_commands.json</code> im Projektordner, in <code>build/</code> oder in <code>cmake-build-*/</code> wird verwendet, wenn die darin genannten Dateien existieren. Eine Datenbank von einem anderen Rechner hat andere Pfade und ist nicht verwendbar.</li>
+<li><strong>Erzeugen:</strong> Hat das Projekt eine <code>CMakeLists.txt</code>, installiert das Tool die Abhängigkeiten mit Conan bzw. vcpkg und führt CMake configure aus, ohne zu bauen. Das Ergebnis liegt im Ausgabeordner des Laufs, nicht im Projekt.</li>
+<li><strong>Ohne Datenbank:</strong> clang-tidy läuft mit Standard-Flags (<code>-std=c11</code> bzw. <code>-std=c++17</code> und <code>-I</code> für den Projektordner und alle Ordner mit Header-Dateien). Der Bericht vermerkt, dass die Ergebnisse eingeschränkt sind.</li>
+</ol>
+<p>Nach der Datenbank richtet sich auch die Check-Liste: Jede Datei bekommt die Liste, die zu ihrem <code>-std=</code>-Flag passt. C++-Dateien ohne Flag bekommen die Liste mit <code>modernize-*</code>, weil clang standardmäßig C++17 verwendet. <code>run-clang-tidy</code> (gehört zu clang-tidy) prüft die Dateien parallel.</p>
+<p>Getestet am 07.11.2026 mit CMake 3.31.6, Conan 2.34.0 und vcpkg 2026.10.16 im C/C++-Image. Testprojekt: eine <code>main.cpp</code> mit der Abhängigkeit <code>fmt</code> und eine Header-Datei.</p>
+<div id="tbl-compile-db" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-compile-db-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;8: Tests der Kompilierungsdatenbank
+</figcaption>
+<div aria-describedby="tbl-compile-db-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fall</th>
+<th>Ergebnis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>vcpkg (<code>vcpkg.json</code>), C++17</td>
+<td>vcpkg installierte <code>fmt</code> 12.2.0, CMake erzeugte die Datenbank. 7 Befunde, davon 3 von <code>modernize-use-nullptr</code>; 143 Warnungen in fremdem Code unterdrückt, 1 durch <code>NOLINT</code>.</td>
+</tr>
+<tr class="even">
+<td>Conan (<code>conanfile.txt</code>), C++98</td>
+<td>Datenbank mit <code>-std=gnu++98</code>: Die Datei bekam die Check-Liste ohne <code>modernize-*</code>.</td>
+</tr>
+<tr class="odd">
+<td>Conan (<code>conanfile.txt</code>), C++11</td>
+<td>6 Befunde mit <code>modernize-*</code>, aber kein <code>modernize-use-nodiscard</code>, das erst ab C++17 greift.</td>
+</tr>
+<tr class="even">
+<td>ohne <code>CMakeLists.txt</code></td>
+<td>Lauf ohne Datenbank, Hinweis „results limited“. Fehlende Header erscheinen als Befund <code>clang-diagnostic-error</code>, z. B. „‘fmt/core.h’ file not found“.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Zwei Probleme traten in den Tests auf und sind behoben:</p>
+<ul>
+<li><strong>Conan-Cache außerhalb des Containers.</strong> Im ersten Test lag der Conan-Cache in <code>/tmp/conan</code> des Containers, der CMake ausführte. Die Datenbank verwies mit <code>-isystem /tmp/conan/p/…/include</code> auf diesen Ordner. clang-tidy läuft aber in einem neuen Container und fand deshalb „‘fmt/core.h’ file not found“. Der Cache liegt jetzt im Build-Ordner des Laufs, der in allen Containern unter demselben Pfad eingebunden ist.</li>
+<li><strong>Schreibbarer vcpkg-Cache.</strong> vcpkg brach zunächst ab mit „Environment variable VCPKG_DEFAULT_BINARY_CACHE must be a directory“. Das Image legt die Cache-Ordner jetzt beschreibbar an.</li>
+</ul>
+</section>
+<section id="sec-verworfen" class="level3" data-number="7.2.5">
+<h3 data-number="7.2.5" class="anchored" data-anchor-id="sec-verworfen"><span class="header-section-number">7.2.5</span> Verworfene Alternative: umfangreiche Check-Auswahl</h3>
 <p>Zunächst wurde eine aus Standards (SEI CERT, C++ Core Guidelines) abgeleitete Konfiguration erstellt: 209 Checks für C und 303 für C++.</p>
 <table class="caption-top table">
 <thead>
@@ -881,18 +1208,19 @@ Der Code kompilierte danach weiter, aber jede Funktionssignatur des Projekts war
 </table>
 <p>Bei tinyxml2 entfielen 63 % der Befunde auf zwei Checks: <code>modernize-use-nullptr</code> (223) und <code>cppcoreguidelines-explicit-virtual-functions</code> (55).</p>
 <p>Die Konfiguration wurde zugunsten der hier festgelegten kurzen Check-Liste verworfen. <em>Begründung: vom Autor zu ergänzen.</em></p>
+<p><strong>Zahl der Checks zum Vergleich</strong> (Stand 26.11.2026): Die verworfene Auswahl hatte 209 Checks für C und 303 für C++. Die festgelegte Liste aktiviert mit clang-tidy 22.1.8 348 bzw. 394 Checks (<a href="#tbl-clang-tidy-gruppen" class="quarto-xref">Tabelle&nbsp;7</a>). Kurz ist die Festlegung also nur in der Schreibweise (fünf bzw. sechs Gruppen statt einzelner Checks), nicht in der Zahl der Checks. Mit welcher clang-tidy-Version die 209 und 303 gezählt wurden, ist nicht festgehalten. Die verworfene Konfiguration selbst ist nicht mehr vorhanden. Die Pilotprojekte cJSON und tinyxml2 wurden mit der festgelegten Liste noch nicht geprüft.</p>
 </section>
 </section>
 </section>
 <section id="sec-rust" class="level1" data-number="8">
 <h1 data-number="8"><span class="header-section-number">8</span> Rust</h1>
-<section id="festlegung-6" class="level2" data-number="8.1">
-<h2 data-number="8.1" class="anchored" data-anchor-id="festlegung-6"><span class="header-section-number">8.1</span> Festlegung</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="va">CLIPPY_CONF_DIR</span><span class="op">=&lt;</span>tool<span class="op">&gt;</span>/clippy <span class="ex">cargo</span> clippy <span class="at">--fix</span> <span class="at">--allow-dirty</span> <span class="kw">&amp;&amp;</span> <span class="ex">cargo</span> fmt <span class="at">--</span> <span class="at">--config-path</span> <span class="op">&lt;</span>tool<span class="op">&gt;</span>/rustfmt</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="festlegung-7" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="festlegung-7"><span class="header-section-number">8.1</span> Festlegung</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">CLIPPY_CONF_DIR</span><span class="op">=&lt;</span>tool<span class="op">&gt;</span>/clippy <span class="ex">cargo</span> clippy <span class="at">--fix</span> <span class="at">--allow-dirty</span> <span class="kw">&amp;&amp;</span> <span class="ex">cargo</span> fmt <span class="at">--</span> <span class="at">--config-path</span> <span class="op">&lt;</span>tool<span class="op">&gt;</span>/rustfmt</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>&lt;tool&gt;/clippy/clippy.toml</code> und <code>&lt;tool&gt;/rustfmt/rustfmt.toml</code> sind leer.</p>
 </section>
-<section id="begründung-und-belege-5" class="level2" data-number="8.2">
-<h2 data-number="8.2" class="anchored" data-anchor-id="begründung-und-belege-5"><span class="header-section-number">8.2</span> Begründung und Belege</h2>
+<section id="begründung-und-belege-6" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="begründung-und-belege-6"><span class="header-section-number">8.2</span> Begründung und Belege</h2>
 <ul>
 <li><strong>rustfmt.</strong> „By default, Rustfmt uses a style which conforms to the Rust style guide“ [rustfmt], [Rust-style].</li>
 <li><strong>Clippy.</strong>
@@ -903,8 +1231,8 @@ Der Code kompilierte danach weiter, aber jede Funktionssignatur des Projekts war
 </ul></li>
 </ul>
 </section>
-<section id="testergebnisse-3" class="level2" data-number="8.3">
-<h2 data-number="8.3" class="anchored" data-anchor-id="testergebnisse-3"><span class="header-section-number">8.3</span> Testergebnisse</h2>
+<section id="testergebnisse-4" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="testergebnisse-4"><span class="header-section-number">8.3</span> Testergebnisse</h2>
 <ul>
 <li><strong>Reihenfolge.</strong> Die ursprünglich festgelegte Reihenfolge <code>cargo fmt &amp;&amp; cargo clippy --fix</code> scheiterte.
 <ul>
@@ -923,15 +1251,158 @@ Der Code kompilierte danach weiter, aber jede Funktionssignatur des Projekts war
 </ul>
 </section>
 </section>
-<section id="sec-projektkonfiguration" class="level1" data-number="9">
-<h1 data-number="9"><span class="header-section-number">9</span> Projektkonfiguration</h1>
+<section id="sec-generiert" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Generierte Dateien</h1>
 <section id="entscheidung" class="level2" data-number="9.1">
 <h2 data-number="9.1" class="anchored" data-anchor-id="entscheidung"><span class="header-section-number">9.1</span> Entscheidung</h2>
+<p>Generierte Dateien werden weder formatiert noch gelintet, und Schritt 1 zählt sie nicht für die Sprachanteile. Ob eine Datei generiert ist, entscheidet ihr Inhalt, unabhängig von Framework und Generator.</p>
+<p><strong>Begründung:</strong> Befunde in generiertem Code kann im Projekt niemand beheben, denn die nächste Generierung überschreibt jede Änderung. Mit diesem Argument überspringen auch die .NET-Analyzer generierte Dateien: Warnungen seien dort nicht nützlich, weil Nutzer diese Dateien nicht bearbeiten können, um Verstöße zu beheben [MS-generated]. Würden die Werkzeuge generierten Code mitprüfen, stammten viele Befunde nicht von den Autoren des Projekts. In libgdx meldete clang-tidy allein in zwei von SWIG erzeugten Dateien 639 Befunde.</p>
+</section>
+<section id="erkennung" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="erkennung"><span class="header-section-number">9.2</span> Erkennung</h2>
+<p>Eine Datei gilt als generiert, wenn eine dieser Regeln zutrifft:</p>
+<ol type="1">
+<li><strong>Markierung eines Generators</strong> in den Kommentaren am Dateianfang, vor der ersten Codezeile, etwa „<span class="citation" data-cites="generated">@generated</span>“, „<auto-generated>“, „automatically generated“, „DO NOT EDIT“ oder eine Kommentarzeile, die mit „Generated by“ beginnt. Die vollständige Liste steht in <code>docs/linterConventions/README.md</code>.</auto-generated></li>
+<li><strong>Minifiziertes JavaScript:</strong> Die durchschnittliche Zeilenlänge liegt über 110 Zeichen. Das ist die Regel <code>minified_files?</code> von GitHub Linguist [Linguist-generated].</li>
+<li><strong>Kompiliertes JavaScript:</strong> Eine der letzten zwei Zeilen enthält einen Source-Map-Kommentar. Das ist die Regel <code>has_source_map?</code> von Linguist [Linguist-generated].</li>
+<li><strong>XML mit TypeScript-Endung:</strong> Qt-Übersetzungsdateien (<code>.ts</code>) und Tilesets des Tiled-Editors (<code>.tsx</code>) sind kein TypeScript.</li>
+</ol>
+<p>Die Markierungen folgen verbreiteten Konventionen:</p>
+<ul>
+<li><strong>Go:</strong> Generierter Code trägt eine Zeile „// Code generated … DO NOT EDIT.“, und diese Zeile muss vor dem ersten Text stehen, der weder Kommentar noch Leerzeile ist [Go-generate].</li>
+<li><strong>.NET:</strong> Dateien mit einem <code>&lt;auto-generated&gt;</code>-Kopf gelten als generiert [MS-generated].</li>
+<li><strong>rustfmt:</strong> erkennt generierte Dateien an „<span class="citation" data-cites="generated">@generated</span>“ in den ersten fünf Zeilen (<code>generated_marker_line_search_limit = 5</code>, laut <code>rustfmt --print-config default</code>).</li>
+<li><strong>Kopfzeilen verbreiteter Generatoren</strong> (SWIG, protobuf, gRPC, Thrift, Qt moc, JNI, Cython, ANTLR, OpenAPI Generator, Django-Migrationen) sind in den Tests des Tools geprüft.</li>
+</ul>
+<p>Nur Kommentare vor der ersten Codezeile zählen, wie in der Go-Konvention. So bleibt der Quelltext eines Generators, der eine solche Zeile als Zeichenkette ausgibt, Code des Projekts. Auch eine Java-Annotation <code>@Generated</code> zählt deshalb nicht, weil sie Code ist.</p>
+<p>Linguist hat keine allgemeine Regel, sondern je eine Regel pro Generator, und für SWIG gibt es keine [Linguist-generated]. Die allgemeine Regel erkennt auch Generatoren, die Linguist nicht kennt.</p>
+</section>
+<section id="umsetzung-in-den-werkzeugen" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="umsetzung-in-den-werkzeugen"><span class="header-section-number">9.3</span> Umsetzung in den Werkzeugen</h2>
+<ul>
+<li><strong>clang-format, clang-tidy, google-java-format</strong> bekommen die Dateien nicht, weil sie mit einer Dateiliste laufen.</li>
+<li><strong>PMD</strong> schließt sie mit <code>--exclude-file-list</code> aus (laut <code>pmd check --help</code>).</li>
+<li><strong>Biome, Ruff, Clippy, rustfmt und dotnet format</strong> arbeiten auf ganzen Ordnern und können einzelne Dateien nicht auslassen. rustfmt formatiert generierte Dateien sogar standardmäßig (<code>format_generated_files = true</code>, laut <code>rustfmt --print-config default</code>), und die Option ist nicht stabil. Nach jedem dieser Werkzeuge verwirft das Tool deshalb die Befunde in generierten Dateien und stellt die Dateien aus einer Kopie wieder her, die vor dem ersten Werkzeug angelegt wurde.</li>
+</ul>
+</section>
+<section id="h-dateien" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="h-dateien"><span class="header-section-number">9.4</span> <code>.h</code>-Dateien</h2>
+<p><code>.h</code> ist die Endung von C-, C++- und Objective-C-Headern. Früher zählte das Tool alle <code>.h</code>-Dateien als C++, sobald das Projekt C++-Quellen hatte. Jetzt entscheidet es pro Datei nach der Heuristik von Linguist [Linguist-heuristics]:</p>
+<ol type="1">
+<li>Objective-C, wenn ein Objective-C-Muster vorkommt, etwa <code>@interface</code> oder <code>#import</code>;</li>
+<li>sonst C++, wenn ein C++-Muster vorkommt, etwa <code>class</code>, <code>namespace</code>, <code>template &lt;</code>, <code>std::</code> oder <code>#include &lt;vector&gt;</code>;</li>
+<li>sonst C.</li>
+</ol>
+</section>
+<section id="test-an-libgdx" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="test-an-libgdx"><span class="header-section-number">9.5</span> Test an libgdx</h2>
+<p>Geprüft wurde der committete Stand (HEAD) von libgdx. Das Tool lässt 701 Dateien aus:</p>
+<div id="tbl-libgdx-generiert" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-libgdx-generiert-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;9: Ausgelassene Dateien in libgdx
+</figcaption>
+<div aria-describedby="tbl-libgdx-generiert-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Grund</th>
+<th>Dateien</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>„This file was automatically generated by SWIG“</td>
+<td>645</td>
+</tr>
+<tr class="even">
+<td>JNI-Header: „DO NOT EDIT THIS FILE - it is machine generated“</td>
+<td>42</td>
+</tr>
+<tr class="odd">
+<td>Ragel: „Do not edit this file! Generated by Ragel“</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>Header-Generator von Bullet, weiterer Generator</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>XML mit <code>.ts</code>/<code>.tsx</code>-Endung</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Übersehene Markierungen:</strong> Die Kopfkommentare aller gezählten Dateien wurden nach „generat“, „do not edit“ und „do not modify“ durchsucht. Der einzige Treffer war eine Anleitung in <code>btCollisionWorld.h</code> („… generate Makefile …“), zu Recht keine Markierung.</p>
+<div id="tbl-libgdx-anteile" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-libgdx-anteile-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;10: Sprachanteile von libgdx
+</figcaption>
+<div aria-describedby="tbl-libgdx-anteile-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Zählweise</th>
+<th>Java</th>
+<th>C++</th>
+<th>C</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GitHub, umgerechnet auf diese drei Sprachen</td>
+<td>55,8 %</td>
+<td>38,2 %</td>
+<td>6,0 %</td>
+</tr>
+<tr class="even">
+<td>Tool vorher: alle <code>.h</code> als C++, Dateien über 1 MB ausgelassen</td>
+<td>65,1 %</td>
+<td>34,7 %</td>
+<td>0,1 %</td>
+</tr>
+<tr class="odd">
+<td>Tool jetzt: <code>.h</code> pro Datei, generierte Dateien ausgelassen</td>
+<td>64,1 %</td>
+<td>26,6 %</td>
+<td>9,3 %</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Die Abweichung von GitHub ist gewollt: GitHub zählt die SWIG-Dateien mit, das Tool nicht.</p>
+<p><strong>Ende-zu-Ende-Test mit den echten Werkzeugen:</strong> Ein kleines Projekt enthielt eine protobuf-Datei, eine minifizierte und eine als generiert markierte JavaScript-Datei. Ruff und Biome veränderten alle drei. Das Tool stellte sie danach wieder her und verwarf die 600 Biome-Befunde in der minifizierten Datei. Geändert blieben nur die eigenen Dateien des Projekts.</p>
+</section>
+<section id="grenzen-2" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="grenzen-2"><span class="header-section-number">9.6</span> Grenzen</h2>
+<ul>
+<li><strong>Die Regel vertraut der Aussage der Datei.</strong> <code>gdx/src/com/badlogic/gdx/graphics/GL30.java</code> trägt „This source file is automatically generated“, weil die Datei aus Androids generierter <code>GLES30.java</code> übernommen wurde. libgdx pflegt sie aber in mehreren Commits von Hand. Sie wird trotzdem ausgelassen.</li>
+<li><strong>Ohne Markierung keine Erkennung:</strong> Generatoren, die keine Markierung schreiben oder sie erst nach der ersten Codezeile setzen, werden nicht erkannt.</li>
+<li><strong>Laufzeit:</strong> Die Werkzeuge, die auf ganzen Ordnern arbeiten, verarbeiten generierte Dateien weiterhin; nur ihre Ergebnisse werden verworfen.</li>
+</ul>
+</section>
+</section>
+<section id="sec-projektkonfiguration" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> Projektkonfiguration</h1>
+<section id="entscheidung-1" class="level2" data-number="10.1">
+<h2 data-number="10.1" class="anchored" data-anchor-id="entscheidung-1"><span class="header-section-number">10.1</span> Entscheidung</h2>
 <p>Die Konfigurationsdateien des analysierten Projekts werden immer ignoriert, damit die Ergebnisse verschiedener Projekte vergleichbar sind. Das entspricht der Vorgabe „Fixed rules per language“ im Ablaufdiagramm.</p>
 <div id="tbl-projektkonfiguration" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-projektkonfiguration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;6: Umgang mit der Projektkonfiguration
+Tabelle&nbsp;11: Umgang mit der Projektkonfiguration
 </figcaption>
 <div aria-describedby="tbl-projektkonfiguration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1024,8 +1495,8 @@ Tabelle&nbsp;6: Umgang mit der Projektkonfiguration
 <p>„Ausgeblendet“ heißt: Das Tool verschiebt die Dateien vor dem Lauf aus dem Projekt heraus und legt sie danach zurück, auch wenn ein Werkzeug abbricht.</p>
 <p>Eine Ausnahme ist die <code>.gitignore</code>. Biome liest sie bewusst, damit von Git ignorierte Ordner wie Build-Ausgaben nicht formatiert werden (<a href="#sec-biome-gitignore" class="quarto-xref">Kapitel&nbsp;5.4</a>).</p>
 </section>
-<section id="nicht-ignorierbar" class="level2" data-number="9.2">
-<h2 data-number="9.2" class="anchored" data-anchor-id="nicht-ignorierbar"><span class="header-section-number">9.2</span> Nicht ignorierbar</h2>
+<section id="nicht-ignorierbar" class="level2" data-number="10.2">
+<h2 data-number="10.2" class="anchored" data-anchor-id="nicht-ignorierbar"><span class="header-section-number">10.2</span> Nicht ignorierbar</h2>
 <p>Einige Einstellungen lassen sich nur durch Ändern von Projektdateien abschalten. Das Tool vermerkt im Bericht, wenn sie vorhanden sind:</p>
 <ul>
 <li><strong>Analyzer-Einstellungen in .NET-Projektdateien,</strong> etwa <code>&lt;AnalysisMode&gt;</code> (getestet, <a href="#sec-csharp" class="quarto-xref">Kapitel&nbsp;3</a>);</li>
@@ -1034,17 +1505,18 @@ Tabelle&nbsp;6: Umgang mit der Projektkonfiguration
 </ul>
 </section>
 </section>
-<section id="sec-offen" class="level1" data-number="10">
-<h1 data-number="10"><span class="header-section-number">10</span> Grenzen und offene Punkte</h1>
+<section id="sec-offen" class="level1" data-number="11">
+<h1 data-number="11"><span class="header-section-number">11</span> Grenzen und offene Punkte</h1>
 <ul>
 <li><strong>Kleine Beispieldateien statt echter Projekte:</strong> Wie viele Befunde auf echten Projekten entstehen und wie viele davon Fehlalarme sind, wurde nicht gemessen. Dafür wäre ein Pilotlauf pro Sprache auf echten Open-Source-Projekten nötig.</li>
 <li><strong>Standardwerte der Hersteller:</strong> Die Standardregeln sind von den Herstellern gewählt und nicht an den analysierten Projekten geprüft. Ausnahme ist Clippy, dessen Dokumentation für die standardmäßig warnenden Gruppen ausdrücklich Fehlalarmfreiheit anstrebt.</li>
-<li><strong>Fehlende Typinformationen bei PMD:</strong> Ohne Build-Klassenpfad sind einzelne Fehlalarme oder übersehene Befunde möglich (<a href="#sec-java" class="quarto-xref">Kapitel&nbsp;4</a>).</li>
-<li><strong><code>dotnet format</code> ohne Konfiguration</strong> wendet nur wenige Analyzer-Korrekturen an und ersetzt keinen vollständigen Linter (<a href="#sec-csharp" class="quarto-xref">Kapitel&nbsp;3</a>).</li>
+<li><strong>Fehlende Typinformationen bei PMD:</strong> Nur wenn der Build der Kopie scheitert, läuft PMD ohne Klassenpfad. Dann sind einzelne Fehlalarme oder übersehene Befunde möglich (<a href="#sec-pmd-typen" class="quarto-xref">Kapitel&nbsp;4.3.5</a>).</li>
+<li><strong>Builds in Schritt 2:</strong> C#- und Java-Projekte werden für die Linter gebaut. Scheitert der Build, fehlen bei C# die Befunde der .NET-Analyzer, und es bleibt bei <code>dotnet format</code> (<a href="#sec-net-analyzer" class="quarto-xref">Kapitel&nbsp;3.5</a>).</li>
+<li><strong>Generierte Dateien</strong> werden an Markierungen im Kopfkommentar erkannt. Von Hand gepflegte Dateien mit einer solchen Markierung werden mit ausgelassen, Generatoren ohne Markierung nicht erkannt (<a href="#sec-generiert" class="quarto-xref">Kapitel&nbsp;9</a>).</li>
 </ul>
 </section>
-<section id="sec-quellen" class="level1" data-number="11">
-<h1 data-number="11"><span class="header-section-number">11</span> Quellen (noch nicht in <code>references.bib</code>)</h1>
+<section id="sec-quellen" class="level1" data-number="12">
+<h1 data-number="12"><span class="header-section-number">12</span> Quellen (noch nicht in <code>references.bib</code>)</h1>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1061,6 +1533,8 @@ Wichtig
 <ul>
 <li><strong>[MS-format]</strong> Microsoft Learn: <em>dotnet format command</em>. <a href="https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-format" class="uri">https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-format</a></li>
 <li><strong>[MS-analysis]</strong> Microsoft Learn: <em>Code analysis in .NET</em> (Abschnitte „Enabled rules“, „Code-style analysis“). <a href="https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview" class="uri">https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview</a></li>
+<li><strong>[MS-msbuild]</strong> Microsoft Learn: <em>MSBuild properties for Microsoft.NET.Sdk</em>, Abschnitte <code>AnalysisMode</code>, <code>AnalysisLevel</code>, <code>EnforceCodeStyleInBuild</code>. <a href="https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props" class="uri">https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props</a> (abgerufen am 26.11.2026)</li>
+<li><strong>[MS-errorlog]</strong> Microsoft Learn: <em>C# Compiler Options to report errors and warnings</em>, Abschnitt <code>ErrorLog</code>. <a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/errors-warnings" class="uri">https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/errors-warnings</a> (abgerufen am 26.11.2026)</li>
 <li><strong>[GJF]</strong> google-java-format, README. <a href="https://github.com/google/google-java-format" class="uri">https://github.com/google/google-java-format</a></li>
 <li><strong>[Google-style]</strong> Google Java Style Guide. <a href="https://google.github.io/styleguide/javaguide.html" class="uri">https://google.github.io/styleguide/javaguide.html</a></li>
 <li><strong>[CS-google]</strong> Checkstyle: <em>Google’s Style</em>. <a href="https://checkstyle.org/google-style.html" class="uri">https://checkstyle.org/google-style.html</a></li>
@@ -1082,12 +1556,19 @@ Wichtig
 <li><strong>[ClangFormat]</strong> Clang: <em>Clang-Format Style Options</em>. <a href="https://clang.llvm.org/docs/ClangFormatStyleOptions.html" class="uri">https://clang.llvm.org/docs/ClangFormatStyleOptions.html</a></li>
 <li><strong>[LLVM-CS]</strong> LLVM Coding Standards. <a href="https://llvm.org/docs/CodingStandards.html" class="uri">https://llvm.org/docs/CodingStandards.html</a></li>
 <li><strong>[ClangTidy]</strong> clang-tidy documentation. <a href="https://clang.llvm.org/extra/clang-tidy/" class="uri">https://clang.llvm.org/extra/clang-tidy/</a></li>
+<li><strong>[ClangTidy-22]</strong> clang-tidy documentation, Quelltext für Version 22 (<code>release/22.x</code>), Tabelle der Check-Gruppen. <a href="https://raw.githubusercontent.com/llvm/llvm-project/release/22.x/clang-tools-extra/docs/clang-tidy/index.rst" class="uri">https://raw.githubusercontent.com/llvm/llvm-project/release/22.x/clang-tools-extra/docs/clang-tidy/index.rst</a> (abgerufen am 26.11.2026)</li>
+<li><strong>[ClangTidy-list-22]</strong> clang-tidy: <em>Clang-Tidy Checks</em>, Quelltext für Version 22 (<code>release/22.x</code>), Tabelle „Check aliases“. <a href="https://raw.githubusercontent.com/llvm/llvm-project/release/22.x/clang-tools-extra/docs/clang-tidy/checks/list.rst" class="uri">https://raw.githubusercontent.com/llvm/llvm-project/release/22.x/clang-tools-extra/docs/clang-tidy/checks/list.rst</a> (abgerufen am 26.11.2026)</li>
+<li><strong>[LLVM22-RN]</strong> Extra Clang Tools 22.1.0 Release Notes, Abschnitte „Potentially Breaking Changes“ und „Improvements to clang-tidy“. <a href="https://releases.llvm.org/22.1.0/tools/clang/tools/extra/docs/ReleaseNotes.html" class="uri">https://releases.llvm.org/22.1.0/tools/clang/tools/extra/docs/ReleaseNotes.html</a> (abgerufen am 26.11.2026)</li>
 <li><strong>[rustfmt]</strong> rustfmt, README. <a href="https://github.com/rust-lang/rustfmt" class="uri">https://github.com/rust-lang/rustfmt</a></li>
 <li><strong>[Rust-style]</strong> The Rust Style Guide. <a href="https://doc.rust-lang.org/style-guide/" class="uri">https://doc.rust-lang.org/style-guide/</a></li>
 <li><strong>[Clippy-usage]</strong> Clippy documentation: <em>Usage</em>. <a href="https://doc.rust-lang.org/clippy/usage.html" class="uri">https://doc.rust-lang.org/clippy/usage.html</a></li>
 <li><strong>[Clippy-config]</strong> Clippy documentation: <em>Configuring Clippy</em>. <a href="https://doc.rust-lang.org/clippy/configuration.html" class="uri">https://doc.rust-lang.org/clippy/configuration.html</a></li>
 <li><strong>[Cargo-fix]</strong> The Cargo Book: <em>cargo fix</em>. <a href="https://doc.rust-lang.org/cargo/commands/cargo-fix.html" class="uri">https://doc.rust-lang.org/cargo/commands/cargo-fix.html</a></li>
 <li><strong>[Cargo-build-scripts]</strong> The Cargo Book: <em>Build Scripts</em>. <a href="https://doc.rust-lang.org/cargo/reference/build-scripts.html" class="uri">https://doc.rust-lang.org/cargo/reference/build-scripts.html</a></li>
+<li><strong>[Linguist-generated]</strong> GitHub Linguist: <code>lib/linguist/generated.rb</code>. <a href="https://github.com/github-linguist/linguist/blob/main/lib/linguist/generated.rb" class="uri">https://github.com/github-linguist/linguist/blob/main/lib/linguist/generated.rb</a></li>
+<li><strong>[Linguist-heuristics]</strong> GitHub Linguist: <code>lib/linguist/heuristics.yml</code>. <a href="https://github.com/github-linguist/linguist/blob/main/lib/linguist/heuristics.yml" class="uri">https://github.com/github-linguist/linguist/blob/main/lib/linguist/heuristics.yml</a></li>
+<li><strong>[Go-generate]</strong> Go: <em>Command go</em>, Abschnitt „Generate Go files by processing source“. <a href="https://pkg.go.dev/cmd/go#hdr-Generate_Go_files_by_processing_source" class="uri">https://pkg.go.dev/cmd/go#hdr-Generate_Go_files_by_processing_source</a></li>
+<li><strong>[MS-generated]</strong> Microsoft Learn: <em>Configure code analysis rules</em>, Abschnitt „Exclude generated code“. <a href="https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/configuration-options#exclude-generated-code" class="uri">https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/configuration-options#exclude-generated-code</a></li>
 </ul>
 <p>Zitate, die nicht aus diesen Seiten stammen, sind im Text mit ihrer Herkunft gekennzeichnet: die Hilfe-Ausgaben der Werkzeuge (<code>--help</code>) und Meldungen aus den eigenen Testläufen.</p>
 </section>

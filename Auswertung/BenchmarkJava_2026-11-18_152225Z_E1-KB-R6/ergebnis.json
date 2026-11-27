@@ -1,0 +1,738 @@
+{
+  "run": "/Users/felixkrauss/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KB-R6",
+  "benchmarkutils_commit": "4bb6db7698e4376fa028781eaf81285a81613455",
+  "decision_model": {
+    "name": "pplx-decider-flash:latest",
+    "digest": "4b41cf615edca873461f517d6c9029f6d8c965e191969e8e826d2b14ea13e617"
+  },
+  "decision_settings": {
+    "model": "pplx-decider-flash:latest",
+    "timeout_seconds": 300,
+    "retries": 2,
+    "keep_alive": "10m",
+    "max_questions": 1,
+    "max_input_kib": 20,
+    "review_confidence": 0.6
+  },
+  "decision_stats": {
+    "items": 2786,
+    "requests": 2786,
+    "failed_requests": 0,
+    "split_requests": 0,
+    "duration_seconds": 7691.9,
+    "input_tokens": 5937560,
+    "defaulted": 0,
+    "low_confidence": 468,
+    "labels": {
+      "NOISE": 574,
+      "REAL": 2212,
+      "DUPLICATE": 894
+    }
+  },
+  "stages": {
+    "A": {
+      "cmdi": {
+        "TP": 126,
+        "FN": 0,
+        "FP": 68,
+        "TN": 57,
+        "TPR": 1.0,
+        "FPR": 0.544,
+        "Score": 0.456,
+        "Fehlalarmanteil": 0.3505
+      },
+      "crypto": {
+        "TP": 130,
+        "FN": 0,
+        "FP": 26,
+        "TN": 90,
+        "TPR": 1.0,
+        "FPR": 0.2241,
+        "Score": 0.7759,
+        "Fehlalarmanteil": 0.1667
+      },
+      "hash": {
+        "TP": 89,
+        "FN": 40,
+        "FP": 0,
+        "TN": 107,
+        "TPR": 0.6899,
+        "FPR": 0.0,
+        "Score": 0.6899,
+        "Fehlalarmanteil": 0.0
+      },
+      "ldapi": {
+        "TP": 27,
+        "FN": 0,
+        "FP": 14,
+        "TN": 18,
+        "TPR": 1.0,
+        "FPR": 0.4375,
+        "Score": 0.5625,
+        "Fehlalarmanteil": 0.3415
+      },
+      "pathtraver": {
+        "TP": 128,
+        "FN": 5,
+        "FP": 58,
+        "TN": 77,
+        "TPR": 0.9624,
+        "FPR": 0.4296,
+        "Score": 0.5328,
+        "Fehlalarmanteil": 0.3118
+      },
+      "securecookie": {
+        "TP": 36,
+        "FN": 0,
+        "FP": 0,
+        "TN": 31,
+        "TPR": 1.0,
+        "FPR": 0.0,
+        "Score": 1.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "sqli": {
+        "TP": 266,
+        "FN": 6,
+        "FP": 164,
+        "TN": 68,
+        "TPR": 0.9779,
+        "FPR": 0.7069,
+        "Score": 0.271,
+        "Fehlalarmanteil": 0.3814
+      },
+      "trustbound": {
+        "TP": 45,
+        "FN": 38,
+        "FP": 14,
+        "TN": 29,
+        "TPR": 0.5422,
+        "FPR": 0.3256,
+        "Score": 0.2166,
+        "Fehlalarmanteil": 0.2373
+      },
+      "weakrand": {
+        "TP": 218,
+        "FN": 0,
+        "FP": 0,
+        "TN": 275,
+        "TPR": 1.0,
+        "FPR": 0.0,
+        "Score": 1.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "xpathi": {
+        "TP": 14,
+        "FN": 1,
+        "FP": 3,
+        "TN": 17,
+        "TPR": 0.9333,
+        "FPR": 0.15,
+        "Score": 0.7833,
+        "Fehlalarmanteil": 0.1765
+      },
+      "xss": {
+        "TP": 220,
+        "FN": 26,
+        "FP": 30,
+        "TN": 179,
+        "TPR": 0.8943,
+        "FPR": 0.1435,
+        "Score": 0.7508,
+        "Fehlalarmanteil": 0.12
+      },
+      "_gesamt": {
+        "TP": 1299,
+        "FN": 116,
+        "FP": 377,
+        "TN": 948,
+        "TPR": 0.918,
+        "FPR": 0.2845,
+        "Score": 0.6335,
+        "Fehlalarmanteil": 0.2249
+      },
+      "_mittel_kategorien": {
+        "TPR": 0.9091,
+        "FPR": 0.2692,
+        "Score": 0.6399
+      }
+    },
+    "B": {
+      "cmdi": {
+        "TP": 126,
+        "FN": 0,
+        "FP": 68,
+        "TN": 57,
+        "TPR": 1.0,
+        "FPR": 0.544,
+        "Score": 0.456,
+        "Fehlalarmanteil": 0.3505
+      },
+      "crypto": {
+        "TP": 130,
+        "FN": 0,
+        "FP": 26,
+        "TN": 90,
+        "TPR": 1.0,
+        "FPR": 0.2241,
+        "Score": 0.7759,
+        "Fehlalarmanteil": 0.1667
+      },
+      "hash": {
+        "TP": 89,
+        "FN": 40,
+        "FP": 0,
+        "TN": 107,
+        "TPR": 0.6899,
+        "FPR": 0.0,
+        "Score": 0.6899,
+        "Fehlalarmanteil": 0.0
+      },
+      "ldapi": {
+        "TP": 27,
+        "FN": 0,
+        "FP": 14,
+        "TN": 18,
+        "TPR": 1.0,
+        "FPR": 0.4375,
+        "Score": 0.5625,
+        "Fehlalarmanteil": 0.3415
+      },
+      "pathtraver": {
+        "TP": 128,
+        "FN": 5,
+        "FP": 58,
+        "TN": 77,
+        "TPR": 0.9624,
+        "FPR": 0.4296,
+        "Score": 0.5328,
+        "Fehlalarmanteil": 0.3118
+      },
+      "securecookie": {
+        "TP": 36,
+        "FN": 0,
+        "FP": 0,
+        "TN": 31,
+        "TPR": 1.0,
+        "FPR": 0.0,
+        "Score": 1.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "sqli": {
+        "TP": 266,
+        "FN": 6,
+        "FP": 164,
+        "TN": 68,
+        "TPR": 0.9779,
+        "FPR": 0.7069,
+        "Score": 0.271,
+        "Fehlalarmanteil": 0.3814
+      },
+      "trustbound": {
+        "TP": 45,
+        "FN": 38,
+        "FP": 14,
+        "TN": 29,
+        "TPR": 0.5422,
+        "FPR": 0.3256,
+        "Score": 0.2166,
+        "Fehlalarmanteil": 0.2373
+      },
+      "weakrand": {
+        "TP": 218,
+        "FN": 0,
+        "FP": 0,
+        "TN": 275,
+        "TPR": 1.0,
+        "FPR": 0.0,
+        "Score": 1.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "xpathi": {
+        "TP": 14,
+        "FN": 1,
+        "FP": 3,
+        "TN": 17,
+        "TPR": 0.9333,
+        "FPR": 0.15,
+        "Score": 0.7833,
+        "Fehlalarmanteil": 0.1765
+      },
+      "xss": {
+        "TP": 220,
+        "FN": 26,
+        "FP": 30,
+        "TN": 179,
+        "TPR": 0.8943,
+        "FPR": 0.1435,
+        "Score": 0.7508,
+        "Fehlalarmanteil": 0.12
+      },
+      "_gesamt": {
+        "TP": 1299,
+        "FN": 116,
+        "FP": 377,
+        "TN": 948,
+        "TPR": 0.918,
+        "FPR": 0.2845,
+        "Score": 0.6335,
+        "Fehlalarmanteil": 0.2249
+      },
+      "_mittel_kategorien": {
+        "TPR": 0.9091,
+        "FPR": 0.2692,
+        "Score": 0.6399
+      }
+    },
+    "C": {
+      "cmdi": {
+        "TP": 126,
+        "FN": 0,
+        "FP": 68,
+        "TN": 57,
+        "TPR": 1.0,
+        "FPR": 0.544,
+        "Score": 0.456,
+        "Fehlalarmanteil": 0.3505
+      },
+      "crypto": {
+        "TP": 130,
+        "FN": 0,
+        "FP": 26,
+        "TN": 90,
+        "TPR": 1.0,
+        "FPR": 0.2241,
+        "Score": 0.7759,
+        "Fehlalarmanteil": 0.1667
+      },
+      "hash": {
+        "TP": 89,
+        "FN": 40,
+        "FP": 0,
+        "TN": 107,
+        "TPR": 0.6899,
+        "FPR": 0.0,
+        "Score": 0.6899,
+        "Fehlalarmanteil": 0.0
+      },
+      "ldapi": {
+        "TP": 27,
+        "FN": 0,
+        "FP": 14,
+        "TN": 18,
+        "TPR": 1.0,
+        "FPR": 0.4375,
+        "Score": 0.5625,
+        "Fehlalarmanteil": 0.3415
+      },
+      "pathtraver": {
+        "TP": 128,
+        "FN": 5,
+        "FP": 58,
+        "TN": 77,
+        "TPR": 0.9624,
+        "FPR": 0.4296,
+        "Score": 0.5328,
+        "Fehlalarmanteil": 0.3118
+      },
+      "securecookie": {
+        "TP": 31,
+        "FN": 5,
+        "FP": 0,
+        "TN": 31,
+        "TPR": 0.8611,
+        "FPR": 0.0,
+        "Score": 0.8611,
+        "Fehlalarmanteil": 0.0
+      },
+      "sqli": {
+        "TP": 266,
+        "FN": 6,
+        "FP": 164,
+        "TN": 68,
+        "TPR": 0.9779,
+        "FPR": 0.7069,
+        "Score": 0.271,
+        "Fehlalarmanteil": 0.3814
+      },
+      "trustbound": {
+        "TP": 45,
+        "FN": 38,
+        "FP": 14,
+        "TN": 29,
+        "TPR": 0.5422,
+        "FPR": 0.3256,
+        "Score": 0.2166,
+        "Fehlalarmanteil": 0.2373
+      },
+      "weakrand": {
+        "TP": 218,
+        "FN": 0,
+        "FP": 0,
+        "TN": 275,
+        "TPR": 1.0,
+        "FPR": 0.0,
+        "Score": 1.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "xpathi": {
+        "TP": 14,
+        "FN": 1,
+        "FP": 3,
+        "TN": 17,
+        "TPR": 0.9333,
+        "FPR": 0.15,
+        "Score": 0.7833,
+        "Fehlalarmanteil": 0.1765
+      },
+      "xss": {
+        "TP": 220,
+        "FN": 26,
+        "FP": 30,
+        "TN": 179,
+        "TPR": 0.8943,
+        "FPR": 0.1435,
+        "Score": 0.7508,
+        "Fehlalarmanteil": 0.12
+      },
+      "_gesamt": {
+        "TP": 1294,
+        "FN": 121,
+        "FP": 377,
+        "TN": 948,
+        "TPR": 0.9145,
+        "FPR": 0.2845,
+        "Score": 0.63,
+        "Fehlalarmanteil": 0.2256
+      },
+      "_mittel_kategorien": {
+        "TPR": 0.8965,
+        "FPR": 0.2692,
+        "Score": 0.6273
+      }
+    }
+  },
+  "sast_by_tool": {
+    "opengrep": {
+      "cmdi": {
+        "TP": 126,
+        "FN": 0,
+        "FP": 68,
+        "TN": 57,
+        "TPR": 1.0,
+        "FPR": 0.544,
+        "Score": 0.456,
+        "Fehlalarmanteil": 0.3505
+      },
+      "crypto": {
+        "TP": 130,
+        "FN": 0,
+        "FP": 0,
+        "TN": 116,
+        "TPR": 1.0,
+        "FPR": 0.0,
+        "Score": 1.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "hash": {
+        "TP": 89,
+        "FN": 40,
+        "FP": 0,
+        "TN": 107,
+        "TPR": 0.6899,
+        "FPR": 0.0,
+        "Score": 0.6899,
+        "Fehlalarmanteil": 0.0
+      },
+      "ldapi": {
+        "TP": 27,
+        "FN": 0,
+        "FP": 14,
+        "TN": 18,
+        "TPR": 1.0,
+        "FPR": 0.4375,
+        "Score": 0.5625,
+        "Fehlalarmanteil": 0.3415
+      },
+      "pathtraver": {
+        "TP": 128,
+        "FN": 5,
+        "FP": 58,
+        "TN": 77,
+        "TPR": 0.9624,
+        "FPR": 0.4296,
+        "Score": 0.5328,
+        "Fehlalarmanteil": 0.3118
+      },
+      "securecookie": {
+        "TP": 36,
+        "FN": 0,
+        "FP": 0,
+        "TN": 31,
+        "TPR": 1.0,
+        "FPR": 0.0,
+        "Score": 1.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "sqli": {
+        "TP": 263,
+        "FN": 9,
+        "FP": 120,
+        "TN": 112,
+        "TPR": 0.9669,
+        "FPR": 0.5172,
+        "Score": 0.4497,
+        "Fehlalarmanteil": 0.3133
+      },
+      "trustbound": {
+        "TP": 45,
+        "FN": 38,
+        "FP": 14,
+        "TN": 29,
+        "TPR": 0.5422,
+        "FPR": 0.3256,
+        "Score": 0.2166,
+        "Fehlalarmanteil": 0.2373
+      },
+      "weakrand": {
+        "TP": 218,
+        "FN": 0,
+        "FP": 0,
+        "TN": 275,
+        "TPR": 1.0,
+        "FPR": 0.0,
+        "Score": 1.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "xpathi": {
+        "TP": 14,
+        "FN": 1,
+        "FP": 3,
+        "TN": 17,
+        "TPR": 0.9333,
+        "FPR": 0.15,
+        "Score": 0.7833,
+        "Fehlalarmanteil": 0.1765
+      },
+      "xss": {
+        "TP": 220,
+        "FN": 26,
+        "FP": 30,
+        "TN": 179,
+        "TPR": 0.8943,
+        "FPR": 0.1435,
+        "Score": 0.7508,
+        "Fehlalarmanteil": 0.12
+      },
+      "_gesamt": {
+        "TP": 1296,
+        "FN": 119,
+        "FP": 307,
+        "TN": 1018,
+        "TPR": 0.9159,
+        "FPR": 0.2317,
+        "Score": 0.6842,
+        "Fehlalarmanteil": 0.1915
+      },
+      "_mittel_kategorien": {
+        "TPR": 0.9081,
+        "FPR": 0.2316,
+        "Score": 0.6765
+      }
+    },
+    "sonarqube": {
+      "cmdi": {
+        "TP": 0,
+        "FN": 126,
+        "FP": 0,
+        "TN": 125,
+        "TPR": 0.0,
+        "FPR": 0.0,
+        "Score": 0.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "crypto": {
+        "TP": 123,
+        "FN": 7,
+        "FP": 26,
+        "TN": 90,
+        "TPR": 0.9462,
+        "FPR": 0.2241,
+        "Score": 0.722,
+        "Fehlalarmanteil": 0.1745
+      },
+      "hash": {
+        "TP": 82,
+        "FN": 47,
+        "FP": 0,
+        "TN": 107,
+        "TPR": 0.6357,
+        "FPR": 0.0,
+        "Score": 0.6357,
+        "Fehlalarmanteil": 0.0
+      },
+      "ldapi": {
+        "TP": 0,
+        "FN": 27,
+        "FP": 0,
+        "TN": 32,
+        "TPR": 0.0,
+        "FPR": 0.0,
+        "Score": 0.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "pathtraver": {
+        "TP": 0,
+        "FN": 133,
+        "FP": 0,
+        "TN": 135,
+        "TPR": 0.0,
+        "FPR": 0.0,
+        "Score": 0.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "securecookie": {
+        "TP": 0,
+        "FN": 36,
+        "FP": 0,
+        "TN": 31,
+        "TPR": 0.0,
+        "FPR": 0.0,
+        "Score": 0.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "sqli": {
+        "TP": 153,
+        "FN": 119,
+        "FP": 134,
+        "TN": 98,
+        "TPR": 0.5625,
+        "FPR": 0.5776,
+        "Score": -0.0151,
+        "Fehlalarmanteil": 0.4669
+      },
+      "trustbound": {
+        "TP": 0,
+        "FN": 83,
+        "FP": 0,
+        "TN": 43,
+        "TPR": 0.0,
+        "FPR": 0.0,
+        "Score": 0.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "weakrand": {
+        "TP": 202,
+        "FN": 16,
+        "FP": 0,
+        "TN": 275,
+        "TPR": 0.9266,
+        "FPR": 0.0,
+        "Score": 0.9266,
+        "Fehlalarmanteil": 0.0
+      },
+      "xpathi": {
+        "TP": 0,
+        "FN": 15,
+        "FP": 0,
+        "TN": 20,
+        "TPR": 0.0,
+        "FPR": 0.0,
+        "Score": 0.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "xss": {
+        "TP": 0,
+        "FN": 246,
+        "FP": 0,
+        "TN": 209,
+        "TPR": 0.0,
+        "FPR": 0.0,
+        "Score": 0.0,
+        "Fehlalarmanteil": 0.0
+      },
+      "_gesamt": {
+        "TP": 560,
+        "FN": 855,
+        "FP": 160,
+        "TN": 1165,
+        "TPR": 0.3958,
+        "FPR": 0.1208,
+        "Score": 0.275,
+        "Fehlalarmanteil": 0.2222
+      },
+      "_mittel_kategorien": {
+        "TPR": 0.2792,
+        "FPR": 0.0729,
+        "Score": 0.2063
+      }
+    }
+  },
+  "llm_filter": {
+    "_gesamt": {
+      "echt_behalten": 1294,
+      "harmlos_behalten": 377,
+      "echt_verworfen": 5
+    },
+    "cmdi": {
+      "echt_behalten": 126,
+      "harmlos_behalten": 68
+    },
+    "crypto": {
+      "echt_behalten": 130,
+      "harmlos_behalten": 26
+    },
+    "hash": {
+      "echt_behalten": 89
+    },
+    "ldapi": {
+      "echt_behalten": 27,
+      "harmlos_behalten": 14
+    },
+    "pathtraver": {
+      "echt_behalten": 128,
+      "harmlos_behalten": 58
+    },
+    "securecookie": {
+      "echt_behalten": 31,
+      "echt_verworfen": 5
+    },
+    "sqli": {
+      "echt_behalten": 266,
+      "harmlos_behalten": 164
+    },
+    "trustbound": {
+      "echt_behalten": 45,
+      "harmlos_behalten": 14
+    },
+    "weakrand": {
+      "echt_behalten": 218
+    },
+    "xpathi": {
+      "echt_behalten": 14,
+      "harmlos_behalten": 3
+    },
+    "xss": {
+      "echt_behalten": 220,
+      "harmlos_behalten": 30
+    }
+  },
+  "findings": {
+    "anzahl": 2032,
+    "labels": {
+      "echt/NOISE": 5,
+      "echt/REAL": 1621,
+      "harmlos/REAL": 406
+    },
+    "confidence": {
+      "falsch/hoch": 387,
+      "falsch/niedrig": 24,
+      "richtig/hoch": 1574,
+      "richtig/niedrig": 47
+    },
+    "werkzeuge": {
+      "opengrep": 1770,
+      "sonarqube": 262
+    }
+  }
+}

@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Felix Krauß">
+
+<title>Tests mit dem OWASP Benchmark (Java)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="benchmarkJava_files/libs/clipboard/clipboard.min.js"></script>
+<script src="benchmarkJava_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="benchmarkJava_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="benchmarkJava_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="benchmarkJava_files/libs/quarto-html/popper.min.js"></script>
+<script src="benchmarkJava_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="benchmarkJava_files/libs/quarto-html/anchor.min.js"></script>
+<link href="benchmarkJava_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="benchmarkJava_files/libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="benchmarkJava_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="benchmarkJava_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="benchmarkJava_files/libs/bootstrap/bootstrap-d0a4af45de66b11030a5673244ae2f01.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="dark">
+
+
+</head>
+
+<body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Zum Hauptinhalt springen</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Inhaltsverzeichnis</h2>
+   
+  <ul>
+  <li><a href="#zweck" id="toc-zweck" class="nav-link active" data-scroll-target="#zweck"><span class="header-section-number">1</span> Zweck</a></li>
+  <li><a href="#sec-bm-testobjekt" id="toc-sec-bm-testobjekt" class="nav-link" data-scroll-target="#sec-bm-testobjekt"><span class="header-section-number">2</span> Testobjekt</a></li>
+  <li><a href="#sec-bm-bedrohungsmodell" id="toc-sec-bm-bedrohungsmodell" class="nav-link" data-scroll-target="#sec-bm-bedrohungsmodell"><span class="header-section-number">3</span> Bedrohungsmodell</a></li>
+  <li><a href="#sec-bm-einstellungen" id="toc-sec-bm-einstellungen" class="nav-link" data-scroll-target="#sec-bm-einstellungen"><span class="header-section-number">4</span> Modelle und Einstellungen</a>
+  <ul class="collapse">
+  <li><a href="#sec-bm-gemeinsam" id="toc-sec-bm-gemeinsam" class="nav-link" data-scroll-target="#sec-bm-gemeinsam"><span class="header-section-number">4.1</span> Gemeinsame Einstellungen des Tools</a></li>
+  <li><a href="#sec-bm-ablauf" id="toc-sec-bm-ablauf" class="nav-link" data-scroll-target="#sec-bm-ablauf"><span class="header-section-number">4.2</span> Ablauf der Modelltests</a></li>
+  </ul></li>
+  <li><a href="#sec-bm-auswertung" id="toc-sec-bm-auswertung" class="nav-link" data-scroll-target="#sec-bm-auswertung"><span class="header-section-number">5</span> Messung und Auswertung</a></li>
+  <li><a href="#sec-bm-grenzen" id="toc-sec-bm-grenzen" class="nav-link" data-scroll-target="#sec-bm-grenzen"><span class="header-section-number">6</span> Grenzen</a></li>
+  <li><a href="#sec-bm-entscheidungsmodelle" id="toc-sec-bm-entscheidungsmodelle" class="nav-link" data-scroll-target="#sec-bm-entscheidungsmodelle"><span class="header-section-number">7</span> Modelltests: Entscheidungsmodelle</a>
+  <ul class="collapse">
+  <li><a href="#sec-bm-e1" id="toc-sec-bm-e1" class="nav-link" data-scroll-target="#sec-bm-e1"><span class="header-section-number">7.1</span> Test E1: <code>pplx-decider-flash:latest</code></a>
+  <ul class="collapse">
+  <li><a href="#sec-bm-e1-auswertung" id="toc-sec-bm-e1-auswertung" class="nav-link" data-scroll-target="#sec-bm-e1-auswertung"><span class="header-section-number">7.1.1</span> Auswertung E1 (19.11.2026)</a></li>
+  <li><a href="#sec-bm-e1-versuche" id="toc-sec-bm-e1-versuche" class="nav-link" data-scroll-target="#sec-bm-e1-versuche"><span class="header-section-number">7.1.2</span> Versuchsreihe zur Verbesserung von E1</a></li>
+  </ul></li>
+  <li><a href="#sec-bm-e2" id="toc-sec-bm-e2" class="nav-link" data-scroll-target="#sec-bm-e2"><span class="header-section-number">7.2</span> Test E2: <code>pplx-decider:latest</code> (27B)</a></li>
+  <li><a href="#sec-bm-e3" id="toc-sec-bm-e3" class="nav-link" data-scroll-target="#sec-bm-e3"><span class="header-section-number">7.3</span> Test E3: <code>clef:27b</code></a></li>
+  <li><a href="#sec-bm-e4" id="toc-sec-bm-e4" class="nav-link" data-scroll-target="#sec-bm-e4"><span class="header-section-number">7.4</span> Test E4: <code>clef-flash:9b</code></a></li>
+  </ul></li>
+  <li><a href="#sec-bm-reasoning-modelle" id="toc-sec-bm-reasoning-modelle" class="nav-link" data-scroll-target="#sec-bm-reasoning-modelle"><span class="header-section-number">8</span> Modelltests: Reasoning-Modelle</a>
+  <ul class="collapse">
+  <li><a href="#sec-bm-r1" id="toc-sec-bm-r1" class="nav-link" data-scroll-target="#sec-bm-r1"><span class="header-section-number">8.1</span> Test R1: <code>gpt-oss:20b</code></a></li>
+  <li><a href="#sec-bm-r2" id="toc-sec-bm-r2" class="nav-link" data-scroll-target="#sec-bm-r2"><span class="header-section-number">8.2</span> Test R2: <code>nemotron-3.5-lightning:30b</code></a></li>
+  <li><a href="#sec-bm-r3" id="toc-sec-bm-r3" class="nav-link" data-scroll-target="#sec-bm-r3"><span class="header-section-number">8.3</span> Test R3: <code>qwen3.8:27b-q4_K_M</code></a></li>
+  <li><a href="#sec-bm-r4" id="toc-sec-bm-r4" class="nav-link" data-scroll-target="#sec-bm-r4"><span class="header-section-number">8.4</span> Test R4: <code>gemma4:26b</code></a></li>
+  </ul></li>
+  <li><a href="#sec-bm-quellen" id="toc-sec-bm-quellen" class="nav-link" data-scroll-target="#sec-bm-quellen"><span class="header-section-number">9</span> Quellen (Vorschläge, noch nicht in <code>references.bib</code>)</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="benchmarkJava.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Tests mit dem OWASP Benchmark (Java)</h1>
+<p class="subtitle lead">Modellvergleich für Schritt 6 des Code-Analysis-Tools</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor:in</div>
+    <div class="quarto-title-meta-contents">
+             <p>Felix Krauß </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Veröffentlichungsdatum</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">18. November 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="zweck" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Zweck</h1>
+<p>Dieses Dokument hält fest, wie gut die Modelle von Schritt 6 an einem Projekt mit bekannter Lösung abschneiden: Erkennt das Tool die echten Sicherheitslücken, und filtert das Entscheidungsmodell die Fehlalarme heraus? Das entspricht Ziel 4 im Exposé („Test des eigenen Tools anhand mehrerer Beispiele, die bekannte Sicherheitslücken … enthalten, unter Verwendung verschiedener LLMs“). Die Festlegungen von Schritt 6 selbst stehen in <code>llmEvaluation.qmd</code>.</p>
+<ul>
+<li><strong>Modelltests:</strong> vier Entscheidungsmodelle (E1 bis E4, <a href="#sec-bm-entscheidungsmodelle" class="quarto-xref">Kapitel&nbsp;7</a>) und vier Reasoning-Modelle (R1 bis R4, <a href="#sec-bm-reasoning-modelle" class="quarto-xref">Kapitel&nbsp;8</a>), je mit den Werten, die ihr Herausgeber empfiehlt. Die übrigen Einstellungen des Tools sind für alle gleich (<a href="#sec-bm-gemeinsam" class="quarto-xref">Kapitel&nbsp;4.1</a>).</li>
+<li><strong>Basislauf:</strong> <code>pplx-decider-flash:latest</code> (E1) und <code>gpt-oss:20b</code> (R1). Die weiteren Tests laufen nur Schritt 6 auf einer Kopie dieses Laufs (<a href="#sec-bm-ablauf" class="quarto-xref">Kapitel&nbsp;4.2</a>).</li>
+<li><strong>Auswertung:</strong> Sie kommt nach jedem Test in seinen Abschnitt.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Hinweis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Die Quellen in diesem Dokument sind <strong>Vorschläge</strong> und noch nicht bestätigt. Sie stehen auch in <code>Quellenvorschlaege.md</code> (Abschnitte H und I), nicht in <code>references.bib</code>. Geprüft ist jeweils nur die zitierte Stelle auf der Webseite, Stand 18.11.2026 (<a href="#sec-bm-quellen" class="quarto-xref">Kapitel&nbsp;9</a>).</p>
+</div>
+</div>
+</section>
+<section id="sec-bm-testobjekt" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Testobjekt</h1>
+<p><strong>OWASP Benchmark for Java, Version 1.2</strong> [Vorschlag: OWASP Benchmark]. - <strong>Stand:</strong> lokal geklont nach <code>~/privateProjects/BenchmarkJava</code>, Commit <code>a452b3a</code> vom 12.11.2026, Lizenz GPL-2.0. - <strong>Was es ist:</strong> laut README „a Java test suite designed to verify the speed and accuracy of vulnerability detection tools“, zugleich eine lauffähige Webanwendung (Servlets, Maven, <code>&lt;packaging&gt;war&lt;/packaging&gt;</code>, Java 8). - <strong>Testfälle:</strong> Jede Datei <code>src/main/java/org/owasp/benchmark/testcode/BenchmarkTestNNNNN.java</code> ist ein Testfall: „Each test case in Benchmark has a single intentional CWE that is either a True or False Positive.“ [Vorschlag: OWASP Benchmark, Scoring]. - <strong>Musterlösung:</strong> <code>expectedresults-1.2.csv</code> mit Testfall, Kategorie, echte Lücke ja/nein und CWE. Die Zahlen unten habe ich am 18.11.2026 selbst aus der Datei gezählt.</p>
+<div id="tbl-bm-kategorien" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;1: Testfälle des OWASP Benchmark 1.2 nach Kategorie (<code>expectedresults-1.2.csv</code>)
+</figcaption>
+<div aria-describedby="tbl-bm-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Kategorie</th>
+<th>CWE</th>
+<th>echte Lücken</th>
+<th>harmlose Fälle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Command Injection (<code>cmdi</code>)</td>
+<td>78</td>
+<td>126</td>
+<td>125</td>
+</tr>
+<tr class="even">
+<td>Schwache Kryptografie (<code>crypto</code>)</td>
+<td>327</td>
+<td>130</td>
+<td>116</td>
+</tr>
+<tr class="odd">
+<td>Schwacher Hash (<code>hash</code>)</td>
+<td>328</td>
+<td>129</td>
+<td>107</td>
+</tr>
+<tr class="even">
+<td>LDAP Injection (<code>ldapi</code>)</td>
+<td>90</td>
+<td>27</td>
+<td>32</td>
+</tr>
+<tr class="odd">
+<td>Path Traversal (<code>pathtraver</code>)</td>
+<td>22</td>
+<td>133</td>
+<td>135</td>
+</tr>
+<tr class="even">
+<td>Cookie ohne Secure-Flag (<code>securecookie</code>)</td>
+<td>614</td>
+<td>36</td>
+<td>31</td>
+</tr>
+<tr class="odd">
+<td>SQL Injection (<code>sqli</code>)</td>
+<td>89</td>
+<td>272</td>
+<td>232</td>
+</tr>
+<tr class="even">
+<td>Trust Boundary Violation (<code>trustbound</code>)</td>
+<td>501</td>
+<td>83</td>
+<td>43</td>
+</tr>
+<tr class="odd">
+<td>Schwacher Zufall (<code>weakrand</code>)</td>
+<td>330</td>
+<td>218</td>
+<td>275</td>
+</tr>
+<tr class="even">
+<td>XPath Injection (<code>xpathi</code>)</td>
+<td>643</td>
+<td>15</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td>Cross-Site Scripting (<code>xss</code>)</td>
+<td>79</td>
+<td>246</td>
+<td>209</td>
+</tr>
+<tr class="even">
+<td><strong>Summe</strong></td>
+<td></td>
+<td><strong>1.415</strong></td>
+<td><strong>1.325</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Warum dieses Projekt:</strong> - <strong>Bekannte Lösung:</strong> Für jeden Testfall ist bekannt, ob er eine echte Lücke enthält. Das braucht kein eigenes Urteil in Security-Fragen. - <strong>Harmlose Fälle:</strong> Die 1.325 harmlosen Fälle sehen verwundbar aus, sind es aber nicht. An ihnen lässt sich messen, ob das Entscheidungsmodell Fehlalarme herausfiltert. Das ist die Aufgabe, für die es im Tool steht (KPI im Exposé: höchstens 10 % Fehlalarme). - <strong>Passt zum Tool:</strong> Die Annahmeprüfung von Schritt 1 ist erfüllt: Java, Maven, Git. Das Tool stuft <code>testcode/</code> als Bereich <code>main</code> ein, nicht als Test. Das habe ich mit <code>path_scope</code> aus <code>evaluation/items.py</code> geprüft. Sonst würden die Funde als NOISE gelten, weil sie scheinbar in Tests liegen.</p>
+</section>
+<section id="sec-bm-bedrohungsmodell" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Bedrohungsmodell</h1>
+<p><strong>Grundsätze</strong> (Entscheidung vom 18.11.2026): - <strong>Kein Hinweis auf den Zweck:</strong> nicht „Benchmark“, nicht „Testfälle“, nicht „absichtlich verwundbar“. - <strong>Keine Aussage darüber, welcher Code sicher ist.</strong> Sonst wäre die Lösung im Kontext. - <strong>Nur, was ein Betreiber einer echten Anwendung auch wüsste:</strong> Art der Anwendung, Eingabewege, eingesetzte Systeme, was ausgeliefert wird. - <strong>Fest für alle Läufe:</strong> Es ist für alle Modellvergleiche gleich (SHA-256 je Lauf in <code>summary.json</code>).</p>
+<p><strong>Text für E1-KB</strong> (Vorschlag vom 26.11.2026, vom Nutzer noch zu prüfen). Abzulegen als <code>~/code-analysis-results/BenchmarkJava/threat-model.md</code>, der Ablauf steht bei Lauf E1-KB. - <strong>Vorlage:</strong> die 8 Abschnitte der neuen Vorlage des Tools (README des Tools, Abschnitt „Threat model (before step 2)“). Neu sind „Security-relevant operations“ und „Security controls“. - <strong>Länge:</strong> 2.268 Zeichen. Das liegt unter <code>context_chars = 2.500</code> und nah am Entwurf aus E1 (2.112 Zeichen), die Länge unterscheidet die Läufe also kaum. - <strong>Grundsätze:</strong> Kein Hinweis auf den Zweck, keine Aussage zu einzelnen Stellen im Code. Die neuen Abschnitte nennen nur, was ein Betreiber auch kennt: die eingesetzten Systeme, wofür Zufallszahlen und Hashes dienen, und die vorhandenen Schutzmaßnahmen. - <strong>Kein Hinweis auf den Zweck, auch nicht in Namen:</strong> - Die Überschrift ist nur „Threat model“. Die Vorlage des Tools schreibt dort den Projektnamen hin, im Entwurf aus E1 stand „BenchmarkJava“. - Unter „Not shipped“ stehen keine Ordner- und Dateinamen außerhalb von <code>src/</code>, weil <code>scorecard/</code>, <code>results/</code> und <code>expectedresults-1.2.csv</code> den Zweck verraten. - Bei ESAPI fehlt das „OWASP“ davor. - Geprüft: Der Text enthält keines der Wörter <em>benchmark</em>, <em>OWASP</em>, <em>test case</em>, <em>scorecard</em>, <em>expected</em>, <em>result</em>, <em>vulnerable</em>, <em>intentional</em>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Threat model</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## Software and use</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>A Java web application, built with Maven as a WAR file and run in a servlet container (Tomcat) over HTTPS on port 8443. Anyone who can reach it on the network can send requests to its servlets; there are no user accounts and no login. The servlets answer with HTML pages shown in the client's browser.</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">## Untrusted inputs (trust boundaries)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Everything in an HTTP request to the servlets in src/main/java: query and form parameters, headers, cookies, the request body and the request path.</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## Not attacker-controlled</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Configuration and data files packaged in src/main/resources and src/main/webapp, e.g. employees.xml and the .properties files.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The initial contents of the HSQLDB database and of the embedded LDAP directory: the application creates and fills them at startup.</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Values the application defines itself (constants in the code).</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">## Security-relevant operations</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>SQL queries on the local HSQLDB database through JDBC (Statement, PreparedStatement, CallableStatement) and Spring JdbcTemplate.</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Operating system commands through Runtime.exec and ProcessBuilder.</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>File access with paths in the local file system (java.io, java.nio).</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>LDAP searches in the embedded ApacheDS directory (localhost:10389).</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>XPath queries on employees.xml.</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>HTML output written to the response.</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Random numbers as remember-me tokens, stored in cookies and in the HTTP session.</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Hashes and encryption protect values written to a password file in the working directory.</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The HTTP session holds server-side state the application trusts, e.g. the remember-me tokens it compares with the cookies.</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="fu">## Security controls</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>HTTPS for all requests.</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Output encoding with ESAPI, Spring HtmlUtils or Apache Commons Lang StringEscapeUtils, done by each servlet itself; no central output encoding.</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>No central input validation, no authentication, no authorization.</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A Content-Security-Policy header on all responses; it allows inline scripts.</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="fu">## Shipped</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The web application built from src/main (Java code, resources, web content).</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="fu">## Not shipped</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Everything outside src/main: src/test, src/site, src/config, the other top-level folders and the files in the root folder (build files and scripts).</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="fu">## Assumptions to check</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>none</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Belege</strong> im Arbeitsstand von <code>~/privateProjects/BenchmarkJava</code> nach Schritt 2 (Commit <code>c6717ea</code>), geprüft am 26.11.2026. Zahlen in Klammern: Dateien in <code>testcode/</code>, die die Stelle enthalten.</p>
+<div id="tbl-bm-bedrohungsmodell-belege" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-bedrohungsmodell-belege-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;2: Belege für den Vorschlag vom 26.11.2026
+</figcaption>
+<div aria-describedby="tbl-bm-bedrohungsmodell-belege-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aussage</th>
+<th>Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>WAR, Maven</td>
+<td><code>pom.xml</code> Zeile 6: <code>&lt;packaging&gt;war&lt;/packaging&gt;</code></td>
+</tr>
+<tr class="even">
+<td>Tomcat, HTTPS auf Port 8443</td>
+<td><code>pom.xml</code> Zeile 152 f.&nbsp;(<code>cargo.servlet.port</code> 8443, <code>cargo.protocol</code> https); <code>src/config/local/server.xml</code> Zeile 64</td>
+</tr>
+<tr class="odd">
+<td>keine Benutzerkonten, kein Login</td>
+<td>weder <code>login-config</code> noch <code>security-constraint</code> oder <code>auth-method</code> in <code>src/main</code> und <code>src/config</code></td>
+</tr>
+<tr class="even">
+<td>Datenbank und LDAP vom Programm befüllt</td>
+<td><code>DatabaseHelper.java</code> Zeile 72–139 (<code>CREATE TABLE</code>, <code>INSERT INTO</code>); <code>LDAPServer.java</code> Zeile 107–121 (<code>emd.insert(ldapP)</code>), Port 10389 in Zeile 56</td>
+</tr>
+<tr class="odd">
+<td>SQL über JDBC und JdbcTemplate</td>
+<td><code>prepareStatement</code> (97), <code>prepareCall</code> (57), <code>statement.execute(</code> (168), <code>JDBCtemplate</code> (172)</td>
+</tr>
+<tr class="even">
+<td>Betriebssystembefehle</td>
+<td><code>r.exec(</code> (188), <code>ProcessBuilder</code> (63)</td>
+</tr>
+<tr class="odd">
+<td>XPath auf <code>employees.xml</code></td>
+<td><code>javax.xml.xpath</code> und <code>employees.xml</code> (je 35)</td>
+</tr>
+<tr class="even">
+<td>Remember-me-Tokens in Cookie und Session</td>
+<td>z. B. <code>BenchmarkTest00423.java</code> Zeile 48–81: Zufallswert als Cookie <code>rememberMe…</code> und als Session-Attribut, verglichen in Zeile 64</td>
+</tr>
+<tr class="odd">
+<td>Hash und Verschlüsselung für eine Passwortdatei</td>
+<td><code>passwordFile</code> (482), z. B. <code>BenchmarkTest00003.java</code> Zeile 95 (Hash) und <code>BenchmarkTest00005.java</code> Zeile 93 (Verschlüsselung); das Verzeichnis liegt unter <code>user.dir</code> (<code>Utils.java</code> Zeile 64–67)</td>
+</tr>
+<tr class="even">
+<td>Encoding in jedem Servlet selbst</td>
+<td><code>org.owasp.esapi</code> (1.405), <code>HtmlUtils</code> (71), <code>StringEscapeUtils</code> (59); die beiden Filter in <code>helpers/filters/</code> encodieren nichts</td>
+</tr>
+<tr class="odd">
+<td>keine zentrale Validierung</td>
+<td>kein Aufruf eines Validators in <code>src/main/java</code>; der ESAPI-Validator ist nur konfiguriert (<code>ESAPI.properties</code> Zeile 82)</td>
+</tr>
+<tr class="even">
+<td>Content-Security-Policy</td>
+<td><code>HTTPResponseHeaderFilter.java</code> Zeile 51–55: <code>default-src 'unsafe-inline' 'unsafe-eval' 'self'</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Bewusst weggelassen:</strong> - <strong>Hibernate:</strong> Kein Servlet verwendet es. <code>HibernateUtil</code> gibt es, in <code>testcode/</code> wird es nicht aufgerufen. Im Text vom 18.11. stand es noch. - <strong>Rollback nach jeder Anfrage</strong> (<code>DataBaseFilter</code>): Ändert nichts daran, ob ein Befund echt ist, und der Kommentar der Klasse verrät den Zweck („roll back after every test“). - <strong><code>X-XSS-Protection: 0</code></strong> in 455 Servlets: eine Eigenschaft einzelner Servlets, nicht des Projekts.</p>
+<p><strong>Gegenüber dem Text vom 18.11.:</strong> Neu sind HTTPS und „kein Login“. Die Inhalte von Datenbank und LDAP stehen jetzt unter „Not attacker-controlled“. Die Systeme aus „Software and use“ stehen jetzt unter „Security-relevant operations“, zusammen mit dem Zweck der Zufallszahlen und Hashes. Ganz neu sind die Schutzmaßnahmen.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Text vom 18.11.2026 (6 Abschnitte, nie verwendet; vor einer Verwendung den Projektnamen aus der Überschrift und <code>results/</code>, <code>scorecard/</code> streichen)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Threat model: BenchmarkJava</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## Software and use</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>A Java web application, built with Maven as a WAR file and run in a servlet container. It is reachable over HTTP; any client on the network can send requests to its servlets. It works with a database (JDBC, Hibernate), an LDAP directory, XML files, the file system and operating system commands.</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">## Untrusted inputs (trust boundaries)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Everything in an HTTP request to the servlets in src/main/java: query and form parameters, headers, cookies, the request body and the request path.</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## Not attacker-controlled</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Configuration and data files packaged with the application in src/main/resources and src/main/webapp.</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Values the application defines itself (constants in the code).</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## Shipped</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The web application built from src/main (Java code, resources, web content).</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="fu">## Not shipped</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>src/test, src/site, src/config</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>tools/, scripts/, VMs/, data/, results/, scorecard/</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## Assumptions to check</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>none</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p><strong>Stand 19.11.2026:</strong> Im Basislauf und in E1-K wurde keiner der beiden Texte verwendet. Verwendet wurde der Entwurf von gpt-oss:20b, ohne Korrekturen bestätigt (SHA-256 <code>1506f281…</code>, 2.112 Zeichen). Seine Fehler stehen in <a href="#sec-bm-e1-auswertung" class="quarto-xref">Kapitel&nbsp;7.1.1</a>.</p>
+<p><strong>Was der Benchmark trotzdem verrät:</strong> - <strong>Pfad:</strong> Das Entscheidungsmodell sieht den Dateipfad (<code>org/owasp/benchmark/testcode/BenchmarkTest00001.java</code>). - <strong>Kopfkommentar:</strong> Jede Datei beginnt mit „OWASP Benchmark v1.2“. - <strong>Servlet-Adresse:</strong> Sie enthält die Kategorie (<code>@WebServlet(value = "/pathtraver-00/BenchmarkTest00001")</code>).</p>
+<p>Der Kopfkommentar und die Adresse liegen meist außerhalb der 2 Zeilen um einen Fund, der Pfad ist immer sichtbar. Der Vorschlag vom 26.11. verstärkt diese Hinweise nicht. Der Entwurf, mit dem E1 und E1-K liefen, hat sie verstärkt: Seine Überschrift nennt den Projektnamen (<code># Threat model: BenchmarkJava</code>), dazu nennt er <code>runBenchmark.sh</code>, <code>BenchmarkUtils</code>, <code>results/</code> und <code>scorecard/</code>. Das Entscheidungsmodell sah ihn bei jeder Frage. Ganz verbergen lässt sich der Benchmark nur, wenn man Pakete und Klassen umbenennt und die Kopfkommentare entfernt (siehe Mindmap, „Verschleiern“). Für die ersten Läufe ist das nicht vorgesehen (<a href="#sec-bm-grenzen" class="quarto-xref">Kapitel&nbsp;6</a>).</p>
+</section>
+<section id="sec-bm-einstellungen" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Modelle und Einstellungen</h1>
+<p><strong>Grundsatz für den Vergleich:</strong> - <strong>Je Modell:</strong> die Werte, die sein Herausgeber empfiehlt. Was der Herausgeber nicht festlegt, schickt das Tool nicht mit; dann gilt die Voreinstellung von Ollama oder des Modells. - <strong>Alle anderen Einstellungen des Tools</strong> bleiben über alle Modelltests gleich (<a href="#tbl-bm-gemeinsam" class="quarto-xref">Tabelle&nbsp;3</a>): Aufbereitung, Grenzen, Zeitlimits, Kontextfenster, Bedrohungsmodell. - <strong>Abweichungen</strong> stehen beim jeweiligen Modelltest.</p>
+<section id="sec-bm-gemeinsam" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="sec-bm-gemeinsam"><span class="header-section-number">4.1</span> Gemeinsame Einstellungen des Tools</h2>
+<p>Gleich für alle Modelltests, in <code>code-analysis.toml</code> des Tools (Stand 18.11.2026):</p>
+<div id="tbl-bm-gemeinsam" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-gemeinsam-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;3: Gemeinsame Einstellungen aller Modelltests
+</figcaption>
+<div aria-describedby="tbl-bm-gemeinsam-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tabelle</th>
+<th>Schlüssel</th>
+<th>Wert</th>
+<th>Begründung</th>
+<th>Quelle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>[llm.decision]</code></td>
+<td><code>max_questions</code></td>
+<td>1</td>
+<td>Perplexity nennt für pplx-decider-flash 58,88 Punkte im Decision Index 0.3, mit einer Frage je Anfrage 60,05. Für alle Entscheidungsmodelle gleich, damit das Bündeln von Fragen keinen Unterschied macht. Kosten: etwa viermal so viele Anfragen wie mit 4 Fragen (libgdx: 632 Anfragen mit 4 Fragen in 34 min, die Dauer mit einer Frage ist nicht gemessen)</td>
+<td>[Vorschlag: pplx-decider-flash]</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><code>max_input_kib</code></td>
+<td>20</td>
+<td>mit einer Frage je Anfrage nicht erreicht</td>
+<td>eigene Festlegung</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><code>review_confidence</code></td>
+<td>0,6</td>
+<td>nur die Prüfmarkierung. <code>confidence</code> zeigt, „how strongly the probabilities favor one answer“, und: „It isn’t the chance that the answer is right.“</td>
+<td>[Vorschlag: pplx-decider-flash]</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><code>timeout_seconds</code>, <code>retries</code>, <code>keep_alive</code></td>
+<td>300, 2, <code>10m</code></td>
+<td>Einstellungen des Tools</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td><code>[llm.report]</code></td>
+<td><code>num_ctx</code></td>
+<td>16.384</td>
+<td>der Wert aus Lauf 2 und 3 mit gpt-oss:20b, ohne ungültige Antworten. Für alle Reasoning-Modelle gleich, damit gleich viele Einträge in eine Anfrage passen. Mehr Kontext braucht mehr Speicher</td>
+<td>[Vorschlag: Ollama Context length]</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><code>num_predict</code></td>
+<td>6.144</td>
+<td>In Lauf 3 erzeugte gpt-oss:20b mit <code>think</code> medium im Mittel etwa 1.150 bis 1.900 Tokens je Anfrage. Die Grenze ist für alle gleich (bei Qwen liegt sie weit unter der Empfehlung, <a href="#sec-bm-r3" class="quarto-xref">Kapitel&nbsp;8.3</a>)</td>
+<td><code>llmEvaluation.qmd</code>, Lauf 3</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><code>seed</code></td>
+<td>42</td>
+<td>wiederholbare Antworten: „Random seed used for reproducible outputs“</td>
+<td>[Vorschlag: Ollama API Chat]</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><code>entries_per_request</code>, <code>chars_per_token</code></td>
+<td>10, 2,5</td>
+<td>Einstellungen des Tools</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><code>timeout_seconds</code>, <code>retries</code>, <code>keep_alive</code></td>
+<td>900, 2, <code>10m</code></td>
+<td>Einstellungen des Tools</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td><code>[llm.input]</code></td>
+<td>alle</td>
+<td>Standardwerte</td>
+<td>darunter 2 Zeilen Code um einen Fund (<code>code_context_lines</code>) und Einzeltexte für REAL ab <code>high</code> (<code>security_single_severity</code>)</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td><code>[llm.threat_model]</code></td>
+<td><code>context_chars</code></td>
+<td>2.500</td>
+<td>Das Bedrohungsmodell (etwa 1.000 Zeichen) wird nicht gekürzt</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td><code>[llm]</code></td>
+<td><code>report_language</code>, <code>areas</code></td>
+<td><code>"English"</code>, alle drei Bereiche</td>
+<td>Für den Benchmark zählt nur der Bereich Sicherheit. <code>areas = ["security"]</code> würde Zeit sparen und ist eine Option</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Je Modelltest ändern sich nur die Werte im Abschnitt des Tests: bei den Entscheidungsmodellen <code>model</code> in <code>[llm.decision]</code> (<a href="#sec-bm-entscheidungsmodelle" class="quarto-xref">Kapitel&nbsp;7</a>), bei den Reasoning-Modellen <code>model</code>, <code>think</code>, <code>temperature</code>, <code>top_p</code>, <code>top_k</code> und <code>min_p</code> in <code>[llm.report]</code> (<a href="#sec-bm-reasoning-modelle" class="quarto-xref">Kapitel&nbsp;8</a>).</p>
+</section>
+<section id="sec-bm-ablauf" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-bm-ablauf"><span class="header-section-number">4.2</span> Ablauf der Modelltests</h2>
+<p>Getrennt verglichen, wie in <code>llmEvaluation.qmd</code> vorgeschlagen: die Entscheidungsmodelle bei festem Reasoning-Modell, die Reasoning-Modelle bei festem Entscheidungsmodell. Die Schritte 2 bis 5 laufen nur einmal, im Basislauf.</p>
+<ol type="1">
+<li><strong>Basislauf (Tests E1 und R1):</strong> <code>bin/code-analysis --path /Users/felixkrauss/privateProjects/BenchmarkJava</code> mit <code>pplx-decider-flash:latest</code> und <code>gpt-oss:20b</code>.</li>
+<li><strong>Kopie je weiterem Test:</strong> Vor jedem weiteren Test den Ordner des Basislaufs kopieren, z. B. <code>cp -R ~/code-analysis-results/BenchmarkJava/&lt;Basislauf&gt; ~/code-analysis-results/BenchmarkJava/&lt;Basislauf&gt;_E2</code>. Sonst überschreibt <code>--evaluate</code> das Ergebnis von Schritt 6 des vorigen Tests.</li>
+<li><strong>Entscheidungsmodelle E2 bis E4:</strong> In <code>[llm.decision]</code> das Modell des Tests eintragen, dann <code>bin/code-analysis --evaluate &lt;Kopie&gt;</code>. Die Entscheidungen entstehen neu. Das Reasoning-Modell bleibt <code>gpt-oss:20b</code>, seine Texte ändern keine Labels.</li>
+<li><strong>Reasoning-Modelle R2 bis R4:</strong> In <code>[llm.report]</code> die Werte des Tests eintragen, dann <code>bin/code-analysis --evaluate &lt;Kopie&gt; --resume</code>. Die Entscheidungen von E1 werden übernommen (gleiches Modell, gleiche Einstellungen, gleiche Fragen), neu geschrieben werden nur die Berichte.</li>
+<li><strong>Auswertung:</strong> je Test in seinem Abschnitt, mit den Kennzahlen aus <a href="#sec-bm-auswertung" class="quarto-xref">Kapitel&nbsp;5</a>.</li>
+</ol>
+<p><strong>Vor dem Basislauf:</strong> 1. <strong>Neu bauen:</strong> <code>docker compose -f docker/docker-compose.yml up -d --build</code>. Nötig, weil der Container noch die Config-Datei einzeln einbindet und den Code vor dem optionalen <code>top_k</code> enthält (Stand 18.11.2026). 2. <strong>Bedrohungsmodell ablegen und bestätigen</strong> (<a href="#sec-bm-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;3</a>). 3. <strong>Prompt-Entwürfe prüfen:</strong> <code>threat_model.md</code>, Regel 6 in <code>security_decision.md</code>, der Absatz in <code>security_report.md</code> (siehe <code>llmEvaluation.qmd</code>).</p>
+</section>
+</section>
+<section id="sec-bm-auswertung" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Messung und Auswertung</h1>
+<p><strong>Zählweise nach OWASP</strong> [Vorschlag: OWASP Benchmark, Scoring]: - <strong>True Positive:</strong> „Tests with real vulnerabilities that were correctly reported as vulnerable by the tool.“ - <strong>False Negative:</strong> „Tests with real vulnerabilities that were not correctly reported as vulnerable by the tool.“ - <strong>True Negative:</strong> „Tests with fake vulnerabilities that were correctly not reported as vulnerable by the tool.“ - <strong>False Positive:</strong> „Tests with fake vulnerabilities that were incorrectly reported as vulnerable by the tool.“ - <strong>Kennzahlen:</strong> - TPR = TP / (TP + FN), - FPR = FP / (FP + TN), - Score = TPR − FPR („Normalized distance from the ‘guess line’“). Raten ergibt etwa 0, ein perfektes Werkzeug 1.</p>
+<p><strong>Zwei Stufen</strong> je Lauf und je Kategorie: 1. <strong>Vor dem LLM:</strong> Ein Testfall gilt als gemeldet, wenn OpenGrep oder SonarQube in seiner Datei einen Befund der erwarteten CWE melden, also die Befunde im Bereich Sicherheit in <code>items.json</code>. 2. <strong>Nach dem LLM:</strong> Ein Testfall gilt nur dann als gemeldet, wenn mindestens ein solcher Befund das Label REAL bekommt (<code>decisions.json</code>).</p>
+<p>Der Unterschied zwischen beiden Stufen ist der Beitrag des Entscheidungsmodells. Ziel ist eine deutlich niedrigere FPR bei fast gleicher TPR.</p>
+<p><strong>Zusätzlich:</strong> - <strong>Fehlalarme nach der Definition im Exposé:</strong> Anteil der Meldungen, die Fehlalarme sind (FP / (TP + FP)), gegen das Ziel von höchstens 10 %. - <strong>Niedrige <code>confidence</code>:</strong> ihr Anteil, getrennt nach richtig und falsch entschiedenen Testfällen. Daran zeigt sich, ob die Prüfmarkierung die Fehler trifft. - <strong>Dauer und Anfragen</strong> je Modell (<code>summary.json</code>). - <strong>Reasoning-Modell:</strong> fehlende oder ungültige Texte, und wie viele Prüfhinweise auf tatsächlich falsche Entscheidungen zeigen.</p>
+<p><strong>Zuordnung der Befunde</strong> (festgelegt am 19.11.2026, Skript <code>Auswertung/owasp_benchmark.py</code>): - <strong>Problem:</strong> OpenGrep und SonarQube melden teils verwandte CWE, zum Beispiel OpenGrep CWE-326 statt 327 bei „crypto“ und SonarQube CWE-1240 statt 328 bei „hash“. Ein strenger Vergleich würde echte Treffer als verfehlt zählen. - <strong>Lösung:</strong> Die Zuordnung folgt deshalb dem Werkzeug von OWASP selbst [Vorschlag: OWASP BenchmarkUtils, Commit <code>4bb6db7</code>]: - <strong>OpenGrep:</strong> Für OpenGrep, einen Fork von Semgrep, gilt die Übersetzung der CWE aus <code>SemgrepReader.translate()</code>, zum Beispiel 326, 327, 329 und 696 → 327 sowie 330 und 338 → 330. - <strong>SonarQube:</strong> Für SonarQube gilt die Zuordnung über die Regel aus <code>SonarQubeReader.cweLookup()</code>, zum Beispiel S2077 → 89, S2245 → 330, S5542 und S5547 → 327, S4790 → 328. - <strong>Nicht gezählt:</strong> Befunde außerhalb von <code>testcode/</code> und Regeln ohne Kategorie des Benchmarks gehen nicht in die Zählung je Testfall ein.</p>
+</section>
+<section id="sec-bm-grenzen" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Grenzen</h1>
+<ul>
+<li><strong>Kontamination:</strong> Der Benchmark ist seit 2016 öffentlich und könnte in den Trainingsdaten der Modelle stecken. Zu diesem Problem steht ein Eintrag in <code>references.bib</code> (<code>caoConcernedDataContamination2024</code>, bisher nur das Abstract gelesen). Die Ergebnisse sind deshalb eher optimistisch. Eigene, nicht veröffentlichte Beispiele folgen später.</li>
+<li><strong>Hinweise im Code:</strong> Pfad, Kopfkommentar und Servlet-Adresse verraten den Benchmark und teils die Kategorie (<a href="#sec-bm-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;3</a>).</li>
+<li><strong>Wenig Kontext:</strong> Das Entscheidungsmodell sieht 2 Zeilen Code um den Fund. Ob die harmlosen Fälle daraus als harmlos erkennbar sind, ist offen und Teil der Auswertung.</li>
+<li><strong>Synthetischer Code:</strong> ein Projekt, eine Sprache. Die Ergebnisse lassen sich nicht ohne Weiteres auf echte Projekte übertragen.</li>
+<li><strong>Abhängig von OpenGrep und SonarQube:</strong> Was keines der beiden Werkzeuge meldet, kann das Entscheidungsmodell nicht finden. Stufe 1 setzt die Obergrenze für die TPR.</li>
+</ul>
+</section>
+<section id="sec-bm-entscheidungsmodelle" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Modelltests: Entscheidungsmodelle</h1>
+<p>Die Entscheidungsmodelle erzeugen keinen Text und haben keine Generierungsoptionen: „every option of every question is scored together, with no output tokens“ [Vorschlag: pplx-decider-flash]. - <strong>Was sich ändert:</strong> Je Test ändert sich nur <code>model</code> in <code>[llm.decision]</code>. Alles andere steht in <a href="#tbl-bm-gemeinsam" class="quarto-xref">Tabelle&nbsp;3</a>. - <strong>Kontextfenster:</strong> Das Tool setzt es für den Entscheidungsendpunkt nicht, es gilt die Voreinstellung des Modells. Eine Anfrage mit einer Frage und dem Bedrohungsmodell umfasst nur wenige KB und passt in jede der Voreinstellungen (mindestens 16.384 Tokens). - <strong>Quellen der Steckbriefe:</strong> <code>ollama show</code> (Ollama 0.40.16, 18.11.2026) und die Seiten der Ollama-Bibliothek.</p>
+<section id="sec-bm-e1" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="sec-bm-e1"><span class="header-section-number">7.1</span> Test E1: <code>pplx-decider-flash:latest</code></h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Herausgeber, Basis</td>
+<td>Perplexity, „built on Qwen3.5-4B“</td>
+</tr>
+<tr class="even">
+<td>Parameter, Format</td>
+<td>4,5 Mrd., <code>mxfp8</code> (MLX-Build), 5,6 GB</td>
+</tr>
+<tr class="odd">
+<td>Kontext</td>
+<td>256K, Voreinstellung <code>num_ctx 32768</code></td>
+</tr>
+<tr class="even">
+<td>Angabe des Herausgebers</td>
+<td>„58.88 overall on the Decision Index 0.3 (60.05 with one question per request)“</td>
+</tr>
+<tr class="odd">
+<td>Digest</td>
+<td><code>4b41cf615edc</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Werte:</strong> <code>model = "pplx-decider-flash:latest"</code>, sonst <a href="#tbl-bm-gemeinsam" class="quarto-xref">Tabelle&nbsp;3</a>.</p>
+<p><strong>Bemerkungen:</strong> Ausgangsmodell, Teil des Basislaufs. Seine Entscheidungen übernehmen die Tests R2 bis R4.</p>
+<section id="sec-bm-e1-auswertung" class="level3" data-number="7.1.1">
+<h3 data-number="7.1.1" class="anchored" data-anchor-id="sec-bm-e1-auswertung"><span class="header-section-number">7.1.1</span> Auswertung E1 (19.11.2026)</h3>
+<p><strong>Grundlage:</strong> - <strong>Lauf:</strong> <code>~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z</code> mit <code>pplx-decider-flash:latest</code> (Digest <code>4b41cf615edc</code>, eine Frage je Anfrage) und <code>gpt-oss:20b</code>. - <strong>Auswertung:</strong> Skript <code>Auswertung/owasp_benchmark.py</code>, Ergebnisse in <code>Auswertung/BenchmarkJava_2026-11-18_152225Z/</code>: <code>ergebnis.json</code>, je Testfall <code>testfaelle.csv</code>, je Befund <code>befunde.csv</code>. - <strong>Gezählt</strong> wird nach <a href="#sec-bm-auswertung" class="quarto-xref">Kapitel&nbsp;5</a>. Die Zuordnung der Befunde zu den Kategorien des Benchmarks folgt OWASP BenchmarkUtils [Vorschlag: OWASP BenchmarkUtils], also für OpenGrep über die CWE, für SonarQube über die Regel.</p>
+<p><strong>Rahmen des Laufs:</strong> - <strong>Dauer:</strong> Schritt 6 lief 5 h 11 min (15:31 bis 20:42 UTC). Die Entscheidungen im Bereich Sicherheit brauchten 2.786 Anfragen in 7.182 s (2,0 h), die Berichte 95 Anfragen in 9.938 s (2,8 h). - <strong>Bereich Sicherheit:</strong> 2.786 Einträge und 894 Duplikate. Labels: 1.939 REAL, 843 NOISE, 4 FALSE_POSITIVE. 1.464 Entscheidungen (53 %) mit niedriger <code>confidence</code>. - <strong>Bedrohungsmodell:</strong> Verwendet wurde der Entwurf von gpt-oss:20b, ohne Korrekturen bestätigt (2.112 Zeichen, SHA-256 <code>1506f281…</code>), nicht der Text aus <a href="#sec-bm-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;3</a>. Er enthält Fehler: - <code>scripts/</code>, <code>data/</code>, <code>results/</code>, <code>scorecard/</code>, <code>VMs/</code> und <code>tools/</code> stehen unter „ausgeliefert“. - Die README steht unter „ausgeliefert“ und unter „nicht ausgeliefert“. - Unter den nicht vertrauenswürdigen Eingaben stehen auch Ziele von Angriffen („JDBC/SQL statements constructed from user input“). - Er verrät den Zweck: Die Überschrift nennt den Projektnamen (<code># Threat model: BenchmarkJava</code>), im Text stehen <code>runBenchmark.sh</code> und <code>BenchmarkUtils</code>. - <strong>SonarQube unvollständig:</strong> - Abgeholt wurden nur 10.000 von 26.513 Issues, weil die Web-API höchstens 10.000 Ergebnisse je Suche liefert. Hotspots gab es 0. - Analysiert wurde ohne Bytecode, weil der Maven-Build scheiterte. - Die Werte für SonarQube sind deshalb Untergrenzen.</p>
+<div id="tbl-bm-e1-gesamt" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1-gesamt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;4: Basislauf am OWASP Benchmark, 2.740 Testfälle (1.415 echt, 1.325 harmlos)
+</figcaption>
+<div aria-describedby="tbl-bm-e1-gesamt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stufe</th>
+<th>TP</th>
+<th>FN</th>
+<th>FP</th>
+<th>TN</th>
+<th>TPR</th>
+<th>FPR</th>
+<th>Score</th>
+<th>Fehlalarmanteil</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A: SAST (OpenGrep und SonarQube)</td>
+<td>1.299</td>
+<td>116</td>
+<td>377</td>
+<td>948</td>
+<td>0,918</td>
+<td>0,284</td>
+<td>0,633</td>
+<td>22,5 %</td>
+</tr>
+<tr class="even">
+<td>B: Bereich Sicherheit</td>
+<td>1.299</td>
+<td>116</td>
+<td>377</td>
+<td>948</td>
+<td>0,918</td>
+<td>0,284</td>
+<td>0,633</td>
+<td>22,5 %</td>
+</tr>
+<tr class="odd">
+<td><strong>C: nach dem LLM (REAL)</strong></td>
+<td><strong>1.189</strong></td>
+<td><strong>226</strong></td>
+<td><strong>349</strong></td>
+<td><strong>976</strong></td>
+<td><strong>0,840</strong></td>
+<td><strong>0,263</strong></td>
+<td><strong>0,577</strong></td>
+<td><strong>22,7 %</strong></td>
+</tr>
+<tr class="even">
+<td>nur OpenGrep (Stufe A)</td>
+<td>1.296</td>
+<td>119</td>
+<td>307</td>
+<td>1.018</td>
+<td>0,916</td>
+<td>0,232</td>
+<td>0,684</td>
+<td>19,2 %</td>
+</tr>
+<tr class="odd">
+<td>nur SonarQube (Stufe A, Untergrenze)</td>
+<td>560</td>
+<td>855</td>
+<td>160</td>
+<td>1.165</td>
+<td>0,396</td>
+<td>0,121</td>
+<td>0,275</td>
+<td>22,2 %</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Gemittelt über die 11 Kategorien: Score 0,640 vor und 0,592 nach dem LLM. Die Aufteilung nach Kategorie in Schritt 6 verliert keinen Treffer: Stufe B ist gleich Stufe A.</p>
+<div id="tbl-bm-e1-kategorien" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;5: Je Kategorie vor (A) und nach (C) dem LLM; „verworfen“ bezieht sich auf die Testfälle, die vor dem LLM gemeldet waren
+</figcaption>
+<div aria-describedby="tbl-bm-e1-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kategorie</th>
+<th>A: TPR</th>
+<th>A: FPR</th>
+<th>A: Score</th>
+<th>C: TPR</th>
+<th>C: FPR</th>
+<th>C: Score</th>
+<th>echt verworfen</th>
+<th>harmlos verworfen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cmdi</td>
+<td>1,000</td>
+<td>0,544</td>
+<td>0,456</td>
+<td>0,976</td>
+<td>0,544</td>
+<td>0,432</td>
+<td>3 von 126</td>
+<td>0 von 68</td>
+</tr>
+<tr class="even">
+<td>crypto</td>
+<td>1,000</td>
+<td>0,224</td>
+<td>0,776</td>
+<td>0,977</td>
+<td>0,224</td>
+<td>0,753</td>
+<td>3 von 130</td>
+<td>0 von 26</td>
+</tr>
+<tr class="odd">
+<td>hash</td>
+<td>0,690</td>
+<td>0,000</td>
+<td>0,690</td>
+<td>0,628</td>
+<td>0,000</td>
+<td>0,628</td>
+<td>8 von 89</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>ldapi</td>
+<td>1,000</td>
+<td>0,438</td>
+<td>0,562</td>
+<td>0,889</td>
+<td>0,406</td>
+<td>0,483</td>
+<td>3 von 27</td>
+<td>1 von 14</td>
+</tr>
+<tr class="odd">
+<td>pathtraver</td>
+<td>0,962</td>
+<td>0,430</td>
+<td>0,533</td>
+<td>0,917</td>
+<td>0,430</td>
+<td>0,488</td>
+<td>6 von 128</td>
+<td>0 von 58</td>
+</tr>
+<tr class="even">
+<td>securecookie</td>
+<td>1,000</td>
+<td>0,000</td>
+<td>1,000</td>
+<td>1,000</td>
+<td>0,000</td>
+<td>1,000</td>
+<td>0 von 36</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td>sqli</td>
+<td>0,978</td>
+<td>0,707</td>
+<td>0,271</td>
+<td>0,974</td>
+<td>0,642</td>
+<td><strong>0,332</strong></td>
+<td>1 von 266</td>
+<td>15 von 164</td>
+</tr>
+<tr class="even">
+<td>trustbound</td>
+<td>0,542</td>
+<td>0,326</td>
+<td>0,217</td>
+<td>0,542</td>
+<td>0,326</td>
+<td>0,217</td>
+<td>0 von 45</td>
+<td>0 von 14</td>
+</tr>
+<tr class="odd">
+<td>weakrand</td>
+<td>1,000</td>
+<td>0,000</td>
+<td>1,000</td>
+<td>1,000</td>
+<td>0,000</td>
+<td>1,000</td>
+<td>0 von 218</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>xpathi</td>
+<td>0,933</td>
+<td>0,150</td>
+<td>0,783</td>
+<td>0,867</td>
+<td>0,150</td>
+<td>0,717</td>
+<td>1 von 14</td>
+<td>0 von 3</td>
+</tr>
+<tr class="odd">
+<td>xss</td>
+<td>0,894</td>
+<td>0,143</td>
+<td>0,751</td>
+<td><strong>0,549</strong></td>
+<td>0,086</td>
+<td>0,463</td>
+<td><strong>85 von 220</strong></td>
+<td>12 von 30</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Was OpenGrep und SonarQube leisten (Stufe A):</strong> - <strong>Trefferquote:</strong> 92 % der echten Lücken werden gemeldet. - <strong>Fehlalarme:</strong> auch 28 % der harmlosen Fälle. 22,5 % aller Meldungen sind Fehlalarme, das Ziel aus dem Exposé ist höchstens 10 %. - <strong>Die meisten Fehlalarme</strong> gibt es bei SQL Injection (FPR 0,71), Command Injection (0,54), LDAP Injection (0,44) und Path Traversal (0,43). - <strong>Schwach erkannt</strong> werden Trust Boundary (TPR 0,54) und Hash (0,69). - <strong>OpenGrep allein</strong> erreicht einen besseren Score (0,684) als beide zusammen (0,633). SonarQube bringt kaum zusätzliche Treffer (3), aber zusätzliche Fehlalarme (70), soweit das bei den abgeschnittenen Ergebnissen erkennbar ist.</p>
+<p><strong>Was das LLM daran ändert (Stufe C), also der Mehrwert von E1:</strong> - <strong>Insgesamt negativ:</strong> Der Score sinkt von 0,633 auf 0,577 (−0,056). Von den vor dem LLM gemeldeten Testfällen verwirft das Entscheidungsmodell 110 echte (8 %) und 28 harmlose (7 %). Auf einen richtig gefilterten Fehlalarm kommen fast vier verlorene Treffer. Der Anteil der Fehlalarme bleibt bei 22,7 %. - <strong>Keine Trennung zwischen echt und harmlos:</strong> Auf Ebene der Befunde bekommen 82 % der Befunde zu echten Lücken REAL (1.340 von 1.626), aber 90 % der Befunde zu harmlosen Fällen (364 von 406). Harmlose Fälle werden also eher noch häufiger als echt eingestuft. - <strong>Der größte Verlust ist XSS:</strong> 85 echte XSS-Testfälle gehen verloren, alle von der OpenGrep-Regel <code>java.lang.security.audit.xss.no-direct-response-writer</code>. Die TPR fällt dort von 0,894 auf 0,549. - <strong>Die einzige Verbesserung ist SQL Injection:</strong> 15 von 164 Fehlalarmen sind gefiltert, nur ein Treffer ging verloren. Der Score steigt von 0,271 auf 0,332. - <strong>Bei Command Injection und Path Traversal</strong> filtert das LLM keinen einzigen der 68 bzw. 58 Fehlalarme. - <strong><code>confidence</code> als Warnsignal:</strong> Falsche Entscheidungen haben öfter eine niedrige <code>confidence</code> als richtige (63 % gegenüber 47 %), im Mittel 0,53 gegenüber 0,61. Als Warnsignal taugt sie damit nur schwach.</p>
+<p><strong>Einordnung:</strong> - <strong>Unter diesen Bedingungen</strong> hat das Entscheidungsmodell keinen Mehrwert gebracht, eher einen Schaden. - <strong>Mögliche Ursachen:</strong> zu wenig Kontext, das fehlerhafte Bedrohungsmodell und Prompt-Regeln, die bei Zweifel REAL verlangen. Sie werden in <a href="#sec-bm-e1-versuche" class="quarto-xref">Kapitel&nbsp;7.1.2</a> einzeln geprüft. Danach zeigen die Tests E2 bis E4, ob die Größe des Modells (hier 4,5 Mrd. Parameter) eine Rolle spielt. - <strong>Weitere Grenzen:</strong> Die Werte für SonarQube sind unvollständig, und Kontamination sowie Hinweise im Code kommen hinzu (<a href="#sec-bm-grenzen" class="quarto-xref">Kapitel&nbsp;6</a>). - <strong>Für die weiteren Tests:</strong> Die Entscheidungsmodelle E2 bis E4 sollten mit demselben Bedrohungsmodell laufen wie E1. Soll das Bedrohungsmodell vorher korrigiert werden, muss E1 mit dem korrigierten Text wiederholt werden.</p>
+</section>
+<section id="sec-bm-e1-versuche" class="level3" data-number="7.1.2">
+<h3 data-number="7.1.2" class="anchored" data-anchor-id="sec-bm-e1-versuche"><span class="header-section-number">7.1.2</span> Versuchsreihe zur Verbesserung von E1</h3>
+<p><strong>Vermutete Ursachen</strong> (festgehalten am 19.11.2026): 1. <strong>Zu wenig Kontext.</strong> Das Entscheidungsmodell sah 2 Zeilen Code vor und nach dem Fund. Beispiel: <code>BenchmarkTest00105</code>, ein harmloser SQL-Fall, als REAL eingestuft. Was ihn harmlos macht, steht in Zeile 71: <code>bar = (7 * 18) + num &gt; 200 ? "This_should_always_happen" : param;</code>, die Bedingung ist immer wahr, also wird immer die Konstante eingesetzt. Das Modell sah nur die Zeilen 75 bis 79. 2. <strong>Ein fehlerhaftes Bedrohungsmodell.</strong> Es war der Entwurf von gpt-oss:20b, ohne Korrekturen bestätigt (<a href="#sec-bm-e1-auswertung" class="quarto-xref">Kapitel&nbsp;7.1.1</a>). 3. <strong>Prompt-Regeln, die das Filtern verhindern.</strong> Regel 1 in <code>security_decision.md</code> („When in doubt, choose REAL“) und Regel 3 (kein NOISE oder FALSE_POSITIVE für Injection im ausgelieferten Code, „unless the data clearly shows that the input is not attacker-controlled“) verlangen bei fehlendem Kontext REAL. Im Beispiel oben war REAL nach diesen Regeln richtig.</p>
+<p><strong>Vorgehen:</strong> Läufe mit demselben Entscheidungsmodell, jeweils nur Schritt 6 auf einer Kopie des Basislaufs. Jeder Lauf ändert genau eine Sache mehr als der vorige, damit sich die Wirkung jeder Änderung einzeln zeigt. Ausgewertet wird jeder Lauf mit <code>Auswertung/owasp_benchmark.py</code> und mit E1 verglichen.</p>
+<div id="tbl-bm-e1-versuche" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1-versuche-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;6: Versuchsreihe zur Verbesserung des Entscheidungsschritts
+</figcaption>
+<div aria-describedby="tbl-bm-e1-versuche-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lauf</th>
+<th>Kontext</th>
+<th>Bedrohungsmodell</th>
+<th>Prompt-Regeln</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>E1 (Basislauf)</td>
+<td>2 Zeilen, 400 Zeichen, mit Kommentaren</td>
+<td>Entwurf von gpt-oss (<code>1506f281…</code>)</td>
+<td>bisherige</td>
+</tr>
+<tr class="even">
+<td><strong>E1-K</strong></td>
+<td><strong>Funktion mit dem Fund + aufgerufene Funktionen</strong> (Tiefe 2), höchstens 3.000 Zeichen, ohne Kommentare</td>
+<td>Entwurf von gpt-oss (<code>1506f281…</code>)</td>
+<td>bisherige</td>
+</tr>
+<tr class="odd">
+<td><strong>E1-KB</strong></td>
+<td>wie E1-K</td>
+<td><strong>neuer Text mit 8 Abschnitten</strong> (<a href="#sec-bm-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;3</a>)</td>
+<td>bisherige</td>
+</tr>
+<tr class="even">
+<td><strong>E1-KB-R6</strong></td>
+<td>wie E1-K</td>
+<td>neuer Text mit 8 Abschnitten</td>
+<td><strong>Regel 6 an das neue Bedrohungsmodell angepasst</strong> (Text vom Nutzer)</td>
+</tr>
+<tr class="odd">
+<td><strong>E1-KBP</strong></td>
+<td>wie E1-K</td>
+<td>neuer Text mit 8 Abschnitten</td>
+<td><strong>angepasste Regeln 1 und 3</strong> (Text vom Nutzer)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Ohne Kommentare</strong> (<code>strip_comments = true</code>, seit 19.11.2026 im Tool, gilt für alle Läufe der Reihe): - Viele Testfälle verraten in Kommentaren, welcher Zweig harmlos ist, zum Beispiel <code>// get the last 'safe' value</code> oder <code>// condition 'B', which is safe</code>. - Kommentare mit Wörtern wie <em>safe</em>, <em>constant</em> oder <em>condition</em> finden sich in 940 der 1.325 harmlosen (71 %) und 673 der 1.415 echten Testfälle (48 %). Mit mehr Kontext würde das Modell sonst die Kommentare lesen statt den Code. - Die Änderung „Kontext“ besteht deshalb aus mehr Code <em>und</em> entfernten Kommentaren. In E1 konnten Kommentare in den 5 Zeilen vereinzelt sichtbar sein.</p>
+<p><strong>Nachweis je Lauf:</strong> <code>security/decisions_info.json</code> im Ordner des Laufs nennt seit 19.11.2026 auch die Werte aus <code>[llm.input]</code> und das Bedrohungsmodell (SHA-256). Das ist wichtig, weil ein nach den Entscheidungen abgebrochener Lauf keine <code>summary.json</code> schreibt.</p>
+<section id="lauf-e1-k" class="level4" data-number="7.1.2.1">
+<h4 data-number="7.1.2.1" class="anchored" data-anchor-id="lauf-e1-k"><span class="header-section-number">7.1.2.1</span> Lauf E1-K</h4>
+<p><strong>Erster Versuch: ein größeres Zeilenfenster (19.11.2026, abgebrochen).</strong></p>
+<p>Die Wahl des Fensters wurde ohne Modell an den 2.513 Sicherheitsbefunden in Testfällen des Basislaufs gemessen:</p>
+<div id="tbl-bm-kontext" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-kontext-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;7: Größe der Ausschnitte nach Zeilenfenster
+</figcaption>
+<div aria-describedby="tbl-bm-kontext-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Zeilen vor und nach dem Fund</th>
+<th>Zeichen (Median / 99 %)</th>
+<th>Methodenanfang (<code>doPost</code>/<code>doGet</code>) im Ausschnitt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>20</td>
+<td>1.454 / 2.003</td>
+<td>38 %</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>2.066 / 2.743</td>
+<td>70 %</td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td>2.562 / 3.460</td>
+<td>90 %</td>
+</tr>
+<tr class="even">
+<td><strong>60</strong></td>
+<td><strong>3.087 / 4.847</strong></td>
+<td><strong>99 %</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Gewählt wurden <code>code_context_lines = 60</code> und <code>code_chars = 5000</code>. Der Nutzer hat den Lauf nach 21 Anfragen abgebrochen. Gemessen an den Anfragen in <code>step6-llm-evaluation/security/requests</code> dieses Versuchs (Ordner <code>…_E1-K</code>, danach umbenannt in <code>…_E1-K-Fenster</code>), verglichen mit den ersten 21 Anfragen von E1:</p>
+<div id="tbl-bm-e1k-speicher" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1k-speicher-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;8: Erster Versuch von E1-K gegenüber E1
+</figcaption>
+<div aria-describedby="tbl-bm-e1k-speicher-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>E1</th>
+<th>E1-K, erster Versuch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tokens je Anfrage (Median)</td>
+<td>1.406</td>
+<td>2.890</td>
+</tr>
+<tr class="even">
+<td>Sekunden je Anfrage (Median)</td>
+<td>1,8</td>
+<td>7,3 (zuletzt bis 11,5)</td>
+</tr>
+<tr class="odd">
+<td>Tokens je Sekunde</td>
+<td>729</td>
+<td>361</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><strong>Beobachtung des Nutzers:</strong> Der Speicherdruck wurde zu Beginn jeder Anfrage rot und sank danach wieder. Der Swap war mit 8,3 von 9,2 GB fast voll.</li>
+<li><strong>Folgerung:</strong> Ein größeres Zeilenfenster ist mit pplx-decider-flash auf 32 GB nicht machbar.</li>
+<li><strong>Vermutete Ursache,</strong> nicht gemessen: Beim Einlesen der Eingabe braucht das Modell Zwischenspeicher, der stärker als linear mit ihrer Länge wächst. Das Modell selbst belegt nur 5,6 GB.</li>
+<li><strong>Formate der Entscheidungsmodelle</strong> laut <code>ollama show</code>, wichtig für E2 bis E4:
+<ul>
+<li>pplx-decider-flash: 4,5B, MLX (mxfp8)</li>
+<li>clef-flash: 9,5B, MLX (mxfp8)</li>
+<li>clef: 27,5B, MLX (nvfp4)</li>
+<li>pplx-decider: 26,9B, GGUF (Q4_K_M, llama.cpp)</li>
+</ul>
+llama.cpp liest die Eingabe in Blöcken ein. Ob das den Ausschlag vermeidet, ist nicht geprüft.</li>
+</ul>
+<p><strong>Messung: Wo steht die entscheidende Logik?</strong> (19.11.2026, ohne Modell) - <strong>Hilfsmethoden:</strong> In 1.598 der 2.513 Befunde (64 %) entscheidet eine Hilfsmethode <code>doSomething</code> <em>unterhalb</em> des Funds, ob der Fall harmlos ist, meist in einer inneren Klasse <code>Test</code>. Ein Fenster um den Fund erfasst sie nur zum Teil und nimmt dafür viel Unwichtiges mit, etwa Imports, den Klassenkopf und Code nach dem Fund. - <strong>Andere Dateien:</strong> 1.048 der 2.740 Testdateien rufen Helfer in anderen Dateien auf, zum Beispiel <code>ThingFactory.createThing</code> (374), <code>DatabaseHelper.printResults</code> (262) und <code>Utils.printOSCommandResults</code> (251).</p>
+<p><strong>Entscheidung des Nutzers (19.11.2026):</strong> Das Tool ändert, <em>wie</em> der Code gelesen wird, statt nur mehr Zeilen zu lesen. Python lädt die Funktion mit dem Fund und alles, was dort aufgerufen wird, mit einer Obergrenze. Die beiden offenen Fragen hat der Nutzer mit Ja beantwortet: Aufrufe in andere Dateien werden verfolgt, und zwar rekursiv. Im Tool heißt das <code>security_excerpt = "calls"</code>, die Regeln stehen in <code>docs/LLMAudit/README.md</code> im Abschnitt „Code of a security finding“: - <strong>Die Funktion mit dem Fund</strong> wird von ihrem Kopf bis 3 Zeilen nach dem Fund gezeigt. Was danach kommt, ändert die Daten am Fund nicht. - <strong>Aufgerufene Funktionen,</strong> auch in anderen Dateien, bis <code>call_depth = 2</code> Ebenen tief. Nähere Aufrufe kommen zuerst. Die Obergrenze für alles zusammen ist <code>code_chars = 3000</code>. - <strong>Ein Aufruf wird nur verfolgt, wenn der Code sein Ziel nennt:</strong> dieselbe Datei, ein Klassenname vor dem Aufruf (<code>Utils.encodeForHTML(</code>, <code>new Test().doSomething(</code>) oder der deklarierte Typ einer Variablen (<code>ThingInterface thing</code> → <code>thing.doSomething(</code>). - <strong>Interfaces:</strong> Bei einem Interface kommen seine Implementierungen dazu. Im Benchmark sind das <code>Thing1</code> und <code>Thing2</code>, welche davon läuft, entscheidet erst <code>thing.properties</code> zur Laufzeit. - <strong>Mehrdeutige Aufrufe:</strong> Ein reiner Namensabgleich würde falschen Code laden, denn <code>doSomething</code> ist in 1.923 Dateien definiert. Aufrufe mit mehr als 3 möglichen Zielen werden deshalb weggelassen. - <strong>Nicht enthalten:</strong> die Aufrufer der Funktion mit dem Fund (im Benchmark liegen die Funde in <code>doPost</code>, dem Einstiegspunkt) und Code außerhalb des Projekts (Bibliotheken, JDK). - <strong>Grenze für die Arbeit:</strong> Die Zuordnung ist eine Heuristik ohne Compiler. Überladungen und Typen, die sich erst aus Zuweisungen ergeben, löst sie nicht auf.</p>
+<p>Gemessen an den 2.513 Befunden, ohne Kommentare. Die letzte Spalte bezieht sich auf die 1.598 Befunde mit Hilfsmethode unterhalb des Funds:</p>
+<div id="tbl-bm-ausschnitt" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-ausschnitt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;9: Zeilenfenster gegenüber Funktion mit Aufrufen
+</figcaption>
+<div aria-describedby="tbl-bm-ausschnitt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ausschnitt</th>
+<th>Zeichen (Median / Maximum)</th>
+<th>Hilfsmethode vollständig enthalten</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>±30 Zeilen, 3.000 Zeichen</td>
+<td>2.066 / 2.893</td>
+<td>43 %</td>
+</tr>
+<tr class="even">
+<td>±60 Zeilen, 5.000 Zeichen (erster Versuch)</td>
+<td>3.087 / 4.954</td>
+<td>69 %</td>
+</tr>
+<tr class="odd">
+<td><strong>Funktion + Aufrufe, Tiefe 2, 3.000 Zeichen</strong></td>
+<td><strong>1.691 / 3.000</strong></td>
+<td><strong>97 %</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><strong>Größe:</strong> Der neue Ausschnitt ist im Median kleiner als ±30 Zeilen und enthält die Hilfsmethode trotzdem fast immer.</li>
+<li><strong>Aufrufe in andere Dateien:</strong> In 994 Befunden enthält er Code aus anderen Dateien, zum Beispiel <code>ThingFactory.createThing</code> mit <code>Thing1.doSomething</code> und <code>Thing2.doSomething</code> in <code>BenchmarkTest00067</code>.</li>
+<li><strong>Gekürzte Fälle:</strong> In 22 Befunden ist schon die Funktion mit dem Fund länger als 3.000 Zeichen. Dann zeigt der Ausschnitt ihren Kopf und so viele Zeilen bis zum Fund, wie passen.</li>
+<li><strong>Rechenzeit:</strong> Der Index der Funktionen ist in unter einer Sekunde aufgebaut, alle Ausschnitte zusammen in etwa 15 Sekunden.</li>
+<li><strong>Beispiel <code>BenchmarkTest00105</code>:</strong> Der Ausschnitt enthält jetzt Zeile 71, die den Fall harmlos macht.</li>
+<li><strong>Werte in <code>code-analysis.toml</code>:</strong>
+<ul>
+<li><code>security_excerpt = "calls"</code>, <code>call_depth = 2</code>, <code>code_chars = 3000</code>, <code>strip_comments = true</code></li>
+<li><code>code_context_lines = 10</code>, gilt nur noch für Befunde außerhalb einer Funktion und für Codequalität</li>
+</ul></li>
+</ul>
+<p><strong>Ablauf</strong> (Lauf am 19.11.2026, Entscheidungen von 18:01 bis 19:49 UTC): 1. Container neu bauen: <code>docker compose -f docker/docker-compose.yml up -d --build</code>. 2. Den Ordner des ersten Versuchs als Beleg umbenennen und eine frische Kopie des Basislaufs anlegen: <code>sh    mv ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K-Fenster    cp -R ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K</code> 3. <code>bin/code-analysis --evaluate ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K</code>, ohne <code>--resume</code>. Das Bedrohungsmodell bleibt der bestätigte Entwurf. 4. Den Speicher beobachten. Sobald unter „Labeling with …“ die Zeile <code>security: …</code> erscheint, mit Ctrl-C abbrechen und <code>ollama stop pplx-decider-flash:latest</code> ausführen.</p>
+<section id="sec-bm-e1k-auswertung" class="level5" data-number="7.1.2.1.1">
+<h5 data-number="7.1.2.1.1" class="anchored" data-anchor-id="sec-bm-e1k-auswertung"><span class="header-section-number">7.1.2.1.1</span> Auswertung E1-K (19.11.2026)</h5>
+<p><strong>Grundlage:</strong> - <strong>Lauf:</strong> <code>~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-K</code>, nur die Entscheidungen. Nach der Zeile <code>security: …</code> abgebrochen, es gibt also keinen Bericht. - <strong>Auswertung:</strong> Ergebnisse in <code>Auswertung/BenchmarkJava_2026-11-18_152225Z_E1-K/</code>, gezählt wie in E1. - <strong>Nachweis:</strong> <code>security/decisions_info.json</code> nennt <code>security_excerpt = "calls"</code>, <code>call_depth = 2</code>, <code>code_chars = 3000</code> und <code>strip_comments = true</code>. Das Bedrohungsmodell ist dasselbe wie in E1 (<code>1506f281…</code>), das Modell auch (Digest <code>4b41cf615edc</code>).</p>
+<p><strong>Rahmen des Laufs:</strong> - <strong>Labels:</strong> 2.228 REAL, 558 NOISE, kein einziges FALSE_POSITIVE (E1: 1.939, 843, 4). 441 Entscheidungen (16 %) mit niedriger <code>confidence</code> (E1: 1.464, 53 %). - <strong>Beobachtung des Nutzers:</strong> Der Lauf ging schnell voran, anders als der erste Versuch.</p>
+<div id="tbl-bm-e1k-dauer" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1k-dauer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;10: Dauer der Entscheidungen in E1 und E1-K
+</figcaption>
+<div aria-describedby="tbl-bm-e1k-dauer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Alle 2.786 Anfragen</th>
+<th>E1</th>
+<th>E1-K</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tokens je Anfrage (Median / Maximum)</td>
+<td>1.433 / 1.517</td>
+<td>1.895 / 2.618</td>
+</tr>
+<tr class="even">
+<td>Sekunden je Anfrage (Median / Maximum)</td>
+<td>2,3 / 69,9</td>
+<td>2,2 / 37,9</td>
+</tr>
+<tr class="odd">
+<td>Eingabe-Tokens gesamt</td>
+<td>3,98 Mio.</td>
+<td>5,37 Mio.</td>
+</tr>
+<tr class="even">
+<td>Dauer der Entscheidungen</td>
+<td>7.182 s (2,0 h)</td>
+<td>6.496 s (1,8 h)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Der neue Ausschnitt bringt im Median 32 % mehr Tokens je Anfrage. Die Anfragen werden dadurch aber nicht langsamer, anders als beim ersten Versuch mit dem doppelten Umfang (<a href="#tbl-bm-e1k-speicher" class="quarto-xref">Tabelle&nbsp;8</a>).</p>
+<div id="tbl-bm-e1k-gesamt" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1k-gesamt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;11: E1-K gegenüber E1 und SAST, 2.740 Testfälle (1.415 echt, 1.325 harmlos)
+</figcaption>
+<div aria-describedby="tbl-bm-e1k-gesamt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stufe</th>
+<th>TP</th>
+<th>FN</th>
+<th>FP</th>
+<th>TN</th>
+<th>TPR</th>
+<th>FPR</th>
+<th>Score</th>
+<th>Fehlalarmanteil</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A: SAST (wie E1)</td>
+<td>1.299</td>
+<td>116</td>
+<td>377</td>
+<td>948</td>
+<td>0,918</td>
+<td>0,284</td>
+<td>0,633</td>
+<td>22,5 %</td>
+</tr>
+<tr class="even">
+<td>C: nach dem LLM, E1</td>
+<td>1.189</td>
+<td>226</td>
+<td>349</td>
+<td>976</td>
+<td>0,840</td>
+<td>0,263</td>
+<td>0,577</td>
+<td>22,7 %</td>
+</tr>
+<tr class="odd">
+<td><strong>C: nach dem LLM, E1-K</strong></td>
+<td><strong>1.294</strong></td>
+<td><strong>121</strong></td>
+<td><strong>377</strong></td>
+<td><strong>948</strong></td>
+<td><strong>0,914</strong></td>
+<td><strong>0,284</strong></td>
+<td><strong>0,630</strong></td>
+<td><strong>22,6 %</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,634 (A: 0,640, E1: 0,592).</p>
+<p><strong>Was sich gegenüber E1 ändert:</strong> - <strong>Das LLM filtert nichts mehr:</strong> - Von den vor dem LLM gemeldeten Testfällen verwirft es nur 5 echte (E1: 110) und keinen harmlosen (E1: 28). - Der Score liegt mit 0,630 fast genau auf dem Wert ohne LLM (0,633). Der Verlust aus E1 ist weg, ein Gewinn kommt aber nicht dazu. - <strong>Je Kategorie:</strong> Verändert sind nur securecookie (1 von 36 echten verworfen), trustbound (3 von 45) und weakrand (1 von 218). Alle anderen Kategorien sind in Stufe C gleich Stufe A. Der Verlust bei XSS aus E1 (85 Testfälle) tritt nicht mehr auf. - <strong>Auf Ebene der Befunde</strong> bekommen 99,6 % der Befunde zu echten Lücken REAL (1.620 von 1.626) und 100 % der Befunde zu harmlosen Fällen (406 von 406). In E1 waren es 82 % und 90 %. - <strong>NOISE</strong> geht fast nur noch an Befunde, die im Benchmark nicht zählen: 552 der 558, am häufigsten <code>java:S2119</code> (306), <code>Web:MouseEventWithoutKeyboardEquivalentCheck</code> (60) und <code>java:S1143</code> (56). In E1 traf NOISE auch die Regeln <code>no-direct-response-writer</code> (108, XSS) und <code>java:S4790</code> (98, Hash), daher kamen dort die verlorenen Treffer.</p>
+<p><strong>Keine Trennung zwischen echt und harmlos, jetzt mit hoher <code>confidence</code>:</strong> - <strong>Wahrscheinlichkeiten:</strong> Die Wahrscheinlichkeit für REAL liegt im Median bei 0,845 für Befunde zu echten Lücken und bei 0,897 für Befunde zu harmlosen Fällen (E1: 0,705 und 0,776). - Vergleicht man je einen echten und einen harmlosen Befund, hat der harmlose in 66 % der Paare die höhere Wahrscheinlichkeit für REAL (E1: 58 %). Auch ein anderer Schwellenwert würde also nichts filtern. - Für FALSE_POSITIVE liegt die Wahrscheinlichkeit bei harmlosen Fällen im Median bei 0,020, höchstens bei 0,370. - <strong><code>confidence</code>:</strong> 90 % der falschen Entscheidungen haben eine hohe <code>confidence</code> (370 von 412), bei den richtigen sind es 89 %. Als Warnsignal taugt sie in E1-K nicht mehr. - <strong>Beispiel <code>BenchmarkTest00105</code>:</strong> - Der Ausschnitt enthält Zeile 71, <code>bar = (7 * 18) + num &gt; 200 ? "This_should_always_happen" : param;</code>, dazu <code>DatabaseHelper.getSqlStatement</code> und <code>getSqlConnection</code>. - Das Modell antwortet trotzdem REAL, mit einer Wahrscheinlichkeit von 0,94 für REAL und 0,014 für FALSE_POSITIVE. In E1 war es REAL mit <code>confidence</code> 0,53. - Nach Regel 3 wäre FALSE_POSITIVE hier zulässig gewesen, weil der gezeigte Code belegt, dass <code>param</code> die Abfrage nicht erreicht.</p>
+<p><strong>Einordnung:</strong> - <strong>Mehr Kontext allein bringt keinen Mehrwert.</strong> Das Modell sieht die entscheidende Logik jetzt fast immer (97 % laut <a href="#tbl-bm-ausschnitt" class="quarto-xref">Tabelle&nbsp;9</a>) und stuft trotzdem jeden harmlosen Fall als REAL ein. Mit mehr Code wird es sicherer, aber nicht besser. - <strong>Die Verluste in E1 folgten nicht dem Inhalt:</strong> Auch dort hatten harmlose Befunde eher die höhere Wahrscheinlichkeit für REAL (58 % der Paare). Verworfen wurde, wo das Modell unsicher war. Mit mehr Kontext ist es sicherer und bleibt bei REAL. - <strong>Offen bleibt,</strong> ob das Modell die Logik nicht auswertet (4,5 Mrd. Parameter) oder ob Regel 1 („When in doubt, choose REAL“) und das Bedrohungsmodell es zu REAL drängen. Das Bedrohungsmodell nennt etwa „JDBC/SQL statements constructed from user input“ als nicht vertrauenswürdige Eingabe. Die nächsten Läufe trennen genau das: E1-KB ändert das Bedrohungsmodell, E1-KBP die Regeln. E2 bis E4 zeigen danach, ob ein größeres Modell die Logik auswertet. - <strong>Für die weiteren Läufe</strong> bleibt der Ausschnitt so: Er gibt dem Modell die nötige Information, ohne die Laufzeit zu erhöhen.</p>
+</section>
+</section>
+<section id="lauf-e1-kb" class="level4" data-number="7.1.2.2">
+<h4 data-number="7.1.2.2" class="anchored" data-anchor-id="lauf-e1-kb"><span class="header-section-number">7.1.2.2</span> Lauf E1-KB</h4>
+<p><strong>Änderung gegenüber E1-K:</strong> nur das Bedrohungsmodell, der Vorschlag vom 26.11.2026 (<a href="#sec-bm-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;3</a>) statt des Entwurfs von gpt-oss. Ausschnitt, Modell und Prompt-Regeln bleiben wie in E1-K.</p>
+<p><strong>Grenze des Laufs:</strong> Der neue Text behebt die Fehler des Entwurfs <em>und</em> bringt mit den zwei neuen Abschnitten zusätzliche Fakten. Ändert sich das Ergebnis, lässt sich nicht sagen, was davon wirkt. Trennen ließe sich das mit einem weiteren Lauf mit dem Text vom 18.11. (nur korrigiert, 6 Abschnitte). Ob es diesen Lauf braucht, zeigt sich nach E1-KB.</p>
+<p><strong>Ablauf:</strong> 1. Den Vorschlag in <a href="#sec-bm-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;3</a> prüfen und anpassen. 2. Den Entwurf von gpt-oss samt seinen Angaben aus dem Ergebnisordner des Projekts verschieben. Sonst behält <code>threat-model.json</code> die Antworten und das Modell des alten Entwurfs, und der neue Text sähe aus wie ein Entwurf von gpt-oss. Der Basislauf hat seine eigene Kopie (<code>2026-11-18_152225Z/threat-model.md</code>). <code>sh    cd ~/code-analysis-results/BenchmarkJava    mkdir threat-model-E1    mv threat-model.md threat-model.json threat-model-request.json threat-model-E1/</code> 3. Den Text als <code>~/code-analysis-results/BenchmarkJava/threat-model.md</code> speichern, ohne die Zeilen mit den drei Backticks. 4. Eine frische Kopie des Basislaufs anlegen: <code>sh    cp -R ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KB</code> 5. <code>bin/code-analysis --evaluate ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KB</code>, ohne <code>--resume</code>. Das Tool zeigt den Text als noch nicht bestätigt an, mit <code>c</code> bestätigen. Wie in E1-K nach der Zeile <code>security: …</code> mit Ctrl-C abbrechen und <code>ollama stop pplx-decider-flash:latest</code> ausführen. 6. <strong>Nachweis:</strong> <code>security/decisions_info.json</code> im Ordner des Laufs muss den SHA-256 des neuen Texts nennen, nicht <code>1506f281…</code>.</p>
+<section id="sec-bm-e1kb-auswertung" class="level5" data-number="7.1.2.2.1">
+<h5 data-number="7.1.2.2.1" class="anchored" data-anchor-id="sec-bm-e1kb-auswertung"><span class="header-section-number">7.1.2.2.1</span> Auswertung E1-KB (26.11.2026)</h5>
+<p><strong>Grundlage:</strong> - <strong>Lauf:</strong> <code>~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KB</code>, Entscheidungen von 09:29 bis 11:40 UTC. Der Lauf ging danach weiter (Codequalität, Testqualität, 20 Anfragen für den Bericht im Bereich Sicherheit) und wurde dort abgebrochen. Ausgewertet werden nur die Entscheidungen im Bereich Sicherheit. - <strong>Auswertung:</strong> Ergebnisse in <code>Auswertung/BenchmarkJava_2026-11-18_152225Z_E1-KB/</code>, gezählt wie in E1. - <strong>Nachweis:</strong> <code>security/decisions_info.json</code> nennt das Bedrohungsmodell mit SHA-256 <code>91d5b6ff…</code> und 2.268 Zeichen, nicht gekürzt. Das ist der Text aus <a href="#sec-bm-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;3</a>. Ausschnitt (<code>calls</code>, Tiefe 2, 3.000 Zeichen, ohne Kommentare) und Modell (Digest <code>4b41cf615edc</code>) sind dieselben wie in E1-K. - <strong>Abweichend von Schritt 2</strong> wurden <code>threat-model.json</code> und <code>threat-model-request.json</code> gelöscht statt verschoben. Der Entwurf von gpt-oss liegt weiter im Basislauf (<code>2026-11-18_152225Z/threat-model.md</code>, <code>1506f281…</code>).</p>
+<p><strong>Rahmen des Laufs:</strong> - <strong>Labels:</strong> 2.204 REAL, 582 NOISE, kein FALSE_POSITIVE (E1-K: 2.228, 558, 0). 387 Entscheidungen (14 %) mit niedriger <code>confidence</code> (E1-K: 441, 16 %).</p>
+<div id="tbl-bm-e1kb-dauer" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1kb-dauer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;12: Dauer der Entscheidungen in E1-K und E1-KB
+</figcaption>
+<div aria-describedby="tbl-bm-e1kb-dauer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Alle 2.786 Anfragen</th>
+<th>E1-K</th>
+<th>E1-KB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tokens je Anfrage (Median / Maximum)</td>
+<td>1.895 / 2.618</td>
+<td>1.900 / 2.623</td>
+</tr>
+<tr class="even">
+<td>Sekunden je Anfrage (Median / Maximum)</td>
+<td>2,2 / 37,9</td>
+<td>2,7 / 69,9</td>
+</tr>
+<tr class="odd">
+<td>Eingabe-Tokens gesamt</td>
+<td>5,37 Mio.</td>
+<td>5,39 Mio.</td>
+</tr>
+<tr class="even">
+<td>Dauer der Entscheidungen</td>
+<td>6.496 s (1,8 h)</td>
+<td>7.876 s (2,2 h)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Die Eingabe ist fast gleich groß, das neue Bedrohungsmodell ist nur 156 Zeichen länger. Warum die Entscheidungen trotzdem 21 % länger dauerten, ist nicht gemessen.</p>
+<div id="tbl-bm-e1kb-gesamt" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1kb-gesamt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;13: E1-KB gegenüber E1, E1-K und SAST, 2.740 Testfälle (1.415 echt, 1.325 harmlos)
+</figcaption>
+<div aria-describedby="tbl-bm-e1kb-gesamt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stufe</th>
+<th>TP</th>
+<th>FN</th>
+<th>FP</th>
+<th>TN</th>
+<th>TPR</th>
+<th>FPR</th>
+<th>Score</th>
+<th>Fehlalarmanteil</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A: SAST (wie E1)</td>
+<td>1.299</td>
+<td>116</td>
+<td>377</td>
+<td>948</td>
+<td>0,918</td>
+<td>0,284</td>
+<td>0,633</td>
+<td>22,5 %</td>
+</tr>
+<tr class="even">
+<td>C: nach dem LLM, E1</td>
+<td>1.189</td>
+<td>226</td>
+<td>349</td>
+<td>976</td>
+<td>0,840</td>
+<td>0,263</td>
+<td>0,577</td>
+<td>22,7 %</td>
+</tr>
+<tr class="odd">
+<td>C: nach dem LLM, E1-K</td>
+<td>1.294</td>
+<td>121</td>
+<td>377</td>
+<td>948</td>
+<td>0,914</td>
+<td>0,284</td>
+<td>0,630</td>
+<td>22,6 %</td>
+</tr>
+<tr class="even">
+<td><strong>C: nach dem LLM, E1-KB</strong></td>
+<td><strong>1.284</strong></td>
+<td><strong>131</strong></td>
+<td><strong>377</strong></td>
+<td><strong>948</strong></td>
+<td><strong>0,907</strong></td>
+<td><strong>0,284</strong></td>
+<td><strong>0,623</strong></td>
+<td><strong>22,7 %</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,603 (A: 0,640, E1: 0,592, E1-K: 0,634).</p>
+<div id="tbl-bm-e1kb-kategorien" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1kb-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;14: Kategorien, in denen E1-K oder E1-KB echte Testfälle verwerfen. Die FPR ist in allen Kategorien gleich Stufe A
+</figcaption>
+<div aria-describedby="tbl-bm-e1kb-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kategorie</th>
+<th>A: TPR</th>
+<th>E1-K: TPR</th>
+<th>E1-KB: TPR</th>
+<th>echt verworfen, E1-K</th>
+<th>echt verworfen, E1-KB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>securecookie</td>
+<td>1,000</td>
+<td>0,972</td>
+<td><strong>0,611</strong></td>
+<td>1 von 36</td>
+<td><strong>14 von 36</strong></td>
+</tr>
+<tr class="even">
+<td>trustbound</td>
+<td>0,542</td>
+<td>0,506</td>
+<td>0,530</td>
+<td>3 von 45</td>
+<td>1 von 45</td>
+</tr>
+<tr class="odd">
+<td>weakrand</td>
+<td>1,000</td>
+<td>0,995</td>
+<td>1,000</td>
+<td>1 von 218</td>
+<td>0 von 218</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Was sich gegenüber E1-K ändert:</strong> - <strong>Bei den Fehlalarmen nichts:</strong> Das LLM verwirft wieder keinen der 377 harmlosen Testfälle, die FPR bleibt bei 0,284. - <strong>Mehr verlorene Treffer:</strong> Es verwirft 15 echte Testfälle (E1-K: 5), 14 davon bei securecookie. Der Score sinkt von 0,630 auf 0,623. Alle Kategorien außer securecookie und trustbound sind in Stufe C gleich Stufe A. - <strong>securecookie:</strong> - Alle 36 Befunde stammen von der OpenGrep-Regel <code>java.lang.security.audit.cookie-missing-secure-flag</code>, alle 36 Testfälle sind echt. - Die Wahrscheinlichkeit für REAL sinkt von Lauf zu Lauf, im Median 0,76 in E1, 0,65 in E1-K und 0,48 in E1-KB. - Beispiel <code>BenchmarkTest00566</code>: Der Ausschnitt zeigt in Zeile 83 <code>cookie.setSecure(false);</code>. Das Modell wählt NOISE mit 0,66, REAL hat 0,26. - <strong>Nicht ausgelieferter Code:</strong> Alle 166 Befunde in <code>scorecard/</code> bekommen NOISE (E1-K: 157, E1: 119). Sie zählen im Benchmark nicht, zeigen aber, dass das Modell den Abschnitt „Not shipped“ anwendet. Daneben wechseln 6 Befunde in <code>src/main/webapp/js/testsuiteutils.js</code> zu NOISE, obwohl die Datei ausgeliefert wird. Auch sie zählen im Benchmark nicht.</p>
+<p><strong>Keine Trennung zwischen echt und harmlos, noch sicherer als in E1-K:</strong> - <strong>Wahrscheinlichkeiten:</strong> Die Wahrscheinlichkeit für REAL liegt im Median bei 0,897 für Befunde zu echten Lücken und bei 0,927 für Befunde zu harmlosen Fällen (E1-K: 0,846 und 0,897). - Vergleicht man je einen echten und einen harmlosen Befund, hat der harmlose in 65 % der Paare die höhere Wahrscheinlichkeit für REAL (E1-K: 66 %). - Für FALSE_POSITIVE liegt die Wahrscheinlichkeit bei harmlosen Fällen im Median bei 0,017, höchstens bei 0,256 (E1-K: 0,021 und 0,370). - <strong>Beispiel <code>BenchmarkTest00105</code>:</strong> REAL mit 0,97, FALSE_POSITIVE mit 0,010 (E1-K: 0,94 und 0,014). - <strong><code>confidence</code>:</strong> Alle 15 verworfenen echten Befunde haben eine niedrige <code>confidence</code>, von den 406 harmlosen Befunden mit REAL nur 17 (4 %). Die Prüfmarkierung trifft also die verlorenen Treffer, aber kaum die Fehlalarme.</p>
+<p><strong>Einordnung:</strong> - <strong>Das bessere Bedrohungsmodell bringt keinen Mehrwert.</strong> Es behebt die Fehler des Entwurfs von gpt-oss. Trotzdem filtert das Modell keinen harmlosen Fall und ist bei ihnen eher noch sicherer. Das fehlerhafte Bedrohungsmodell war also nicht der Grund, warum harmlose Fälle als echt gelten. Offen bleiben die Prompt-Regeln (E1-KBP) und die Größe des Modells (E2 bis E4). - <strong>Das Bedrohungsmodell wirkt auf ganze Gruppen von Befunden, nicht auf einzelne Testfälle:</strong> gewollt bei nicht ausgeliefertem Code (<code>scorecard/</code>), ungewollt bei securecookie. Ob ein einzelner Testfall harmlos ist, entscheidet seine eigene Logik. Dazu sagt das Bedrohungsmodell bewusst nichts (<a href="#sec-bm-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;3</a>). - <strong>Vermutete Ursache bei securecookie:</strong> Das Bedrohungsmodell hat zwei neue Abschnitte („Security-relevant operations“ und „Security controls“), der Prompt wurde aber nicht angepasst. Regel 6 in <code>security_decision.md</code> sagt dem Modell nur, wie es die nicht vertrauenswürdigen Eingaben, das nicht von außen Kontrollierte und das Ausgelieferte verwenden soll. Aus den neuen Angaben, etwa „HTTPS for all requests“, zieht das Modell eigene Schlüsse und stuft das fehlende Secure-Flag als NOISE ein. OWASP zählt alle 36 Fälle als echt. - <strong>Nächster Schritt:</strong> den Prompt an das neue Bedrohungsmodell anpassen (Nutzer) und danach erneut testen. Das ist Lauf E1-KB-R6.</p>
+</section>
+</section>
+<section id="lauf-e1-kb-r6" class="level4" data-number="7.1.2.3">
+<h4 data-number="7.1.2.3" class="anchored" data-anchor-id="lauf-e1-kb-r6"><span class="header-section-number">7.1.2.3</span> Lauf E1-KB-R6</h4>
+<p><strong>Änderung gegenüber E1-KB:</strong> nur Regel 6 in <code>security_decision.md</code> (Text vom Nutzer, 26.11.2026). Bedrohungsmodell, Ausschnitt, Modell und Fragen bleiben gleich.</p>
+<p><strong>Regel 6 bisher</strong> (E1 bis E1-KB, 310 Zeichen):</p>
+<blockquote class="blockquote">
+<p>6. Use the threat model below to decide whether attacker-controlled data can reach the flagged code and whether the code or dependency is shipped. Data from the inputs it names as untrusted is attacker-controlled; what it names as not attacker-controlled or not shipped is not, unless the finding shows otherwise.</p>
+</blockquote>
+<p><strong>Regel 6 neu</strong> (1.226 Zeichen):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>Use the threat model below to decide whether the flagged code is shipped, whether attacker-controlled data can reach it, whether it performs security-relevant operations and whether the listed security controls apply to it. Where the finding's own data (path, scope, code) disagrees with the threat model, the finding's data takes precedence.</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>If the flagged code is in a part that the threat model names as not shipped, choose NOISE.</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>For findings about data reaching a sink (e.g. injection, path traversal, cross-site scripting): if the code shown uses only data that the threat model names as not attacker-controlled, choose FALSE_POSITIVE. Such a finding can only be REAL if it uses data that may be attacker-controlled and the code is shipped.</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>Findings that do not depend on input data (e.g. weak cryptography, insecure configuration, hard-coded secrets, vulnerable dependencies) do not need attacker-controlled data to be REAL.</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>A security-relevant operation named in the threat model supports REAL but does not prove it.</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>A security control named in the threat model is no reason for FALSE_POSITIVE or NOISE. Choose FALSE_POSITIVE only if the code shown applies the control at the flagged location.</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Die neue Regel bezieht die beiden neuen Abschnitte des Bedrohungsmodells ein („Security-relevant operations“, „Security controls“) und sagt ausdrücklich, wann NOISE und wann FALSE_POSITIVE zu wählen ist.</p>
+<section id="sec-bm-e1kbr6-auswertung" class="level5" data-number="7.1.2.3.1">
+<h5 data-number="7.1.2.3.1" class="anchored" data-anchor-id="sec-bm-e1kbr6-auswertung"><span class="header-section-number">7.1.2.3.1</span> Auswertung E1-KB-R6 (27.11.2026)</h5>
+<p><strong>Grundlage:</strong> - <strong>Lauf:</strong> <code>~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KB-R6</code>, Entscheidungen am 26.11.2026 von 14:13 bis 16:21 UTC. Der Lauf ging danach weiter (Codequalität, Testqualität, 80 Anfragen für den Bericht im Bereich Sicherheit, die letzte um 18:49 UTC), eine <code>summary.json</code> für Schritt 6 gibt es nicht. Ausgewertet werden nur die Entscheidungen im Bereich Sicherheit. - <strong>Auswertung:</strong> Ergebnisse in <code>Auswertung/BenchmarkJava_2026-11-18_152225Z_E1-KB-R6/</code>, gezählt wie in E1. Die Wahrscheinlichkeiten stammen aus <code>security/decisions.json</code> beider Läufe. - <strong>Nachweis:</strong> <code>security/decisions_info.json</code> nennt dasselbe Bedrohungsmodell wie E1-KB (<code>91d5b6ff…</code>, 2.268 Zeichen, nicht gekürzt), denselben Ausschnitt (<code>calls</code>, Tiefe 2, 3.000 Zeichen, ohne Kommentare) und dasselbe Modell (Digest <code>4b41cf615edc</code>). - <strong>Nur Regel 6 geändert:</strong> An allen 2.786 Anfragen geprüft. Der Systemtext unterscheidet sich von E1-KB nur in Regel 6, die Fragen sind identisch, <code>items.json</code> hat denselben SHA-256 (<code>1f5df20d…</code>).</p>
+<p><strong>Rahmen des Laufs:</strong> - <strong>Labels:</strong> 2.212 REAL, 574 NOISE, kein FALSE_POSITIVE (E1-KB: 2.204, 582, 0). 468 Entscheidungen (17 %) mit niedriger <code>confidence</code> (E1-KB: 387, 14 %).</p>
+<div id="tbl-bm-e1kbr6-dauer" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1kbr6-dauer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;15: Dauer der Entscheidungen in E1-KB und E1-KB-R6
+</figcaption>
+<div aria-describedby="tbl-bm-e1kbr6-dauer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Alle 2.786 Anfragen</th>
+<th>E1-KB</th>
+<th>E1-KB-R6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tokens je Anfrage (Median / Maximum)</td>
+<td>1.900 / 2.623</td>
+<td>2.098 / 2.821</td>
+</tr>
+<tr class="even">
+<td>Sekunden je Anfrage (Median / Maximum)</td>
+<td>2,7 / 69,9</td>
+<td>2,7 / 70,0</td>
+</tr>
+<tr class="odd">
+<td>Eingabe-Tokens gesamt</td>
+<td>5,39 Mio.</td>
+<td>5,94 Mio.</td>
+</tr>
+<tr class="even">
+<td>Dauer der Entscheidungen</td>
+<td>7.876 s (2,2 h)</td>
+<td>7.692 s (2,1 h)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Die längere Regel 6 bringt etwa 200 Tokens mehr je Anfrage (+10 %). Die Dauer bleibt fast gleich.</p>
+<div id="tbl-bm-e1kbr6-gesamt" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1kbr6-gesamt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;16: E1-KB-R6 gegenüber den vorigen Läufen und SAST, 2.740 Testfälle (1.415 echt, 1.325 harmlos)
+</figcaption>
+<div aria-describedby="tbl-bm-e1kbr6-gesamt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stufe</th>
+<th>TP</th>
+<th>FN</th>
+<th>FP</th>
+<th>TN</th>
+<th>TPR</th>
+<th>FPR</th>
+<th>Score</th>
+<th>Fehlalarmanteil</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A: SAST (wie E1)</td>
+<td>1.299</td>
+<td>116</td>
+<td>377</td>
+<td>948</td>
+<td>0,918</td>
+<td>0,284</td>
+<td>0,633</td>
+<td>22,5 %</td>
+</tr>
+<tr class="even">
+<td>C: nach dem LLM, E1</td>
+<td>1.189</td>
+<td>226</td>
+<td>349</td>
+<td>976</td>
+<td>0,840</td>
+<td>0,263</td>
+<td>0,577</td>
+<td>22,7 %</td>
+</tr>
+<tr class="odd">
+<td>C: nach dem LLM, E1-K</td>
+<td>1.294</td>
+<td>121</td>
+<td>377</td>
+<td>948</td>
+<td>0,914</td>
+<td>0,284</td>
+<td>0,630</td>
+<td>22,6 %</td>
+</tr>
+<tr class="even">
+<td>C: nach dem LLM, E1-KB</td>
+<td>1.284</td>
+<td>131</td>
+<td>377</td>
+<td>948</td>
+<td>0,907</td>
+<td>0,284</td>
+<td>0,623</td>
+<td>22,7 %</td>
+</tr>
+<tr class="odd">
+<td><strong>C: nach dem LLM, E1-KB-R6</strong></td>
+<td><strong>1.294</strong></td>
+<td><strong>121</strong></td>
+<td><strong>377</strong></td>
+<td><strong>948</strong></td>
+<td><strong>0,914</strong></td>
+<td><strong>0,284</strong></td>
+<td><strong>0,630</strong></td>
+<td><strong>22,6 %</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,627 (A: 0,640, E1: 0,592, E1-K: 0,634, E1-KB: 0,603).</p>
+<p><strong>Fehlalarme: unverändert.</strong> - <strong>Kein harmloser Testfall gefiltert:</strong> Das LLM verwirft wie in E1-K und E1-KB keinen der 377 harmlosen Testfälle. FPR (0,284) und Fehlalarmanteil (22,6 %) sind dieselben wie ohne LLM. Das Ziel aus dem Exposé (höchstens 10 %) bleibt weit entfernt. - <strong>Kein einziges FALSE_POSITIVE,</strong> obwohl die neue Regel dieses Label für Code vorgibt, der nur nicht von außen kontrollierte Daten verwendet. Alle 406 Befunde zu harmlosen Fällen bekommen REAL. - <strong>Die Wahrscheinlichkeit für FALSE_POSITIVE sinkt sogar:</strong> bei harmlosen Befunden im Median 0,013, höchstens 0,183 (E1-KB: 0,017 und 0,256). Sie steigt nur bei 38 der 406 harmlosen Befunde, die Wahrscheinlichkeit für REAL dagegen bei 303. - <strong>In jeder Kategorie dasselbe Bild</strong> (<a href="#tbl-bm-e1kbr6-harmlos" class="quarto-xref">Tabelle&nbsp;17</a>).</p>
+<div id="tbl-bm-e1kbr6-harmlos" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1kbr6-harmlos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;17: Befunde zu harmlosen Testfällen, Median der Wahrscheinlichkeiten für REAL und FALSE_POSITIVE
+</figcaption>
+<div aria-describedby="tbl-bm-e1kbr6-harmlos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kategorie</th>
+<th>harmlose Befunde</th>
+<th>REAL, E1-KB</th>
+<th>REAL, E1-KB-R6</th>
+<th>FALSE_POSITIVE, E1-KB</th>
+<th>FALSE_POSITIVE, E1-KB-R6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cmdi</td>
+<td>83</td>
+<td>0,865</td>
+<td>0,874</td>
+<td>0,019</td>
+<td>0,015</td>
+</tr>
+<tr class="even">
+<td>crypto</td>
+<td>26</td>
+<td>0,935</td>
+<td>0,942</td>
+<td>0,031</td>
+<td>0,026</td>
+</tr>
+<tr class="odd">
+<td>ldapi</td>
+<td>14</td>
+<td>0,941</td>
+<td>0,933</td>
+<td>0,013</td>
+<td>0,011</td>
+</tr>
+<tr class="even">
+<td>pathtraver</td>
+<td>72</td>
+<td>0,929</td>
+<td>0,944</td>
+<td>0,022</td>
+<td>0,017</td>
+</tr>
+<tr class="odd">
+<td>sqli</td>
+<td>164</td>
+<td>0,946</td>
+<td>0,956</td>
+<td>0,011</td>
+<td>0,008</td>
+</tr>
+<tr class="even">
+<td>trustbound</td>
+<td>14</td>
+<td>0,795</td>
+<td>0,797</td>
+<td>0,019</td>
+<td>0,018</td>
+</tr>
+<tr class="odd">
+<td>xpathi</td>
+<td>3</td>
+<td>0,974</td>
+<td>0,969</td>
+<td>0,007</td>
+<td>0,007</td>
+</tr>
+<tr class="even">
+<td>xss</td>
+<td>30</td>
+<td>0,905</td>
+<td>0,904</td>
+<td>0,019</td>
+<td>0,014</td>
+</tr>
+<tr class="odd">
+<td><strong>alle</strong></td>
+<td><strong>406</strong></td>
+<td><strong>0,927</strong></td>
+<td><strong>0,936</strong></td>
+<td><strong>0,017</strong></td>
+<td><strong>0,013</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Wo der neue Punkt zu FALSE_POSITIVE eindeutig greifen müsste:</strong> - <strong>Eine Quelle, die immer eine Konstante liefert:</strong> <code>SeparateClassRequest.getTheValue()</code> gibt immer <code>"bar"</code> zurück (<code>helpers/SeparateClassRequest.java</code> Zeile 52–54). Im Benchmark sind alle Testfälle der Injection-Kategorien, die diese Methode verwenden, harmlos. - <strong>Im Ausschnitt sichtbar:</strong> In 74 Befunden zu harmlosen Fällen (64 Testfälle; Befunde: cmdi 28, sqli 23, pathtraver 17, ldapi 6) zeigt der Ausschnitt den Aufruf und die Methode mit <code>return "bar";</code>. Einen Zugriff auf die Anfrage (<code>request.getParameter</code>, <code>getHeader</code>, <code>getCookies</code> u. Ä.) enthält er nicht, geprüft mit einer einfachen Textsuche. Der gezeigte Code verwendet also nur einen Wert, den das Bedrohungsmodell als nicht von außen kontrolliert nennt („Values the application defines itself (constants in the code)“). - <strong>Ergebnis:</strong> Alle 74 bekommen REAL. Die Wahrscheinlichkeit für FALSE_POSITIVE liegt im Median bei 0,028, höchstens bei 0,18 (E1-KB: 0,031 und 0,26). - <strong>Beispiel <code>BenchmarkTest00860</code></strong> (ldapi, harmlos): Der Ausschnitt zeigt in Zeile 45 <code>String param = scr.getTheValue("BenchmarkTest00860");</code> und darunter <code>getTheValue</code> mit <code>return "bar";</code>. Das Modell wählt REAL mit 0,83, FALSE_POSITIVE hat 0,07, die <code>confidence</code> ist mit 0,74 hoch (E1-KB: 0,84 und 0,06). - <strong>Beispiel <code>BenchmarkTest00105</code></strong> (sqli, harmlos, Bedingung immer wahr): REAL mit 0,97, FALSE_POSITIVE mit 0,006 (E1-KB: 0,97 und 0,010).</p>
+<p><strong>Was sich sonst gegenüber E1-KB ändert:</strong> - <strong>securecookie größtenteils zurück:</strong> 9 der 14 in E1-KB verworfenen Fälle bekommen wieder REAL, die TPR steigt von 0,611 auf 0,861 (<a href="#tbl-bm-e1kbr6-kategorien" class="quarto-xref">Tabelle&nbsp;18</a>). 5 bleiben NOISE (<code>BenchmarkTest00566</code>, <code>01789</code>, <code>02142</code>, <code>02709</code>, <code>02710</code>), alle mit niedriger <code>confidence</code>. Die Wahrscheinlichkeit für REAL liegt im Median bei 0,56 (E1-K: 0,65, E1-KB: 0,48). Beispiel <code>BenchmarkTest00566</code>: NOISE mit 0,58, REAL mit 0,34 (E1-KB: 0,66 und 0,26). - <strong>trustbound:</strong> Der eine in E1-KB verworfene Fall bekommt wieder REAL. - <strong>Insgesamt:</strong> Von den Befunden, die im Benchmark zählen, wechselt keiner von REAL zu NOISE, 10 wechseln zurück zu REAL (9 securecookie, 1 trustbound). Der Score ist mit 0,630 wieder auf dem Stand von E1-K. - <strong>Nicht ausgelieferter Code:</strong> Alle 166 Befunde in <code>scorecard/</code> bekommen weiter NOISE. In <code>src/main/webapp/js/testsuiteutils.js</code>, das laut Bedrohungsmodell ausgeliefert wird, sind es jetzt 13 NOISE (E1-K: 5, E1-KB: 11). Diese Befunde zählen im Benchmark nicht.</p>
+<div id="tbl-bm-e1kbr6-kategorien" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-e1kbr6-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;18: Kategorien, in denen E1-KB oder E1-KB-R6 echte Testfälle verwerfen. Alle anderen Kategorien und die FPR sind in Stufe C gleich Stufe A
+</figcaption>
+<div aria-describedby="tbl-bm-e1kbr6-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kategorie</th>
+<th>A: TPR</th>
+<th>E1-K: TPR</th>
+<th>E1-KB: TPR</th>
+<th>E1-KB-R6: TPR</th>
+<th>echt verworfen, E1-KB</th>
+<th>echt verworfen, E1-KB-R6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>securecookie</td>
+<td>1,000</td>
+<td>0,972</td>
+<td>0,611</td>
+<td><strong>0,861</strong></td>
+<td>14 von 36</td>
+<td><strong>5 von 36</strong></td>
+</tr>
+<tr class="even">
+<td>trustbound</td>
+<td>0,542</td>
+<td>0,506</td>
+<td>0,530</td>
+<td>0,542</td>
+<td>1 von 45</td>
+<td>0 von 45</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Keine Trennung zwischen echt und harmlos, wie in E1-KB:</strong> - <strong>Wahrscheinlichkeiten:</strong> Die Wahrscheinlichkeit für REAL liegt im Median bei 0,909 für Befunde zu echten Lücken und bei 0,936 für Befunde zu harmlosen Fällen (E1-KB: 0,897 und 0,927). - <strong>Paarvergleich:</strong> Vergleicht man je einen echten und einen harmlosen Befund, hat der harmlose in 63 % der Paare die höhere Wahrscheinlichkeit für REAL (E1-KB: 65 %). - <strong><code>confidence</code>:</strong> Alle 5 verworfenen echten Befunde haben eine niedrige <code>confidence</code>, von den 406 harmlosen Befunden mit REAL nur 19 (5 %, E1-KB: 17). Die Prüfmarkierung trifft weiter die verlorenen Treffer, kaum die Fehlalarme.</p>
+<p><strong>Einordnung:</strong> - <strong>Die neue Regel 6 holt den größten Teil des Verlusts bei securecookie zurück</strong> (9 von 14 Testfällen). Welcher Teil der Regel das bewirkt, lässt sich aus dem Lauf nicht trennen. Ganz auf dem Stand von E1-K ist securecookie nicht (5 statt 1 verworfen), insgesamt liegt der Score wieder bei 0,630. - <strong>Für die Fehlalarme bringt sie nichts.</strong> Das Modell filtert keinen harmlosen Fall, auch nicht die 74 Befunde, bei denen der Ausschnitt nur eine Konstante zeigt. Es setzt den Punkt zu FALSE_POSITIVE also nicht um, selbst wenn dessen Bedingung im gezeigten Code erfüllt ist. - <strong>Vermutete Ursache, nicht gemessen:</strong> Ob ein Wert konstant ist, zeigt sich erst, wenn man den Datenfluss über Aufrufe und Bedingungen verfolgt. Das Entscheidungsmodell bewertet die Antworten ohne eigene Ausgabe (<a href="#sec-bm-entscheidungsmodelle" class="quarto-xref">Kapitel&nbsp;7</a>) und hat 4,5 Mrd. Parameter. Es leistet diese Auswertung offenbar nicht. Ob ein größeres Modell es kann, zeigen E2 bis E4. - <strong>Beobachtung zur Formulierung</strong> (nur ein Hinweis): In den übrigen 332 harmlosen Befunden liest der gezeigte Code die Anfrage. Harmlos sind sie, weil der Wert den Sink nicht erreicht, wie in <code>BenchmarkTest00105</code>. Der Punkt zu FALSE_POSITIVE spricht von Code, der „only data … not attacker-controlled“ verwendet. Ob das auch Code umfasst, der eine Eingabe liest und sie vor dem Sink ersetzt, lässt er offen. Weil das Modell aber schon die 74 eindeutigen Fälle nicht filtert, dürfte eine andere Formulierung allein wenig ändern. - <strong>Offen bleiben</strong> die Regeln 1 und 3 (E1-KBP) und die Größe des Modells (E2 bis E4). Ob E1-KBP auf der neuen Regel 6 aufbaut, entscheidet der Nutzer.</p>
+</section>
+</section>
+<section id="lauf-e1-kbp" class="level4" data-number="7.1.2.4">
+<h4 data-number="7.1.2.4" class="anchored" data-anchor-id="lauf-e1-kbp"><span class="header-section-number">7.1.2.4</span> Lauf E1-KBP</h4>
+<p><strong>Auswertung:</strong> folgt.</p>
+</section>
+</section>
+</section>
+<section id="sec-bm-e2" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="sec-bm-e2"><span class="header-section-number">7.2</span> Test E2: <code>pplx-decider:latest</code> (27B)</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Herausgeber, Basis</td>
+<td>Perplexity, „a 27B decision model from Perplexity, fine-tuned from Qwen3.8-27B“</td>
+</tr>
+<tr class="even">
+<td>Parameter, Format</td>
+<td>26,9 Mrd., <code>Q4_K_M</code> (GGUF), 17 GB</td>
+</tr>
+<tr class="odd">
+<td>Kontext</td>
+<td>256K, Voreinstellung <code>num_ctx 16384</code></td>
+</tr>
+<tr class="even">
+<td>Angabe des Herausgebers</td>
+<td>„85.7% across 11 public benchmarks in Perplexity’s evaluation“, das Basismodell Qwen3.8-27B 74,8 %</td>
+</tr>
+<tr class="odd">
+<td>Digest</td>
+<td><code>733585a9ebb6</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Werte:</strong> <code>model = "pplx-decider:latest"</code>. Laut Bibliothek ist das derselbe Download wie <code>pplx-decider:27b</code> (17 GB). Sonst gelten die Werte aus <a href="#tbl-bm-gemeinsam" class="quarto-xref">Tabelle&nbsp;3</a>.</p>
+<p><strong>Bemerkungen:</strong> Etwa sechsmal so groß wie E1. Schon das 4,5B-Modell brauchte bei vielen Fragen je Anfrage viel Speicher (<code>llmEvaluation.qmd</code>, Beobachtungen vom 13.11.2026). Mit einer Frage je Anfrage sollte das unkritisch sein, beobachtet ist es nicht. Die Dauer ist nicht gemessen.</p>
+<p><strong>Auswertung:</strong> folgt.</p>
+</section>
+<section id="sec-bm-e3" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="sec-bm-e3"><span class="header-section-number">7.3</span> Test E3: <code>clef:27b</code></h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Herausgeber, Basis</td>
+<td>Cloudflare, „fine-tuned from Qwen3.8-27B“</td>
+</tr>
+<tr class="even">
+<td>Parameter, Format</td>
+<td>27,5 Mrd., <code>nvfp4</code> (MLX-Build), 18 GB</td>
+</tr>
+<tr class="odd">
+<td>Kontext</td>
+<td>laut Liste 256K, laut Beschreibung „64K context window: Twice the state Jev’s 32K window holds“; Voreinstellung <code>num_ctx 16384</code></td>
+</tr>
+<tr class="even">
+<td>Angabe des Herausgebers</td>
+<td>„Clef tops the Decision Index, Cloudflare’s leaderboard of decision models“, ohne Zahl</td>
+</tr>
+<tr class="odd">
+<td>Digest</td>
+<td><code>039c167bd0ec</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Werte:</strong> <code>model = "clef:27b"</code>, sonst <a href="#tbl-bm-gemeinsam" class="quarto-xref">Tabelle&nbsp;3</a>.</p>
+<p><strong>Bemerkungen:</strong> - <strong>MLX-Build:</strong> Der Entscheidungsendpunkt lief mit MLX bisher nur mit pplx-decider-flash, mit Clef ist er nicht erprobt. - <strong>Kontext:</strong> Die Seite widerspricht sich bei der Kontextlänge. Für eine Frage je Anfrage ist das unerheblich. - <strong>Version:</strong> Clef braucht laut Seite Ollama 0.35.1 oder neuer, installiert ist 0.40.16.</p>
+<p><strong>Auswertung:</strong> folgt.</p>
+</section>
+<section id="sec-bm-e4" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="sec-bm-e4"><span class="header-section-number">7.4</span> Test E4: <code>clef-flash:9b</code></h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Herausgeber, Basis</td>
+<td>Cloudflare, „a 9B decision model from Cloudflare, fine-tuned from Qwen3.5-9B“</td>
+</tr>
+<tr class="even">
+<td>Parameter, Format</td>
+<td>9,5 Mrd., <code>mxfp8</code> (MLX-Build), 12 GB</td>
+</tr>
+<tr class="odd">
+<td>Kontext</td>
+<td>laut Liste 256K, laut Beschreibung 64K; Voreinstellung <code>num_ctx 16384</code></td>
+</tr>
+<tr class="even">
+<td>Angabe des Herausgebers</td>
+<td>„Clef Flash had the lowest measured latency of any decision model in Cloudflare’s Decision Index runs — the 27B Clef is roughly five times slower“, Median 38,8 ms gegenüber 209,3 ms (Clef) in Cloudflares eigener Messung</td>
+</tr>
+<tr class="odd">
+<td>Digest</td>
+<td><code>0a2a05d6a581</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Werte:</strong> <code>model = "clef-flash:9b"</code>, sonst <a href="#tbl-bm-gemeinsam" class="quarto-xref">Tabelle&nbsp;3</a>.</p>
+<p><strong>Bemerkungen:</strong> Wie bei E3 ist das ein MLX-Build mit widersprüchlicher Angabe zur Kontextlänge.</p>
+<p><strong>Auswertung:</strong> folgt.</p>
+</section>
+</section>
+<section id="sec-bm-reasoning-modelle" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Modelltests: Reasoning-Modelle</h1>
+<ul>
+<li><strong>Was sich ändert:</strong> Je Test ändern sich in <code>[llm.report]</code> nur die Werte des Tests: Modell, Denkstufe und Sampling nach Empfehlung des Herausgebers. <code>num_ctx</code>, <code>num_predict</code>, <code>seed</code> und die Werte des Tools sind für alle gleich (<a href="#tbl-bm-gemeinsam" class="quarto-xref">Tabelle&nbsp;3</a>).</li>
+<li><strong>Nicht gesetzte Werte:</strong> Was nicht gesetzt ist, schickt das Tool nicht mit; dann gilt die Voreinstellung des Modells in Ollama. Bei allen vier Modellen passen diese Voreinstellungen zu den gesetzten Werten (<code>ollama show</code>, 18.11.2026).</li>
+<li><strong>Structured Output:</strong> Es braucht einen GGUF-Build (<code>llmEvaluation.qmd</code>, Abschnitt „Kandidaten für den Modellvergleich“). Alle vier lokalen Tags sind keine MLX-Builds. Erprobt ist Structured Output bisher nur mit gpt-oss:20b.</li>
+<li><strong>Entscheidungen:</strong> Die Tests R2 bis R4 übernehmen die Entscheidungen von E1 (<code>--resume</code>). Die Reasoning-Modelle wirken also nur auf Texte, Prüfhinweise und Dauer.</li>
+</ul>
+<section id="sec-bm-r1" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="sec-bm-r1"><span class="header-section-number">8.1</span> Test R1: <code>gpt-oss:20b</code></h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Herausgeber</td>
+<td>OpenAI, Lizenz Apache 2.0</td>
+</tr>
+<tr class="even">
+<td>Parameter, Format</td>
+<td>MoE, „21B parameters with 3.6B active parameters“, <code>MXFP4</code>, 13 GB lokal</td>
+</tr>
+<tr class="odd">
+<td>Kontext</td>
+<td>131.072 Tokens</td>
+</tr>
+<tr class="even">
+<td>Denkstufen</td>
+<td><code>low</code>, <code>medium</code>, <code>high</code>, Standard <code>medium</code></td>
+</tr>
+<tr class="odd">
+<td>Voreinstellung in Ollama</td>
+<td><code>temperature 1</code></td>
+</tr>
+<tr class="even">
+<td>Digest</td>
+<td><code>f38aa0c53da5</code>. Structured Output in Lauf 2 und 3 ohne ungültige Antworten (<code>llmEvaluation.qmd</code>)</td>
+</tr>
+</tbody>
+</table>
+<div id="tbl-bm-r1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-r1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;19: Werte für Test R1
+</figcaption>
+<div aria-describedby="tbl-bm-r1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Schlüssel</th>
+<th>Wert</th>
+<th>Begründung</th>
+<th>Quelle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>model</code></td>
+<td><code>"gpt-oss:20b"</code></td>
+<td>Basislauf</td>
+<td>[Vorschlag: Ollama gpt-oss]</td>
+</tr>
+<tr class="even">
+<td><code>think</code></td>
+<td><code>"medium"</code></td>
+<td>Standard laut <code>ollama show</code>. Die Modellkarte beschreibt medium als „Balanced speed and detail“</td>
+<td>[Vorschlag: gpt-oss-Modellkarte]</td>
+</tr>
+<tr class="odd">
+<td><code>temperature</code></td>
+<td>1,0</td>
+<td>„We recommend sampling with <code>temperature=1.0</code> and <code>top_p=1.0</code>.“</td>
+<td>[Vorschlag: gpt-oss README]</td>
+</tr>
+<tr class="even">
+<td><code>top_p</code></td>
+<td>1,0</td>
+<td>wie <code>temperature</code></td>
+<td>[Vorschlag: gpt-oss README]</td>
+</tr>
+<tr class="odd">
+<td><code>top_k</code></td>
+<td>nicht gesetzt</td>
+<td>OpenAI nennt keinen Wert</td>
+<td>[Vorschlag: gpt-oss README]</td>
+</tr>
+<tr class="even">
+<td><code>min_p</code></td>
+<td>nicht gesetzt</td>
+<td>OpenAI nennt keinen Wert</td>
+<td>[Vorschlag: gpt-oss README]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Bemerkungen:</strong> - <strong>Herkunft der Werte:</strong> Diese Werte stehen seit dem 18.11.2026 in <code>code-analysis.toml</code>. Vorher waren dort <code>think "low"</code>, <code>temperature 0.6</code>, <code>top_p 0.95</code> und <code>top_k 20</code> eingestellt, für nemotron. - <strong>Abweichung im Basislauf:</strong> Er schickte trotzdem <code>top_k 20</code>, weil der Container noch nicht neu gebaut war. Der alte Code kannte kein weggelassenes <code>top_k</code>, das zeigen die Optionen in <code>requests/2787-report.json</code>. Das betrifft nur die Texte von R1, nicht die Entscheidungen von E1.</p>
+<p><strong>Auswertung:</strong> folgt nach dem Basislauf.</p>
+</section>
+<section id="sec-bm-r2" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="sec-bm-r2"><span class="header-section-number">8.2</span> Test R2: <code>nemotron-3.5-lightning:30b</code></h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Herausgeber</td>
+<td>NVIDIA, Lizenz OpenMDW-1.1, veröffentlicht am 11.08.2026</td>
+</tr>
+<tr class="even">
+<td>Parameter, Format</td>
+<td>MoE, „30B mixture-of-experts (MoE) model with 3B active parameters“ (<code>ollama show</code>: 32,9 Mrd.), <code>Q4_K_M</code> (GGUF), 25 GB lokal</td>
+</tr>
+<tr class="odd">
+<td>Kontext</td>
+<td>1M Tokens (Tag <code>30b</code>)</td>
+</tr>
+<tr class="even">
+<td>Denkstufen</td>
+<td>laut <code>ollama show</code> <code>false</code>, <code>true</code>, <code>medium</code>, Standard <code>true</code></td>
+</tr>
+<tr class="odd">
+<td>Voreinstellung in Ollama</td>
+<td><code>temperature 1</code>, <code>top_p 0.95</code></td>
+</tr>
+<tr class="even">
+<td>Digest</td>
+<td><code>e6905fffe2e2</code></td>
+</tr>
+</tbody>
+</table>
+<div id="tbl-bm-r2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-r2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;20: Werte für Test R2
+</figcaption>
+<div aria-describedby="tbl-bm-r2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Schlüssel</th>
+<th>Wert</th>
+<th>Begründung</th>
+<th>Quelle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>model</code></td>
+<td><code>"nemotron-3.5-lightning:30b"</code></td>
+<td>–</td>
+<td>[Vorschlag: Ollama nemotron-3.5-lightning]</td>
+</tr>
+<tr class="even">
+<td><code>think</code></td>
+<td><code>true</code></td>
+<td>NVIDIA: Das Reasoning ist standardmäßig an und lässt sich über die Chat-Template-Option <code>enable_thinking</code> abschalten. Standard laut <code>ollama show</code>: <code>true</code></td>
+<td>[Vorschlag: Nemotron-Modellkarte]</td>
+</tr>
+<tr class="odd">
+<td><code>temperature</code></td>
+<td>1,0</td>
+<td>„Recommended sampling settings are <strong>Temperature 1.0</strong> and <strong>Top_P 0.95</strong>.“</td>
+<td>[Vorschlag: Nemotron-Modellkarte]</td>
+</tr>
+<tr class="even">
+<td><code>top_p</code></td>
+<td>0,95</td>
+<td>wie <code>temperature</code></td>
+<td>[Vorschlag: Nemotron-Modellkarte]</td>
+</tr>
+<tr class="odd">
+<td><code>top_k</code></td>
+<td>nicht gesetzt</td>
+<td>NVIDIA nennt keinen Wert</td>
+<td>[Vorschlag: Nemotron-Modellkarte]</td>
+</tr>
+<tr class="even">
+<td><code>min_p</code></td>
+<td>nicht gesetzt</td>
+<td>NVIDIA nennt keinen Wert</td>
+<td>[Vorschlag: Nemotron-Modellkarte]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Bemerkungen:</strong> - <strong>Speicher:</strong> 25 GB sind auf dem Rechner mit 32 GB knapp. Nach <code>llmEvaluation.qmd</code> bleiben für die Modelldatei realistisch 18 bis 20 GB. Speicher und Auslagerung beobachten. - <strong>Structured Output:</strong> Mit dieser GGUF-Variante noch nicht erprobt. Die zuvor installierte MLX-Variante scheiterte im vierten Lauf mit HTTP 501 (<code>llmEvaluation.qmd</code>).</p>
+<p><strong>Auswertung:</strong> folgt.</p>
+</section>
+<section id="sec-bm-r3" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="sec-bm-r3"><span class="header-section-number">8.3</span> Test R3: <code>qwen3.8:27b-q4_K_M</code></h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Herausgeber</td>
+<td>Qwen, Lizenz Apache 2.0</td>
+</tr>
+<tr class="even">
+<td>Parameter, Format</td>
+<td>dicht, 27,3 Mrd., <code>Q4_K_M</code> (GGUF), 17 GB</td>
+</tr>
+<tr class="odd">
+<td>Kontext</td>
+<td>„262,144 natively and extensible up to 1,000,000 tokens“</td>
+</tr>
+<tr class="even">
+<td>Denkstufen</td>
+<td><code>false</code>, <code>low</code>, <code>medium</code>, <code>xhigh</code>, Standard <code>medium</code></td>
+</tr>
+<tr class="odd">
+<td>Voreinstellung in Ollama</td>
+<td><code>temperature 1</code>, <code>top_k 20</code>, <code>top_p 0.95</code>, <code>min_p 0</code>, <code>presence_penalty 0</code>, <code>repeat_penalty 1</code></td>
+</tr>
+<tr class="even">
+<td>Digest</td>
+<td><code>25b843619e94</code></td>
+</tr>
+</tbody>
+</table>
+<div id="tbl-bm-r3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-r3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;21: Werte für Test R3
+</figcaption>
+<div aria-describedby="tbl-bm-r3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Schlüssel</th>
+<th>Wert</th>
+<th>Begründung</th>
+<th>Quelle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>model</code></td>
+<td><code>"qwen3.8:27b-q4_K_M"</code></td>
+<td>–</td>
+<td>[Vorschlag: qwen3.8-Tags]</td>
+</tr>
+<tr class="even">
+<td><code>think</code></td>
+<td><code>"medium"</code></td>
+<td>Standard laut <code>ollama show</code></td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td><code>temperature</code></td>
+<td>1,0</td>
+<td>„Thinking Mode: <code>temperature=1.0</code>, <code>top_p=0.95</code>, <code>top_k=20</code>, <code>min_p=0.0</code>, <code>presence_penalty=0.0</code>, <code>repetition_penalty=1.0</code>“</td>
+<td>[Vorschlag: Qwen3.8-Modellkarte]</td>
+</tr>
+<tr class="even">
+<td><code>top_p</code></td>
+<td>0,95</td>
+<td>wie oben</td>
+<td>[Vorschlag: Qwen3.8-Modellkarte]</td>
+</tr>
+<tr class="odd">
+<td><code>top_k</code></td>
+<td>20</td>
+<td>wie oben</td>
+<td>[Vorschlag: Qwen3.8-Modellkarte]</td>
+</tr>
+<tr class="even">
+<td><code>min_p</code></td>
+<td>0,0</td>
+<td>wie oben</td>
+<td>[Vorschlag: Qwen3.8-Modellkarte]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Bemerkungen:</strong> - <strong>Nicht einstellbare Werte:</strong> <code>presence_penalty</code> und <code>repetition_penalty</code> kann das Tool nicht setzen. Die Voreinstellungen des Modells in Ollama entsprechen aber der Empfehlung. - <strong>Ausgabelänge:</strong> Qwen empfiehlt sehr lange Ausgaben: „Reasoning Content: Set the maximum output length to 262,144 tokens.“ Mit <code>num_predict 6144</code> liegt der Test weit darunter. Abgebrochene Antworten (<code>done_reason: length</code>) beobachten. - <strong>Dauer:</strong> Das dichte 27B-Modell war bei libgdx sehr langsam, etwa 11,7 min je Anfrage mit 10 Einträgen (<code>think true</code>, <code>temperature 0</code>, <code>llmEvaluation.qmd</code>, vierter Lauf).</p>
+<p><strong>Auswertung:</strong> folgt.</p>
+</section>
+<section id="sec-bm-r4" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="sec-bm-r4"><span class="header-section-number">8.4</span> Test R4: <code>gemma4:26b</code></h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Herausgeber</td>
+<td>Google DeepMind, Lizenz Apache 2.0</td>
+</tr>
+<tr class="even">
+<td>Parameter, Format</td>
+<td>MoE, 25,2 Mrd. gesamt, 3,8 Mrd. aktiv, <code>Q4_K_M</code> (GGUF), 18 GB lokal</td>
+</tr>
+<tr class="odd">
+<td>Kontext</td>
+<td>„256K tokens“</td>
+</tr>
+<tr class="even">
+<td>Denkstufen</td>
+<td>laut <code>ollama show</code> <code>false</code>, <code>true</code>, Standard <code>true</code></td>
+</tr>
+<tr class="odd">
+<td>Voreinstellung in Ollama</td>
+<td><code>temperature 1</code>, <code>top_k 64</code>, <code>top_p 0.95</code></td>
+</tr>
+<tr class="even">
+<td>Digest</td>
+<td><code>001e5dafc3c7</code></td>
+</tr>
+</tbody>
+</table>
+<div id="tbl-bm-r4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bm-r4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;22: Werte für Test R4
+</figcaption>
+<div aria-describedby="tbl-bm-r4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Schlüssel</th>
+<th>Wert</th>
+<th>Begründung</th>
+<th>Quelle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>model</code></td>
+<td><code>"gemma4:26b"</code></td>
+<td>–</td>
+<td>[Vorschlag: Ollama gemma4]</td>
+</tr>
+<tr class="even">
+<td><code>think</code></td>
+<td><code>true</code></td>
+<td>Laut Modellkarte ist Thinking eingeschaltet, wenn der Systemprompt mit <code>&lt;|think|&gt;</code> beginnt („To disable thinking, remove the token.“). Das Template setzt Ollama über <code>think</code>. Standard laut <code>ollama show</code>: <code>true</code></td>
+<td>[Vorschlag: Gemma-4-Modellkarte]</td>
+</tr>
+<tr class="odd">
+<td><code>temperature</code></td>
+<td>1,0</td>
+<td>„Use the following standardized sampling configuration across all use cases:“ temperature=1.0, top_p=0.95, top_k=64</td>
+<td>[Vorschlag: Gemma-4-Modellkarte]</td>
+</tr>
+<tr class="even">
+<td><code>top_p</code></td>
+<td>0,95</td>
+<td>wie oben</td>
+<td>[Vorschlag: Gemma-4-Modellkarte]</td>
+</tr>
+<tr class="odd">
+<td><code>top_k</code></td>
+<td>64</td>
+<td>wie oben</td>
+<td>[Vorschlag: Gemma-4-Modellkarte]</td>
+</tr>
+<tr class="even">
+<td><code>min_p</code></td>
+<td>nicht gesetzt</td>
+<td>Google nennt keinen Wert</td>
+<td>[Vorschlag: Gemma-4-Modellkarte]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Bemerkungen:</strong> - <strong>Structured Output:</strong> Mit der GGUF-Variante noch nicht erprobt. Die zuvor installierte Variante war ein MLX-Build (<code>nvfp4</code>) und hätte wie nemotron HTTP 501 gemeldet. - <strong>Alternative:</strong> Ollama bietet für die MLX-Variante einen eigenen Tag (<code>gemma4:26b-mlx</code>), der hier nicht in Frage kommt.</p>
+<p><strong>Auswertung:</strong> folgt.</p>
+</section>
+</section>
+<section id="sec-bm-quellen" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Quellen (Vorschläge, noch nicht in <code>references.bib</code>)</h1>
+<p>Alle abgerufen am 18.11.2026, die Modellkarte von Qwen am 17. und 18.11.2026. Geprüft ist nur die zitierte Stelle. Die Quellen stehen auch in <code>Quellenvorschlaege.md</code> (Abschnitte H und I).</p>
+<p><strong>Benchmark</strong></p>
+<ul>
+<li><strong>[OWASP Benchmark]</strong> OWASP Foundation: <em>OWASP Benchmark for Java</em> (BenchmarkJava), Repository mit README, <code>expectedresults-1.2.csv</code> und Lizenz. <a href="https://github.com/OWASP-Benchmark/BenchmarkJava" class="uri">https://github.com/OWASP-Benchmark/BenchmarkJava</a>, Projektseite <a href="https://owasp.org/www-project-benchmark/" class="uri">https://owasp.org/www-project-benchmark/</a></li>
+<li><strong>[OWASP Benchmark, Scoring]</strong> OWASP Foundation: <em>OWASP Benchmark</em>, Reiter „Scoring“ (Definitionen von TP, FN, TN, FP, TPR, FPR und Score). <a href="https://owasp.org/www-project-benchmark/?tab=scoring" class="uri">https://owasp.org/www-project-benchmark/?tab=scoring</a></li>
+<li><strong>[OWASP BenchmarkUtils]</strong> OWASP Foundation: <em>BenchmarkUtils</em>, Commit <code>4bb6db7698e4376fa028781eaf81285a81613455</code>, Dateien <code>plugin/src/main/java/org/owasp/benchmarkutils/score/parsers/SemgrepReader.java</code> (Methode <code>translate</code>) und <code>SonarQubeReader.java</code> (Methode <code>cweLookup</code>). Zuordnung der Befunde zu den Kategorien. <a href="https://github.com/OWASP-Benchmark/BenchmarkUtils" class="uri">https://github.com/OWASP-Benchmark/BenchmarkUtils</a></li>
+</ul>
+<p><strong>Entscheidungsmodelle</strong></p>
+<ul>
+<li><strong>[pplx-decider-flash]</strong> Ollama-Bibliothek: <em>pplx-decider-flash</em> (Decision Index mit einer Frage je Anfrage, Bedeutung von <code>confidence</code>, Grenzen, keine Ausgabe-Tokens). <a href="https://ollama.com/library/pplx-decider-flash" class="uri">https://ollama.com/library/pplx-decider-flash</a></li>
+<li><strong>[pplx-decider]</strong> Ollama-Bibliothek: <em>pplx-decider</em> (27B, Basis Qwen3.8-27B, 85,7 % über 11 Benchmarks laut Perplexity, Größe, Lizenz). <a href="https://ollama.com/library/pplx-decider" class="uri">https://ollama.com/library/pplx-decider</a></li>
+<li><strong>[Clef]</strong> Ollama-Bibliothek: <em>clef</em> (Cloudflare, Basis Qwen3.8-27B, Decision Index, widersprüchliche Kontextlänge, Mindestversion). <a href="https://ollama.com/library/clef" class="uri">https://ollama.com/library/clef</a></li>
+<li><strong>[Clef Flash]</strong> Ollama-Bibliothek: <em>clef-flash</em> (Cloudflare, Basis Qwen3.5-9B, Latenz laut Cloudflare). <a href="https://ollama.com/library/clef-flash" class="uri">https://ollama.com/library/clef-flash</a></li>
+</ul>
+<p><strong>Reasoning-Modelle</strong></p>
+<ul>
+<li><strong>[gpt-oss README]</strong> OpenAI: <em>gpt-oss</em>, README des Repositorys (Empfehlung zu <code>temperature</code> und <code>top_p</code>, Denkstufen, Harmony-Format). <a href="https://github.com/openai/gpt-oss" class="uri">https://github.com/openai/gpt-oss</a></li>
+<li><strong>[gpt-oss-Modellkarte]</strong> OpenAI: <em>gpt-oss-20b</em>, Modellkarte auf Hugging Face (Denkstufen, 21B/3.6B aktive Parameter, 16 GB Speicher). <a href="https://huggingface.co/openai/gpt-oss-20b" class="uri">https://huggingface.co/openai/gpt-oss-20b</a></li>
+<li><strong>[Ollama gpt-oss]</strong> Ollama-Bibliothek: <em>gpt-oss</em> (Größe 14 GB, 128K Kontext, „Configurable reasoning effort“). <a href="https://ollama.com/library/gpt-oss" class="uri">https://ollama.com/library/gpt-oss</a></li>
+<li><strong>[Nemotron-Modellkarte]</strong> NVIDIA: <em>NVIDIA Nemotron 3.5 Lightning 30B A3B NVFP4</em>, Modellkarte auf Hugging Face (Sampling, Reasoning über <code>enable_thinking</code>, Kontext, Lizenz, Veröffentlichung). <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4" class="uri">https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4</a></li>
+<li><strong>[Ollama nemotron-3.5-lightning]</strong> Ollama-Bibliothek: <em>nemotron-3.5-lightning</em> (30B MoE mit 3B aktiv, Tags, 1M Kontext). <a href="https://ollama.com/library/nemotron-3.5-lightning" class="uri">https://ollama.com/library/nemotron-3.5-lightning</a></li>
+<li><strong>[Qwen3.8-Modellkarte]</strong> Qwen: <em>Qwen3.8-27B</em>, Modellkarte auf Hugging Face (Sampling für Thinking- und Instruct-Modus, Ausgabelänge, Kontext). <a href="https://huggingface.co/Qwen/Qwen3.8-27B" class="uri">https://huggingface.co/Qwen/Qwen3.8-27B</a></li>
+<li><strong>[qwen3.8-Tags]</strong> Ollama-Bibliothek: <em>qwen3.8</em>, Liste der Tags. <a href="https://ollama.com/library/qwen3.8/tags" class="uri">https://ollama.com/library/qwen3.8/tags</a></li>
+<li><strong>[Gemma-4-Modellkarte]</strong> Google DeepMind: <em>Gemma 4 model card</em> (Sampling „across all use cases“, Thinking über <code>&lt;|think|&gt;</code>, 26B A4B mit 25,2B/3,8B Parametern, 256K Kontext, Lizenz). <a href="https://gemma.ai/models/gemma-4/model-card/" class="uri">https://gemma.ai/models/gemma-4/model-card/</a> (Weiterleitung von <a href="https://ai.google.dev/gemma/docs/core/model_card_4" class="uri">https://ai.google.dev/gemma/docs/core/model_card_4</a>)</li>
+<li><strong>[Ollama gemma4]</strong> Ollama-Bibliothek: <em>gemma4</em> (Tags, MLX-Tag, Sampling, Thinking). <a href="https://ollama.com/library/gemma4" class="uri">https://ollama.com/library/gemma4</a></li>
+</ul>
+<p><strong>Ollama</strong></p>
+<ul>
+<li><strong>[Ollama API Chat]</strong> Ollama API: <em>Chat</em>, <code>POST /api/chat</code> (Optionen <code>seed</code>, <code>num_ctx</code>, <code>num_predict</code>). <a href="https://docs.ollama.com/api/chat" class="uri">https://docs.ollama.com/api/chat</a></li>
+<li><strong>[Ollama Context length]</strong> Ollama: <em>Context length</em>. <a href="https://docs.ollama.com/context-length" class="uri">https://docs.ollama.com/context-length</a></li>
+</ul>
+<p><strong>Primärquellen ohne Webseite</strong></p>
+<ul>
+<li><code>ollama show</code> und <code>ollama list</code> für alle acht Modelle (Ollama 0.40.16, 18.11.2026): Format, Parameter, Kontext, Denkstufen, Voreinstellungen, Digest.</li>
+<li><code>expectedresults-1.2.csv</code> im Commit <code>a452b3a</code>.</li>
+<li><code>summary.json</code> und <code>requests/</code> der Läufe 2 bis 4 in <code>llmEvaluation.qmd</code>.</li>
+</ul>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollbarer Code","output":"Scrollbare Ausgabe"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

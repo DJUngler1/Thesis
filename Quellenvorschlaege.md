@@ -111,7 +111,60 @@ Nicht gefunden: eine Arbeit, die ausdrücklich ein Bedrohungsmodell als Kontext 
 ### H. Benchmarks mit bekannten Sicherheitslücken (Evaluation, Ziel 4 im Exposé)
 
 -   OWASP Foundation (Version 1.2, Musterlösung vom Juni 2016; Repository laufend gepflegt). *OWASP Benchmark for Java* (BenchmarkJava). https://github.com/OWASP-Benchmark/BenchmarkJava, Projektseite https://owasp.org/www-project-benchmark/
+    Wertung laut Reiter „Scoring“ (https://owasp.org/www-project-benchmark/?tab=scoring): TPR = TP / (TP + FN), FPR = FP / (FP + TN), Score = TPR − FPR („Normalized distance from the ‘guess line’“); geprüft am 18.11.2026.
     Java-Webanwendung mit 2.740 Testfällen in 11 Kategorien mit CWE (u. a. SQL Injection, XSS, Path Traversal, Command Injection, schwache Kryptografie) und einer Musterlösung (`expectedresults-1.2.csv`): 1.415 echte Lücken, 1.325 absichtlich harmlose Fälle, die nur verwundbar aussehen. Damit lassen sich Trefferquote und Fehlalarmquote vor und nach dem LLM-Filter messen. Geprüft am 18.11.2026 über das Repository (README, Musterlösung, Lizenz GPL-2.0). Die Zahlen habe ich aus der CSV gezählt. Lokal geklont: Commit `a452b3a` vom 12.11.2026. Achtung: Er ist seit 2016 öffentlich und könnte in den Trainingsdaten der Modelle stecken (siehe `caoConcernedDataContamination2024` in `references.bib`).
+
+-   OWASP Foundation (o. J.). *BenchmarkUtils*, Commit `4bb6db7698e4376fa028781eaf81285a81613455`. https://github.com/OWASP-Benchmark/BenchmarkUtils
+    Werkzeug zur Auswertung des OWASP Benchmark mit einer Zuordnung der Befunde je Werkzeug zu den Kategorien (u. a. `SemgrepReader.translate()`, `SonarQubeReader.cweLookup()`). Danach zählt `Auswertung/owasp_benchmark.py` die Treffer. Geprüft am 19.11.2026 am Quellcode.
+
+### I. Modelle und ihre empfohlenen Einstellungen (Modellvergleich, `benchmarkJava.qmd`)
+
+Geprüft am 18.11.2026 auf den Seiten der Herausgeber; jeweils nur die zitierte Stelle.
+
+-   OpenAI (o. J.). *gpt-oss*, README des Repositorys. https://github.com/openai/gpt-oss
+    Empfiehlt „sampling with `temperature=1.0` and `top_p=1.0`“ und beschreibt die Denkstufen low, medium und high; Grundlage für die Einstellungen von gpt-oss im Modellvergleich.
+-   OpenAI (o. J.). *gpt-oss-20b*, Modellkarte auf Hugging Face. https://huggingface.co/openai/gpt-oss-20b
+    Beschreibt die Denkstufen („Low: Fast responses for general dialogue“, „Medium: Balanced speed and detail“, „High: Deep and detailed analysis“) und die Lauffähigkeit „within 16GB of memory“; Lizenz Apache 2.0.
+-   Ollama (o. J.). *gpt-oss*, Seite der Ollama-Bibliothek. https://ollama.com/library/gpt-oss
+    Größe 14 GB und 128K Kontext für `gpt-oss:20b`; nennt keine empfohlenen Parameter.
+-   Perplexity (o. J.). *pplx-decider-flash*, Seite der Ollama-Bibliothek. https://ollama.com/library/pplx-decider-flash
+    Decision Index 0.3: 58,88, mit einer Frage je Anfrage 60,05; „confidence“ zeigt, „how strongly the probabilities favor one answer“, und „isn't the chance that the answer is right“. Begründet `max_questions = 1` im Benchmark.
+-   Perplexity (o. J.). *pplx-decider*, Seite der Ollama-Bibliothek. https://ollama.com/library/pplx-decider
+    „a 27B decision model from Perplexity, fine-tuned from Qwen3.8-27B“, laut Perplexity „85.7% across 11 public benchmarks“ (Basismodell 74,8 %); Test E2.
+-   Cloudflare (o. J.). *clef*, Seite der Ollama-Bibliothek. https://ollama.com/library/clef
+    27B-Entscheidungsmodell auf Basis von Qwen3.8-27B, „tops the Decision Index, Cloudflare's leaderboard of decision models“ (ohne Zahl); widersprüchliche Angaben zur Kontextlänge (256K in der Liste, 64K in der Beschreibung); Test E3.
+-   Cloudflare (o. J.). *clef-flash*, Seite der Ollama-Bibliothek. https://ollama.com/library/clef-flash
+    9B-Entscheidungsmodell auf Basis von Qwen3.5-9B mit der laut Cloudflare niedrigsten Latenz (Median 38,8 ms, Clef 209,3 ms); Test E4.
+-   NVIDIA (2026). *NVIDIA Nemotron 3.5 Lightning 30B A3B NVFP4*, Modellkarte auf Hugging Face, veröffentlicht am 11.08.2026. https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4
+    „Recommended sampling settings are Temperature 1.0 and Top_P 0.95“; Reasoning standardmäßig an, abschaltbar über `enable_thinking`; Lizenz OpenMDW-1.1; Test R2.
+-   Ollama (o. J.). *nemotron-3.5-lightning*, Seite der Ollama-Bibliothek. https://ollama.com/library/nemotron-3.5-lightning
+    „30B mixture-of-experts (MoE) model with 3B active parameters“, Tags mit 1M Kontext und ein eigener MLX-Tag (`30b-mlx`); nennt keine Sampling-Werte.
+-   Qwen (o. J.). *Qwen3.8-27B*, Modellkarte auf Hugging Face. https://huggingface.co/Qwen/Qwen3.8-27B
+    „Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0“; empfohlene Ausgabelänge für das Reasoning 262.144 Tokens; Test R3.
+-   Google DeepMind (o. J.). *Gemma 4 model card*. https://gemma.ai/models/gemma-4/model-card/ (Weiterleitung von https://ai.google.dev/gemma/docs/core/model_card_4)
+    „Use the following standardized sampling configuration across all use cases“: temperature=1.0, top_p=0.95, top_k=64; Thinking über `<|think|>` im Systemprompt; 26B A4B mit 25,2B gesamt und 3,8B aktiven Parametern; Lizenz Apache 2.0; Test R4.
+-   Ollama (o. J.). *gemma4*, Seite der Ollama-Bibliothek. https://ollama.com/library/gemma4
+    Tags für 26B (davon ein eigener MLX-Tag `26b-mlx`), 256K Kontext, dieselben Sampling-Werte wie die Modellkarte.
+
+## Recherche vom 2026-11-26
+
+### J. clang-tidy: Standard-Checks und Check-Gruppen (Schritt 2, `LinterKonventionen.qmd`, C und C++)
+
+Geprüft ist jeweils nur die zitierte Stelle. Die Zahlen der Checks stammen nicht aus diesen Seiten, sondern aus `clang-tidy --list-checks` (22.1.8).
+
+-   LLVM Project (2026). *Extra Clang Tools 22.1.0 Release Notes*. https://releases.llvm.org/22.1.0/tools/clang/tools/extra/docs/ReleaseNotes.html
+    Unter „Potentially Breaking Changes“: „Removed clang-analyzer-* checks from default checks in clang-tidy.“ Belegt, dass clang-tidy ab Version 22 ohne Konfiguration keine Checks ausführt und eine eigene Auswahl nötig ist.
+-   LLVM Project (o. J.). *Clang-Tidy*, Dokumentation, Quelltext `index.rst` im Zweig `release/22.x`. https://raw.githubusercontent.com/llvm/llvm-project/release/22.x/clang-tools-extra/docs/clang-tidy/index.rst
+    Tabelle „There are currently the following groups of checks:“ mit der Beschreibung jeder Gruppe (z. B. `bugprone-`: „Checks that target bug-prone code constructs.“). Grundlage für die Auswahl nach Gruppen.
+-   LLVM Project (o. J.). *Clang-Tidy Checks*, Quelltext `checks/list.rst` im Zweig `release/22.x`. https://raw.githubusercontent.com/llvm/llvm-project/release/22.x/clang-tools-extra/docs/clang-tidy/checks/list.rst
+    Tabelle „Check aliases“: 40 der 41 `cert-`-Checks sind Aliase anderer Checks (z. B. `cert-err34-c` → `bugprone-unchecked-string-to-number-conversion`). Belegt, was `cert-*` zur Auswahl beiträgt.
+
+### K. Linter für C#: .NET-Analyzer (Schritt 2, `LinterKonventionen.qmd`)
+
+-   Microsoft (o. J.). *MSBuild properties for Microsoft.NET.Sdk*, Abschnitte `AnalysisMode`, `AnalysisLevel`, `EnforceCodeStyleInBuild`. https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props
+    Tabelle der Modi „in increasing order of the number of rules they enable“, z. B. `Recommended`: „More aggressive mode than `Minimum` mode, where more rules are enabled as build warnings.“ Belegt, dass der Regelsatz von Microsoft stammt und nicht vom Tool.
+-   Microsoft (o. J.). *C# Compiler Options to report errors and warnings*, Abschnitt `ErrorLog`. https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/errors-warnings
+    „The ErrorLog option causes the compiler to output a Static Analysis Results Interchange Format (SARIF) log.“ Belegt, woher das Tool die Befunde der Analyzer liest.
 
 ## Lücken, die noch offen sind
 

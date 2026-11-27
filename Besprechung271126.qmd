@@ -1,0 +1,175 @@
+---
+title: "Besprechung: Ergebnisse bis zum 27.11."
+lang: de
+author: "Felix Krauß"
+date: 2026-11-27
+date-format: "D. MMMM YYYY"
+toc: true
+number-sections: true
+format:
+  html:
+    theme: darkly
+  pdf:
+    geometry:
+      - top=30mm
+      - left=20mm
+---
+
+# Toolentscheidungen
+
+## Spracherkennung
+
+- Die Programmiersprache wird erkannt. Weiter geht es nur, wenn die Sprache unterstützt wird, das Projekt einen Paketmanager verwendet und ein Git-Repository ohne offene Änderungen ist.
+- Bei mehreren Programmiersprachen reicht es, wenn für die meistverwendete Sprache ein Paketmanager vorliegt. Die anderen unterstützten Sprachen werden im weiteren Verlauf trotzdem geprüft, egal wie klein ihr Anteil ist.
+
+## Bedrohungsmodell
+
+- Erste Tests mit dem Tool haben ergeben, dass das Entscheidungsmodell ohne Kontext sehr viele unsichere Entscheidungen trifft (libgdx: 60 % der Sicherheitsentscheidungen mit niedriger Confidence). Daher wurde ein Bedrohungsmodell eingeführt, das dem Modell als Kontext mitgegeben wird. Es besteht aus acht Abschnitten:
+    - Was für eine Software ist es, wofür wird sie verwendet, und wie kann sie erreicht werden?
+    - Wo kommen unkontrollierte Eingaben von außen herein, und welche Teile des Projekts lesen sie?
+    - Vertrauenswürdige Daten: Welche Daten sind „kontrolliert“, können also nicht von außen beeinflusst werden, und warum?
+    - Sicherheitsrelevante Operationen: Welche Operationen führt die Software aus, die sicherheitsrelevant sind (z. B. SQL, Betriebssystembefehle, Dateizugriffe), und wofür werden Kryptografie, Hashes, Zufallszahlen und Cookies verwendet?
+    - Welche Schutzmechanismen gibt es, wo werden sie verwendet, und was fehlt?
+    - Was aus dem Projekt wird tatsächlich an den Nutzer ausgeliefert?
+    - Was aus dem Projekt wird nicht an den Nutzer ausgeliefert, z. B. Tests?
+    - Stellen, an denen man sich unsicher ist, am besten keine.
+- Das Tool verlangt ein Bedrohungsmodell. Zuerst war geplant, dass das Reasoning-LLM eins generiert und der Nutzer es nur prüft. Es hat sich aber gezeigt, dass das generierte Bedrohungsmodell nicht besonders gut ist, weil das Modell nur die Dokumentation liest, nicht den Code. Deshalb erstellt der Nutzer das Bedrohungsmodell standardmäßig selbst: Das Tool legt eine Vorlage an und wartet, bis der Nutzer sie ausgefüllt und bestätigt hat. Ohne Terminal (z. B. in CI) und ohne bestätigtes Bedrohungsmodell bricht das Tool ab. Man kann einstellen, dass das Tool das Bedrohungsmodell generiert. Es wird aber dringend empfohlen, es dann manuell zu prüfen und zu überarbeiten.
+- Das Bedrohungsmodell soll kurz sein: Die Modelle sehen höchstens 2.500 Zeichen davon, längere Texte werden gekürzt.
+
+## Linter- und Formatter-Konventionen
+
+- Generierte Dateien werden ignoriert. Alles, was mit „generated“, „auto-generated“ oder Ähnlichem markiert ist, wird dabei erkannt. Die Liste mit allen Erkennungsmerkmalen ist im Tool in den Docs festgehalten. Minifiziertes und kompiliertes JavaScript sowie Übersetzungsdateien mit TS-Endung werden auch ignoriert.
+- Für alle Linter und Formatter wird, wenn möglich, die Standardkonfiguration verwendet, die Konfiguration des Projekts wird ignoriert. Linter- und Formatter-Konfigurationen sind oft eine Präferenz des Entwicklers. Hier geht es eher darum, für jede Sprache einheitlichen und vergleichbaren Code zu bekommen, als um perfekte Linter-Ergebnisse. Für jede Sprache eine eigene Linter- und Formatter-Konfiguration aufzusetzen, die auf beliebige Projekte anwendbar ist, würde hohen Aufwand bedeuten und an dieser Stelle den Rahmen und den Fokus der Thesis sprengen.
+
+### C#
+
+- `dotnet format` wird mit den Standardeinstellungen verwendet. Es formatiert und lintet nach Microsofts .NET-Standard, die projekteigene Konfiguration (`.editorconfig`) wird ignoriert.
+- Bei Code Quality werden standardmäßig nur wenige Regeln angewendet (29), bei Code Style standardmäßig keine.
+- Da `dotnet format` damit keinen richtigen Linter ersetzt, wird zusätzlich eine Kopie des Projekts gebaut. Dabei laufen die .NET-Analyzer aus dem SDK im Modus „Recommended“ von Microsoft (145 Regeln), projekteigene Einstellungen werden dabei überschrieben.
+- Schlägt der Build fehl, wird das notiert, und es bleibt bei den Ergebnissen von `dotnet format`.
+
+### Java
+
+- Als Formatter wird google-java-format verwendet. Es formatiert den Code nach dem Google Java Style, entfernt außerdem ungenutzte Imports und sortiert die Imports.
+- Es wird ein JDK benötigt, das mindestens der Java-Version des Projekts entspricht. Daher verwendet der Container das neueste JDK (27).
+- Als Linter wird PMD mit dem Standard-Regelsatz „quickstart“ verwendet, den PMD als Einstieg empfiehlt.
+- PMD muss wissen, welche Java-Version der Code hat. Das Tool liest sie aus `pom.xml` bzw. `build.gradle` und übergibt sie an PMD. PMD selbst läuft immer auf dem JDK 27. Wird keine Version gefunden, verwendet PMD seine Standardversion.
+- Damit PMD die Typinformationen (Klassenpfad) bekommt, wird vorher eine Kopie des Projekts mit Maven bzw. Gradle gebaut, mit JDK 21, weil ältere Gradle-Versionen auf dem neuesten JDK nicht laufen. Ohne Typinformationen kann es laut PMD zu False Positives und False Negatives kommen. Der Build braucht Netzwerkzugriff und läuft wie die anderen Werkzeuge im Container.
+- Schlägt der Build fehl, wird das notiert, und PMD läuft wie bisher nur auf dem Quelltext.
+
+### JavaScript und TypeScript
+
+- Biome als Linter und Formatter. Es wendet sichere Formatierungen und Linter-Fixes direkt an.
+- Keine Konfiguration notwendig, es wird der Standard von Biome verwendet. Die `biome.json` des Projekts wird ignoriert.
+- Eine Einstellung: Biome liest die `.gitignore` und ignoriert alle Dateien, die dort stehen.
+
+### Python
+
+- Ruff als Linter und Formatter. Es wendet die Linter-Regeln mit automatischen Fixes an und formatiert dann den Code nach den Standardregeln von Ruff.
+- Ruff wird mit `--isolated` ausgeführt, damit Projektkonfigurationen ignoriert werden.
+- Ruff muss die Python-Version des Projekts kennen. Sie wird aus den Projektdateien (`requires-python`) ausgelesen und übergeben. Wird keine gefunden, läuft Ruff ohne Angabe, und das wird im Bericht notiert.
+
+### C und C++
+
+- clang-format mit vier Anpassungen an der Formatierung für bessere Lesbarkeit, sonst Standard-LLVM-Stil.
+- clang-tidy als Linter. Dafür gibt es keine Standardkonfiguration, und clang-tidy kann sehr viele Checks. 
+- Der Einfachheit halber werden für C und für C++ vor C++11 alle `bugprone`-, `cert`-, `clang-analyzer`-, `readability`- und `performance`-Checks verwendet. Ab C++11 werden zusätzlich alle `modernize`-Checks verwendet.
+- clang-tidy meldet nur und wendet keine Fixes an, da es keine Option wie bei Ruff oder Biome gibt, die nur „sichere“ Fixes anwendet.
+
+### Rust
+
+- `cargo clippy` und `cargo fmt` werden angewendet. Clippy ist der Linter mit Standardkonfiguration und wendet seine automatischen Fixes an. rustfmt formatiert danach nach dem Rust Style Guide.
+
+## Statische Codeanalyse
+
+- OpenGrep und SonarQube laufen in eigenen Containern.
+- Die stabile Version von OpenGrep analysiert nicht dateiübergreifend. Sie kann Daten nur über Funktionsgrenzen hinweg innerhalb einer Datei verfolgen.
+- Version 2.0 von OpenGrep könnte dateiübergreifend analysieren, ist aber als Alpha-Version „for testing only“ gekennzeichnet.
+- OpenGrep hat keine eigenen Regeln. Aktuell können entweder die opengrep-rules oder die semgrep-rules verwendet werden, jeweils kombiniert mit zusätzlichen Open-Source-Regeln für C und C++ (0xdea-semgrep-rules).
+- Problem der opengrep-rules: Sie sind ein Fork der semgrep-rules (Stand Dezember 2024), also schon etwas veraltet, und laut README nur für Forschung, Tests und Benchmarks gedacht.
+- Die semgrep-rules haben eine eigene Lizenz. Sie sind für die eigene (auch geschäftliche) Nutzung freigegeben, dürfen aber weder kopiert noch weitergegeben werden. Ergebnisse, die damit erzeugt werden, dürfen nicht veröffentlicht werden. Sie sind also theoretisch nutzbar, aber jeder Nutzer muss die Bedingungen kennen und die Regeln selbst herunterladen. Sie mit dem Tool auszuliefern oder als Standard zu verwenden, wäre in diesem Fall problematisch.
+- C, C++ und Rust sind bei OpenGrep nur im Alpha-Stadium.
+- SonarQube unterstützt Rust in der neuesten Version des Community Build (26.11) nicht mehr. Daher wird die Version 26.9 verwendet, dort ist Rust noch abgedeckt.
+- SonarQube läuft mit dem Standardprofil „Sonar way“. Für C und C++ wird „Sonar way + sonar-cxx rules“ verwendet, weil C und C++ im „Sonar way“ der Community Edition nicht enthalten sind.
+- SonarQube hat in der Community Edition generell wenige Sicherheitsprüfungen, eher Code Smells und Bugs. Gerade bei C und C++ geht es nur um Wartbarkeit. Regeln, die schon durch die Linter abgedeckt sind, werden ignoriert (Clippy bei Rust, Compiler- und Analyzer-Warnungen bei C#).
+- Java-Projekte werden für SonarQube vorher gebaut, weil die Java-Analyse den Bytecode braucht. Schlägt der Build fehl, ist die Analyse ungenauer.
+- Über die Web-API von SonarQube lassen sich höchstens 10.000 Issues je Suche abholen. Beim OWASP Benchmark waren es 26.513, das Tool hat also nur einen Teil bekommen.
+- Zusammengefasst: Weder SonarQube noch OpenGrep können dateiübergreifend prüfen. Hier eventuell später um ein Tool erweitern, das Abhängigkeiten dateiübergreifend darstellt und prüft, entweder mit LLM oder mit einem statischen Tool.
+
+## Prüfung der Abhängigkeiten
+
+- Es wird immer einmal der OSV-Scanner verwendet und, wenn vorhanden, der eigene Audit des Paketmanagers, um Sicherheitslücken in Abhängigkeiten zu erkennen. Alle Prüfungen laufen parallel.
+- Für C und C++ hilft der OSV-Scanner kaum: Er liest zwar die Lock-Datei von Conan, die OSV-Datenbank hat aber keine Daten zu Conan-Paketen. vcpkg und Conda werden gar nicht unterstützt.
+- Bei JavaScript mit Bun als Paketmanager werden die Lock-Dateien älterer Bun-Versionen (`bun.lockb`, Binärformat) nicht erkannt.
+- Sonst wird für jeden Paketmanager der Sprache jeweils ein Audit ausgeführt. Probleme damit: Für die C-Paketmanager gibt es nur `conan audit`, und das nur mit einem (kostenlosen) Token. Für vcpkg und Conda kann gar kein Audit durchgeführt werden. Frage dazu: Kann der Support für C raus? Ist das für die Hochschule relevant? Falls nein, würde ich ihn herausnehmen, da C an allen Stellen Probleme macht.
+- Bei Java (Maven, Gradle) gibt es keinen eigenen Audit, hier wird nur der OSV-Scanner verwendet. Eventuell würde sich bei Java zusätzlich OWASP Dependency-Check anbieten.
+
+## Tests
+
+### Erkennung
+
+- Je Sprache wird nach den typischen Mustern der Test-Frameworks gesucht, wie Tests benannt bzw. markiert werden (z. B. `test_*.py` bei pytest, `@Test` bei JUnit). Alles Gefundene wird als erkannter Test markiert. Die spezifische Erkennung pro Sprache steht in der Dokumentation.
+- Bei der Erkennung werden keine einzelnen Tests gezählt, sondern Dateien, die Tests enthalten. Sie werden je Build-Einheit (z. B. ein Maven-Build oder eine `package.json`) zu einer Test-Suite zusammengefasst, und jede Suite wird ausgeführt. Das Ergebnis liegt dann je Test vor.
+- Unter C und C++ werden nur Tests gefunden, die in CMake (`CMakeLists.txt`) registriert sind. Alles andere wird nicht geprüft.
+
+### Ausführung
+
+- Die Tests laufen auf einer Kopie des Projekts in einem Container der jeweiligen Sprache. Die Abhängigkeiten des Paketmanagers werden mit Netzwerk vorgeladen. Die Tests selbst laufen standardmäßig ohne Netzwerk, können aber mit Netzwerkzugriff ausgeführt werden. Das ist über die `.toml` konfigurierbar, der Nutzer wird aber darauf hingewiesen, Tests mit Netzwerk nur bei vertrauenswürdigen Projekten auszuführen.
+- Wenn Schritt 2 durch die Formatierung den Code verändert hat, laufen die Tests zweimal: einmal auf dem formatierten Stand und einmal auf dem letzten Commit (HEAD), also dem unveränderten Projektstand. Bei gleichem Ergebnis wird es nicht erwähnt. Tests, die unterschiedliche Ergebnisse haben, werden aufgelistet.
+- Tests in Conda-Umgebungen und JavaScript-Tests, die einen Browser brauchen (Playwright, Cypress, Karma), werden derzeit nicht ausgeführt. Genauso wenig Tests wie z. B. Android-Tests, die eine eigene, spezifische Laufzeitumgebung brauchen.
+
+### Testabdeckung
+
+- Für das Messen der Testabdeckung gibt es je Sprache bzw. Umgebung ein festes Werkzeug. Gemessen wird Zeilen- und Zweigabdeckung, ohne Mindestwert.
+- Es gibt viele Probleme mit dem Messen der Testabdeckung, da unterschiedlich gemessen wird und teilweise alte Frameworks und bestimmte Testkonventionen nicht erkannt werden.
+- Frage hierzu: Brauchen wir die Testabdeckung? Falls ja, nur eingeschränkt. Ohne die Einstufung des LLMs am Ende sagt die Abdeckung sowieso nichts über die Qualität der Tests aus.
+
+### Mutation Testing
+
+- Pro Sprache bzw. Umgebung ein Werkzeug. Es wird nicht der ganze Code mutiert, sondern nur eine Stichprobe. Die Stichprobe besteht nicht aus einzelnen Tests, sondern aus einzelnen Quelldateien, die von den Tests abgedeckt werden (standardmäßig 20, mit festem Seed, also wiederholbar). Grund ist, dass Mutation Tests zum Teil mehrere Stunden dauern können. Zusätzlich gilt ein Zeitlimit von 60 Minuten je Lauf.
+- C und C++ werden nicht mutiert.
+
+## LLM-Bewertung und Audit (Schritt 6)
+
+- Zwei lokale Modelle über Ollama bewerten die Ergebnisse der Schritte 2 bis 5. Sie werden nie gleichzeitig geladen, weil der Speicher (32 GB) sonst nicht reicht.
+- Drei Bereiche:
+    - **Sicherheit:** die Abhängigkeiten (Schritt 4) und die Befunde aus Schritt 3, die das Werkzeug selbst als Sicherheitsproblem oder Bug einstuft oder gar nicht einstuft.
+    - **Codequalität:** die Linter-Ergebnisse (Schritt 2) und die übrigen Befunde aus Schritt 3, gruppiert nach Werkzeug und Regel.
+    - **Testqualität:** Tests, Abdeckung und Mutanten (Schritt 5).
+- Alles, was sich berechnen lässt, macht das Tool selbst und nicht das LLM: Kennungen vergeben, Duplikate zusammenführen (auch über Werkzeuge hinweg), Gruppen bilden, Zählen und das Audit am Ende zusammenbauen. Die Modelle labeln und schreiben nur.
+- **Entscheidungsmodell** (`pplx-decider-flash`, 4,5 Mrd. Parameter): vergibt für jeden Eintrag ein Label: REAL, FALSE_POSITIVE oder NOISE (technisch richtig, aber nicht relevant, z. B. Code in Tests). Es erzeugt keinen Text, sondern bewertet nur die Antwortmöglichkeiten mit Wahrscheinlichkeiten. Entscheidungen mit niedriger Confidence werden zur manuellen Prüfung markiert.
+- **Reasoning-Modell** (in den Tests `gpt-oss:20b`): schreibt die Texte der Berichte, also Titel, Beschreibungen, Empfehlungen, Begründungen und Zusammenfassungen. Es ändert nie ein Label. Es braucht Structured Output, das funktioniert in Ollama nur mit GGUF-Modellen, nicht mit MLX-Builds.
+- Für Sicherheitsbefunde kann das Tool statt einiger Zeilen um den Fund auch die ganze Funktion mit dem Fund und die dort aufgerufenen Funktionen mitgeben, auch aus anderen Dateien (zwei Ebenen tief, höchstens 3.000 Zeichen). Das Bedrohungsmodell wird nur im Bereich Sicherheit verwendet.
+- Ergebnis ist ein Audit (`audit.md`, `audit.json`) mit Übersicht, Kennzahlen, den drei Bereichen und einer Liste der Einträge, die manuell geprüft werden sollten.
+- Schritt 6 lässt sich auf einem früheren Lauf wiederholen, z. B. nach einer Änderung am Prompt, ohne die Schritte 2 bis 5 neu laufen zu lassen.
+
+# Bisherige Tests
+
+## Kleines Projekt (Webshop)
+
+- Erster Lauf: Das Reasoning-Modell war ein MLX-Build und konnte kein Structured Output, daher keine Texte. Seitdem werden nur GGUF-Modelle verwendet.
+- Zweiter Lauf: 87 Minuten für Schritt 6. Im Bereich Sicherheit landeten 614 Einträge, davon waren aber nur 15 laut Werkzeug Sicherheitsbefunde, 494 kamen von einer einzigen Regel zur Übersetzung (i18n).
+- Daraufhin werden die Befunde nach der Einstufung des Werkzeugs auf die Bereiche Sicherheit und Codequalität aufgeteilt. Dritter Lauf: 31 statt 614 Einträge im Bereich Sicherheit, Schritt 6 brauchte 19 statt 87 Minuten.
+
+## Großes Projekt (libgdx)
+
+- 2.527 Einträge im Bereich Sicherheit, 60 % der Entscheidungen mit niedriger Confidence, vor allem bei den C-Regeln von 0xdea. Das war der Anlass für das Bedrohungsmodell.
+- Die Texte des Reasoning-Modells (`qwen3.8:27b`) dauerten etwa 11,7 Minuten je Anfrage. Hochgerechnet wären das mehr als zwei Tage gewesen. Daher werden Sicherheitsbefunde jetzt gruppiert, nur schwere Befunde bekommen einen eigenen Text: 160 statt 2.527 Einträge.
+
+## OWASP Benchmark for Java
+
+- Projekt mit bekannter Lösung: 2.740 Testfälle, davon 1.415 echte Lücken und 1.325 harmlose Fälle, die nur verwundbar aussehen. Daran lässt sich messen, ob das Entscheidungsmodell Fehlalarme herausfiltert.
+- **OpenGrep und SonarQube allein** erkennen 92 % der echten Lücken, melden aber auch 28 % der harmlosen Fälle. 22,5 % aller Meldungen sind Fehlalarme, das Ziel aus dem Exposé ist höchstens 10 %.
+- **Mit dem Entscheidungsmodell** (`pplx-decider-flash`) wurde es im ersten Lauf schlechter: Es verwarf 110 echte Lücken und nur 28 Fehlalarme. Danach habe ich je Lauf eine Sache geändert:
+    - **Mehr Kontext** (Funktion mit Aufrufen, ohne Kommentare): Die verlorenen Treffer sind weg, aber das Modell filtert keinen einzigen Fehlalarm mehr.
+    - **Neues, korrigiertes Bedrohungsmodell:** wieder kein Fehlalarm gefiltert, dazu neue Verluste bei den Cookies (das Modell schloss aus „HTTPS for all requests“, dass das fehlende Secure-Flag egal ist).
+    - **Prompt-Regel 6 an das Bedrohungsmodell angepasst:** Die Verluste bei den Cookies sind größtenteils behoben, Fehlalarme werden aber weiterhin nicht gefiltert. Auch dort, wo der Code sichtbar nur eine Konstante verwendet, wählt das Modell REAL.
+- **Zwischenergebnis:** Mit dem kleinen Entscheidungsmodell bringt der LLM-Schritt bisher keinen Mehrwert beim Filtern von Fehlalarmen. Harmlose Fälle bekommen im Median sogar eine etwas höhere Wahrscheinlichkeit für REAL als echte Lücken.
+- **Einschränkungen:** Der Benchmark ist öffentlich und könnte in den Trainingsdaten der Modelle stecken. Außerdem fehlt bei SonarQube ein Teil der Ergebnisse (Grenze von 10.000 Issues, Java ohne Bytecode analysiert).
+
+# Ausblick
+
+- Prompt-Regeln 1 („When in doubt, choose REAL“) und 3 anpassen und erneut testen.
+- Größere Entscheidungsmodelle vergleichen: `clef-flash` (9 Mrd.), `pplx-decider` und `clef` (je etwa 27 Mrd.). Damit zeigt sich, ob ein größeres Modell die Logik im Code auswertet.
+- Reasoning-Modelle vergleichen (`gpt-oss:20b`, `nemotron-3.5-lightning`, `qwen3.8:27b`, `gemma4:26b`): Qualität der Texte und Dauer.
+- Eigene, nicht veröffentlichte Beispiele mit bekannten Sicherheitslücken, damit die Ergebnisse nicht von Trainingsdaten profitieren.

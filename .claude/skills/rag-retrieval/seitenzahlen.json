@@ -5,5 +5,11 @@
   },
   "taghavifarLargeLanguageModels2025": {
     "offset": 0
+  },
+  "duReducingFalsePositives2026a": {
+    "offset": 715
+  },
+  "patcasEvaluationStudyLarge2026": {
+    "offset": 0
   }
 }

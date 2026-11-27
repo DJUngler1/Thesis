@@ -323,10 +323,11 @@ def indexiere(neu_aufbauen: bool = False, leise: bool = False) -> None:
         if name in vorhanden:
             col.delete(where={"datei": name})
         ids, docs, metas = [], [], []
-        for meta_seite, text in lies(pfad):
+        for j, (meta_seite, text) in enumerate(lies(pfad)):
             for n, chunk in enumerate(zerlege(text)):
                 stelle = meta_seite.get("pdf_seite", meta_seite.get("abschnitt", "x"))
-                ids.append(f"{name}::{stelle}::{meta_seite.get('teil', 'text')}::{n}")
+                # j: laufende Nummer des Abschnitts, weil HTML-Quellen gleichnamige Abschnitte haben können
+                ids.append(f"{name}::{j}::{stelle}::{meta_seite.get('teil', 'text')}::{n}")
                 docs.append(chunk)
                 metas.append({"datei": name, "quelle": qid, "hash": h, "teil": "text", **meta_seite})
         if not docs:
