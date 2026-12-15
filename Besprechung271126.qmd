@@ -164,12 +164,12 @@ format:
     - **Mehr Kontext** (Funktion mit Aufrufen, ohne Kommentare): Die verlorenen Treffer sind weg, aber das Modell filtert keinen einzigen Fehlalarm mehr.
     - **Neues, korrigiertes Bedrohungsmodell:** wieder kein Fehlalarm gefiltert, dazu neue Verluste bei den Cookies (das Modell schloss aus „HTTPS for all requests“, dass das fehlende Secure-Flag egal ist).
     - **Prompt-Regel 6 an das Bedrohungsmodell angepasst:** Die Verluste bei den Cookies sind größtenteils behoben, Fehlalarme werden aber weiterhin nicht gefiltert. Auch dort, wo der Code sichtbar nur eine Konstante verwendet, wählt das Modell REAL.
+    - **Prompt-Regeln 1, 3 und 6 angepasst** („When in doubt, choose REAL“ gestrichen, Regeln widerspruchsfrei formuliert): Das Modell vergibt zum ersten Mal FALSE_POSITIVE, aber nur bei 12 Befunden, bei denen der Code an der gemeldeten Stelle sichtbar `encodeForHTML` aufruft. Diese zählen im Benchmark nicht, weil sie XSS melden, der Testfall aber Trust Boundary erwartet. Von den 377 Fehlalarmen wird wieder keiner gefiltert (Score 0,631). Echte und harmlose Befunde trennt das Modell etwas besser, im Paarvergleich hat der harmlose Befund nur noch in 56 % statt 63 % der Paare die höhere Wahrscheinlichkeit für REAL. Das reicht aber für keinen Schwellenwert, der das Ergebnis verbessert. Da mehrere Regeln auf einmal geändert wurden, lässt sich nicht sagen, welche Änderung was bewirkt.
 - **Zwischenergebnis:** Mit dem kleinen Entscheidungsmodell bringt der LLM-Schritt bisher keinen Mehrwert beim Filtern von Fehlalarmen. Harmlose Fälle bekommen im Median sogar eine etwas höhere Wahrscheinlichkeit für REAL als echte Lücken.
 - **Einschränkungen:** Der Benchmark ist öffentlich und könnte in den Trainingsdaten der Modelle stecken. Außerdem fehlt bei SonarQube ein Teil der Ergebnisse (Grenze von 10.000 Issues, Java ohne Bytecode analysiert).
 
 # Ausblick
 
-- Prompt-Regeln 1 („When in doubt, choose REAL“) und 3 anpassen und erneut testen.
 - Größere Entscheidungsmodelle vergleichen: `clef-flash` (9 Mrd.), `pplx-decider` und `clef` (je etwa 27 Mrd.). Damit zeigt sich, ob ein größeres Modell die Logik im Code auswertet.
 - Reasoning-Modelle vergleichen (`gpt-oss:20b`, `nemotron-3.5-lightning`, `qwen3.8:27b`, `gemma4:26b`): Qualität der Texte und Dauer.
 - Eigene, nicht veröffentlichte Beispiele mit bekannten Sicherheitslücken, damit die Ergebnisse nicht von Trainingsdaten profitieren.

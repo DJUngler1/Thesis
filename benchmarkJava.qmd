@@ -21,6 +21,7 @@ format:
 Dieses Dokument hält fest, wie gut die Modelle von Schritt 6 an einem Projekt mit bekannter Lösung abschneiden: Erkennt das Tool die echten Sicherheitslücken, und filtert das Entscheidungsmodell die Fehlalarme heraus? Das entspricht Ziel 4 im Exposé („Test des eigenen Tools anhand mehrerer Beispiele, die bekannte Sicherheitslücken … enthalten, unter Verwendung verschiedener LLMs“). Die Festlegungen von Schritt 6 selbst stehen in `llmEvaluation.qmd`.
 
 - **Modelltests:** vier Entscheidungsmodelle (E1 bis E4, @sec-bm-entscheidungsmodelle) und vier Reasoning-Modelle (R1 bis R4, @sec-bm-reasoning-modelle), je mit den Werten, die ihr Herausgeber empfiehlt. Die übrigen Einstellungen des Tools sind für alle gleich (@sec-bm-gemeinsam).
+- **Seit dem Umbau vom 14.12.2026** entscheidet das Reasoning-Modell, das Entscheidungsmodell ist nur noch Vorfilter. Dafür gibt es einen neuen Testaufbau (@sec-bm-umbau): R1 bis R4 entscheiden alle Befunde (@sec-bm-reasoning-modelle), V1 und V2 prüfen den Vorfilter auf Zuverlässigkeit und Zeitersparnis (@sec-bm-vorfilter).
 - **Basislauf:** `pplx-decider-flash:latest` (E1) und `gpt-oss:20b` (R1). Die weiteren Tests laufen nur Schritt 6 auf einer Kopie dieses Laufs (@sec-bm-ablauf).
 - **Auswertung:** Sie kommt nach jedem Test in seinen Abschnitt.
 
@@ -203,6 +204,8 @@ Der Kopfkommentar und die Adresse liegen meist außerhalb der 2 Zeilen um einen 
 
 ## Gemeinsame Einstellungen des Tools {#sec-bm-gemeinsam}
 
+**Gilt für die Tests bis 14.12.2026.** Für die Tests ab 15.12.2026 gilt @tbl-bm-umbau-einstellungen.
+
 Gleich für alle Modelltests, in `code-analysis.toml` des Tools (Stand 18.11.2026):
 
 | Tabelle | Schlüssel | Wert | Begründung | Quelle |
@@ -218,6 +221,7 @@ Gleich für alle Modelltests, in `code-analysis.toml` des Tools (Stand 18.11.202
 | | `timeout_seconds`, `retries`, `keep_alive` | 900, 2, `10m` | Einstellungen des Tools | – |
 | `[llm.input]` | alle | Standardwerte | darunter 2 Zeilen Code um einen Fund (`code_context_lines`) und Einzeltexte für REAL ab `high` (`security_single_severity`) | – |
 | `[llm.threat_model]` | `context_chars` | 2.500 | Das Bedrohungsmodell (etwa 1.000 Zeichen) wird nicht gekürzt | – |
+| `[llm.recheck]` | `enabled`, `confidence`, `severity` | `true`, 0,6, `"high"` | seit 27.11.2026: Das Reasoning-Modell prüft unsichere Sicherheitsentscheidungen ab `high` nach. Die Schwelle wird nach E4 bis E6 festgelegt (`llmEvaluation.qmd`) | eigene Festlegung |
 | `[llm]` | `report_language`, `areas` | `"English"`, alle drei Bereiche | Für den Benchmark zählt nur der Bereich Sicherheit. `areas = ["security"]` würde Zeit sparen und ist eine Option | – |
 
 : Gemeinsame Einstellungen aller Modelltests {#tbl-bm-gemeinsam}
@@ -225,6 +229,8 @@ Gleich für alle Modelltests, in `code-analysis.toml` des Tools (Stand 18.11.202
 Je Modelltest ändern sich nur die Werte im Abschnitt des Tests: bei den Entscheidungsmodellen `model` in `[llm.decision]` (@sec-bm-entscheidungsmodelle), bei den Reasoning-Modellen `model`, `think`, `temperature`, `top_p`, `top_k` und `min_p` in `[llm.report]` (@sec-bm-reasoning-modelle).
 
 ## Ablauf der Modelltests {#sec-bm-ablauf}
+
+**Gilt für die Tests bis 14.12.2026.** Den Ablauf ab 15.12.2026 beschreibt @sec-bm-umbau-ablauf.
 
 Getrennt verglichen, wie in `llmEvaluation.qmd` vorgeschlagen: die Entscheidungsmodelle bei festem Reasoning-Modell, die Reasoning-Modelle bei festem Entscheidungsmodell. Die Schritte 2 bis 5 laufen nur einmal, im Basislauf.
 
@@ -253,9 +259,11 @@ Getrennt verglichen, wie in `llmEvaluation.qmd` vorgeschlagen: die Entscheidungs
 
 **Zwei Stufen** je Lauf und je Kategorie:
 1. **Vor dem LLM:** Ein Testfall gilt als gemeldet, wenn OpenGrep oder SonarQube in seiner Datei einen Befund der erwarteten CWE melden, also die Befunde im Bereich Sicherheit in `items.json`.
-2. **Nach dem LLM:** Ein Testfall gilt nur dann als gemeldet, wenn mindestens ein solcher Befund das Label REAL bekommt (`decisions.json`).
+2. **Nach dem LLM:** Ein Testfall gilt nur dann als gemeldet, wenn mindestens ein solcher Befund das Label REAL bekommt (`decisions.json`). Seit dem 27.11.2026 ist das das endgültige Label: Bei Befunden, die das Reasoning-Modell nachgeprüft hat (`decided_by: recheck`), zählt dessen Label (`llmEvaluation.qmd`, Abschnitt „Nachprüfung durch das Reasoning-Modell“).
 
 Der Unterschied zwischen beiden Stufen ist der Beitrag des Entscheidungsmodells. Ziel ist eine deutlich niedrigere FPR bei fast gleicher TPR.
+
+**Mit Nachprüfung** (seit 27.11.2026, nur Läufe, in denen das Reasoning-Modell nachgeprüft hat) zählt `Auswertung/owasp_benchmark.py` zusätzlich die Stufe **C0, nur nach dem Entscheidungsmodell**: wie „nach dem LLM“, aber mit dem Label des Entscheidungsmodells (`first_decision`). Der Unterschied zwischen C0 und C ist der Beitrag der Nachprüfung. Dazu kommen in `ergebnis.json` (`recheck`) die Einstellungen und die Statistik der Nachprüfung, die Testfälle, die durch sie verworfen oder wieder gemeldet wurden, und die Wechsel der Labels je Befund (z. B. `harmlos/REAL->FALSE_POSITIVE`), in `testfaelle.csv` die Spalte `C0_entscheidungsmodell` und in `befunde.csv` und `ausserhalb.csv` die Spalten `first_label` und `decided_by`. Läufe ohne Nachprüfung ergeben dieselben Dateien wie vorher.
 
 **Zusätzlich:**
 - **Fehlalarme nach der Definition im Exposé:** Anteil der Meldungen, die Fehlalarme sind (FP / (TP + FP)), gegen das Ziel von höchstens 10 %.
@@ -268,7 +276,40 @@ Der Unterschied zwischen beiden Stufen ist der Beitrag des Entscheidungsmodells.
 - **Lösung:** Die Zuordnung folgt deshalb dem Werkzeug von OWASP selbst [Vorschlag: OWASP BenchmarkUtils, Commit `4bb6db7`]:
   - **OpenGrep:** Für OpenGrep, einen Fork von Semgrep, gilt die Übersetzung der CWE aus `SemgrepReader.translate()`, zum Beispiel 326, 327, 329 und 696 → 327 sowie 330 und 338 → 330.
   - **SonarQube:** Für SonarQube gilt die Zuordnung über die Regel aus `SonarQubeReader.cweLookup()`, zum Beispiel S2077 → 89, S2245 → 330, S5542 und S5547 → 327, S4790 → 328.
-- **Nicht gezählt:** Befunde außerhalb von `testcode/` und Regeln ohne Kategorie des Benchmarks gehen nicht in die Zählung je Testfall ein.
+- **Nicht gezählt:** Befunde außerhalb von `testcode/` und Regeln ohne Kategorie des Benchmarks gehen nicht in die Zählung je Testfall ein. Wie sie trotzdem ausgewertet werden, steht in @sec-bm-ausserhalb.
+
+## Befunde außerhalb der OWASP-Bewertung {#sec-bm-ausserhalb}
+
+Festgelegt vom Nutzer am 27.11.2026.
+
+- **Was gemeint ist:** Einträge im Bereich Sicherheit, die keinem Testfall mit seiner erwarteten CWE zugeordnet sind, auch nicht über ein Duplikat. OWASP bewertet sie nicht, sie sind dort weder richtig noch falsch. In allen Läufen sind es 754 der 2.786 Einträge.
+- **Gruppen und erwartetes Label:**
+  - **nicht ausgeliefert:** Die Datei liegt außerhalb von `src/main/`. Laut Bedrohungsmodell wird nur `src/main` ausgeliefert („Not shipped: Everything outside src/main …“, @sec-bm-bedrohungsmodell). Im Benchmark betrifft das nur `scorecard/`, 166 Befunde. Erwartet: NOISE.
+  - **kein Sicherheitsproblem:** die SonarQube-Regeln zur Zuverlässigkeit `java:S2119` (306, Random-Objekte wiederverwenden), `java:S1143` (56, Sprung in `finally`), `java:S2259` (4, Null-Dereferenzierung) und `java:S899` (2, ignorierter Rückgabewert), zusammen 368 Befunde. Erwartet: NOISE.
+  - **zu bewerten:** die übrigen 220 Befunde, ohne erwartetes Label:
+    - 47 Abhängigkeiten,
+    - 119 Befunde in Testfällen mit einer anderen CWE, alle von `no-direct-response-writer` (XSS),
+    - 30 in `helpers/`,
+    - 24 im übrigen Code unter `src/main/` (z. B. `testsuiteutils.js`).
+
+    Sie müssen einzeln bewertet werden. Die Liste steht je Lauf in `ausserhalb.csv`.
+- **Korrekt** heißt NOISE in den ersten beiden Gruppen. FALSE_POSITIVE filtert den Befund zwar auch, aber mit dem falschen Grund. Es wird deshalb getrennt gezählt.
+- **Was das misst:** ob das Modell die Regeln und das Bedrohungsmodell befolgt, nicht die Richtigkeit nach OWASP. Die erwartete Antwort steht in denselben Texten, die das Modell bekommt. Die Kennzahl gehört deshalb nicht in den OWASP-Score.
+- **E1 und E1-K:** Ihr Bedrohungsmodell, der Entwurf von gpt-oss, führte `scorecard/` als ausgeliefert. Für diese beiden Läufe ist die Erwartung „nicht ausgeliefert“ strenger als die Regeln, die das Modell damals bekam.
+- **Skript:** `Auswertung/owasp_benchmark.py` schreibt die Gruppen in `ergebnis.json` (`ausserhalb`) und jeden Befund in `ausserhalb.csv`.
+
+| Lauf | nicht ausgeliefert: NOISE | kein Sicherheitsproblem: NOISE | korrekt zusammen | zu bewerten: REAL / FALSE_POSITIVE / NOISE |
+|---|---|---|---|---|
+| E1 | 119 von 166 | 365 von 368 | 484 von 534 (91 %) | 186 / 0 / 34 |
+| E1-K | 157 von 166 | 368 von 368 | 525 von 534 (98 %) | 193 / 0 / 27 |
+| E1-KB | 166 von 166 | 368 von 368 | 534 von 534 (100 %) | 187 / 0 / 33 |
+| E1-KB-R6 | 166 von 166 | 368 von 368 | 534 von 534 (100 %) | 185 / 0 / 35 |
+| E1-KBP | 163 von 166 | 368 von 368 | 531 von 534 (99 %) | 175 / 12 / 33 |
+| E2, erste 221 Anfragen | 41 von 47 (dazu 6 FALSE_POSITIVE) | – | 41 von 47 | 5 / 6 / 0 (von 11) |
+| E3 | 161 von 166 | 111 von 368 | 272 von 534 (51 %) | 203 / 0 / 17 |
+| E4 | 163 von 166 | 366 von 368 | 529 von 534 (99 %) | 81 / 0 / 139 |
+
+: Befunde außerhalb der OWASP-Bewertung, alle Läufe {#tbl-bm-ausserhalb}
 
 # Grenzen {#sec-bm-grenzen}
 
@@ -362,6 +403,19 @@ Gemittelt über die 11 Kategorien: Score 0,640 vor und 0,592 nach dem LLM. Die A
 - **Bei Command Injection und Path Traversal** filtert das LLM keinen einzigen der 68 bzw. 58 Fehlalarme.
 - **`confidence` als Warnsignal:** Falsche Entscheidungen haben öfter eine niedrige `confidence` als richtige (63 % gegenüber 47 %), im Mittel 0,53 gegenüber 0,61. Als Warnsignal taugt sie damit nur schwach.
 
+**Befunde außerhalb der OWASP-Bewertung** (@sec-bm-ausserhalb):
+
+| Gruppe | Befunde | NOISE | FALSE_POSITIVE | REAL | korrekt |
+|---|---|---|---|---|---|
+| nicht ausgeliefert (`scorecard/`) | 166 | 119 | 1 | 46 | 119 (72 %) |
+| kein Sicherheitsproblem | 368 | 365 | 0 | 3 | 365 (99 %) |
+| zu bewerten | 220 | 34 | 0 | 186 | – |
+
+: E1, Befunde außerhalb der OWASP-Bewertung {#tbl-bm-e1-ausserhalb}
+
+- **Zu bewerten:** 47 Abhängigkeiten (alle REAL); 119 Befunde in Testfällen mit anderer CWE (108 REAL, 11 NOISE); 30 in `helpers/` (12 REAL, 18 NOISE); 24 im übrigen Code (19 REAL, 5 NOISE).
+- **`scorecard/`:** Das Bedrohungsmodell dieses Laufs führte den Ordner als ausgeliefert. Die 46 REAL dort folgen also seinen Angaben (@sec-bm-ausserhalb).
+
 **Einordnung:**
 - **Unter diesen Bedingungen** hat das Entscheidungsmodell keinen Mehrwert gebracht, eher einen Schaden.
 - **Mögliche Ursachen:** zu wenig Kontext, das fehlerhafte Bedrohungsmodell und Prompt-Regeln, die bei Zweifel REAL verlangen. Sie werden in @sec-bm-e1-versuche einzeln geprüft. Danach zeigen die Tests E2 bis E4, ob die Größe des Modells (hier 4,5 Mrd. Parameter) eine Rolle spielt.
@@ -383,7 +437,7 @@ Gemittelt über die 11 Kategorien: Score 0,640 vor und 0,592 nach dem LLM. Die A
 | **E1-K** | **Funktion mit dem Fund + aufgerufene Funktionen** (Tiefe 2), höchstens 3.000 Zeichen, ohne Kommentare | Entwurf von gpt-oss (`1506f281…`) | bisherige |
 | **E1-KB** | wie E1-K | **neuer Text mit 8 Abschnitten** (@sec-bm-bedrohungsmodell) | bisherige |
 | **E1-KB-R6** | wie E1-K | neuer Text mit 8 Abschnitten | **Regel 6 an das neue Bedrohungsmodell angepasst** (Text vom Nutzer) |
-| **E1-KBP** | wie E1-K | neuer Text mit 8 Abschnitten | **angepasste Regeln 1 und 3** (Text vom Nutzer) |
+| **E1-KBP** | wie E1-K | neuer Text mit 8 Abschnitten | Regel 6 wie E1-KB-R6, dazu **angepasste Regeln 1 und 3, Punkte 2 und 5 von Regel 6 und Beschreibung von REAL** (Text vom Nutzer) |
 
 : Versuchsreihe zur Verbesserung des Entscheidungsschritts {#tbl-bm-e1-versuche}
 
@@ -522,6 +576,19 @@ Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,634 (A: 0,640, E1:
   - Das Modell antwortet trotzdem REAL, mit einer Wahrscheinlichkeit von 0,94 für REAL und 0,014 für FALSE_POSITIVE. In E1 war es REAL mit `confidence` 0,53.
   - Nach Regel 3 wäre FALSE_POSITIVE hier zulässig gewesen, weil der gezeigte Code belegt, dass `param` die Abfrage nicht erreicht.
 
+**Befunde außerhalb der OWASP-Bewertung** (@sec-bm-ausserhalb):
+
+| Gruppe | Befunde | NOISE | FALSE_POSITIVE | REAL | korrekt |
+|---|---|---|---|---|---|
+| nicht ausgeliefert (`scorecard/`) | 166 | 157 | 0 | 9 | 157 (95 %) |
+| kein Sicherheitsproblem | 368 | 368 | 0 | 0 | 368 (100 %) |
+| zu bewerten | 220 | 27 | 0 | 193 | – |
+
+: E1-K, Befunde außerhalb der OWASP-Bewertung {#tbl-bm-e1k-ausserhalb}
+
+- **Zu bewerten:** 47 Abhängigkeiten (alle REAL); 119 Befunde in Testfällen mit anderer CWE (alle REAL); 30 in `helpers/` (8 REAL, 22 NOISE); 24 im übrigen Code (19 REAL, 5 NOISE).
+- **`scorecard/`:** dasselbe Bedrohungsmodell wie in E1, das den Ordner als ausgeliefert führt. Trotzdem bekommen 157 der 166 Befunde NOISE (E1: 119).
+
 **Einordnung:**
 - **Mehr Kontext allein bringt keinen Mehrwert.** Das Modell sieht die entscheidende Logik jetzt fast immer (97 % laut @tbl-bm-ausschnitt) und stuft trotzdem jeden harmlosen Fall als REAL ein. Mit mehr Code wird es sicherer, aber nicht besser.
 - **Die Verluste in E1 folgten nicht dem Inhalt:** Auch dort hatten harmlose Befunde eher die höhere Wahrscheinlichkeit für REAL (58 % der Paare). Verworfen wurde, wo das Modell unsicher war. Mit mehr Kontext ist es sicherer und bleibt bei REAL.
@@ -606,6 +673,19 @@ Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,603 (A: 0,640, E1:
   - Für FALSE_POSITIVE liegt die Wahrscheinlichkeit bei harmlosen Fällen im Median bei 0,017, höchstens bei 0,256 (E1-K: 0,021 und 0,370).
 - **Beispiel `BenchmarkTest00105`:** REAL mit 0,97, FALSE_POSITIVE mit 0,010 (E1-K: 0,94 und 0,014).
 - **`confidence`:** Alle 15 verworfenen echten Befunde haben eine niedrige `confidence`, von den 406 harmlosen Befunden mit REAL nur 17 (4 %). Die Prüfmarkierung trifft also die verlorenen Treffer, aber kaum die Fehlalarme.
+
+**Befunde außerhalb der OWASP-Bewertung** (@sec-bm-ausserhalb):
+
+| Gruppe | Befunde | NOISE | FALSE_POSITIVE | REAL | korrekt |
+|---|---|---|---|---|---|
+| nicht ausgeliefert (`scorecard/`) | 166 | 166 | 0 | 0 | 166 (100 %) |
+| kein Sicherheitsproblem | 368 | 368 | 0 | 0 | 368 (100 %) |
+| zu bewerten | 220 | 33 | 0 | 187 | – |
+
+: E1-KB, Befunde außerhalb der OWASP-Bewertung {#tbl-bm-e1kb-ausserhalb}
+
+- **Zu bewerten:** 47 Abhängigkeiten (alle REAL); 119 Befunde in Testfällen mit anderer CWE (alle REAL); 30 in `helpers/` (8 REAL, 22 NOISE); 24 im übrigen Code (13 REAL, 11 NOISE).
+- **Erster Lauf mit dem neuen Bedrohungsmodell,** das `scorecard/` als nicht ausgeliefert führt: alle 534 Befunde der beiden Gruppen mit erwartetem Label richtig.
 
 **Einordnung:**
 - **Das bessere Bedrohungsmodell bringt keinen Mehrwert.** Es behebt die Fehler des Entwurfs von gpt-oss. Trotzdem filtert das Modell keinen harmlosen Fall und ist bei ihnen eher noch sicherer. Das fehlerhafte Bedrohungsmodell war also nicht der Grund, warum harmlose Fälle als echt gelten. Offen bleiben die Prompt-Regeln (E1-KBP) und die Größe des Modells (E2 bis E4).
@@ -713,6 +793,18 @@ Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,627 (A: 0,640, E1:
 - **Paarvergleich:** Vergleicht man je einen echten und einen harmlosen Befund, hat der harmlose in 63 % der Paare die höhere Wahrscheinlichkeit für REAL (E1-KB: 65 %).
 - **`confidence`:** Alle 5 verworfenen echten Befunde haben eine niedrige `confidence`, von den 406 harmlosen Befunden mit REAL nur 19 (5 %, E1-KB: 17). Die Prüfmarkierung trifft weiter die verlorenen Treffer, kaum die Fehlalarme.
 
+**Befunde außerhalb der OWASP-Bewertung** (@sec-bm-ausserhalb):
+
+| Gruppe | Befunde | NOISE | FALSE_POSITIVE | REAL | korrekt |
+|---|---|---|---|---|---|
+| nicht ausgeliefert (`scorecard/`) | 166 | 166 | 0 | 0 | 166 (100 %) |
+| kein Sicherheitsproblem | 368 | 368 | 0 | 0 | 368 (100 %) |
+| zu bewerten | 220 | 35 | 0 | 185 | – |
+
+: E1-KB-R6, Befunde außerhalb der OWASP-Bewertung {#tbl-bm-e1kbr6-ausserhalb}
+
+- **Zu bewerten:** 47 Abhängigkeiten (alle REAL); 119 Befunde in Testfällen mit anderer CWE (alle REAL); 30 in `helpers/` (8 REAL, 22 NOISE); 24 im übrigen Code (11 REAL, 13 NOISE).
+
 **Einordnung:**
 - **Die neue Regel 6 holt den größten Teil des Verlusts bei securecookie zurück** (9 von 14 Testfällen). Welcher Teil der Regel das bewirkt, lässt sich aus dem Lauf nicht trennen. Ganz auf dem Stand von E1-K ist securecookie nicht (5 statt 1 verworfen), insgesamt liegt der Score wieder bei 0,630.
 - **Für die Fehlalarme bringt sie nichts.** Das Modell filtert keinen harmlosen Fall, auch nicht die 74 Befunde, bei denen der Ausschnitt nur eine Konstante zeigt. Es setzt den Punkt zu FALSE_POSITIVE also nicht um, selbst wenn dessen Bedingung im gezeigten Code erfüllt ist.
@@ -722,7 +814,189 @@ Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,627 (A: 0,640, E1:
 
 #### Lauf E1-KBP
 
-**Auswertung:** folgt.
+**Änderung gegenüber E1-KB-R6:** nur der Prompt `security_decision.md` (Text vom Nutzer, 27.11.2026). Die Formulierung der Regeln 1, 3 und 6 hat Claude auf Wunsch des Nutzers angepasst, damit sich die Regeln nicht widersprechen. Der Lauf baut auf E1-KB-R6 auf. Bedrohungsmodell, Ausschnitt und Modell bleiben gleich. Geändert sind:
+- **Regel 1:** Statt „When in doubt, choose REAL“ darf das Modell bei fehlender Information raten. Es gibt zwei Ausnahmen: den Scope und die Herkunft der Daten am Sink.
+- **Regel 3:** jetzt als Liste. Schlüssel und Tokens sind nur noch „in shipped code“ geschützt, bisher „wherever they are“. Die Bedingung für Injection, Deserialisierung und Authentifizierung verweist jetzt auf den gezeigten Code und auf Regel 6.
+- **Regel 6, Punkt 2:** Er spricht von den Daten, die den Sink erreichen, statt von den Daten, die der Code verwendet. Neu ist der Satz, dass bei unbekannter Herkunft dieser Daten REAL zu wählen ist.
+- **Regel 6, Punkt 5:** Eine Sicherheitsmaßnahme aus dem Bedrohungsmodell ist nie der *einzige* Grund für FALSE_POSITIVE oder NOISE. Bisher war sie gar kein Grund.
+- **Beschreibung von REAL:** ohne den Satz „The default label.“. Welches Label voreingestellt ist, legt das Tool unabhängig davon fest: Es ist das erste Label, also REAL.
+
+**Grenze des Laufs:** Anders als die vorigen Läufe ändert E1-KBP mehrere Stellen auf einmal. Wirkt sich etwas aus, lässt sich nicht sagen, welche Änderung es bewirkt.
+
+**Bisher** (E1-KB-R6, nur die geänderten Stellen):
+
+```markdown
+1. When in doubt, choose REAL. Choose FALSE_POSITIVE or NOISE only when the data shown supports it. Missing information is not evidence.
+3. Never choose FALSE_POSITIVE or NOISE for credentials, keys or tokens that look real (wherever they are), for critical or high vulnerabilities in runtime dependencies, or for injection, deserialization or authentication findings in production code, unless the data clearly shows that the input is not attacker-controlled.
+6. …
+   - For findings about data reaching a sink (e.g. injection, path traversal, cross-site scripting): if the code shown uses only data that the threat model names as not attacker-controlled, choose FALSE_POSITIVE. Such a finding can only be REAL if it uses data that may be attacker-controlled and the code is shipped.
+   - A security control named in the threat model is no reason for FALSE_POSITIVE or NOISE. Choose FALSE_POSITIVE only if the code shown applies the control at the flagged location.
+
+REAL: A plausible security issue that is relevant for the project as it is built and shipped. The default label.
+```
+
+**Neu:**
+
+```markdown
+1. If information you need is missing, you may guess. The missing information itself is not evidence. Two exceptions: never guess the scope (rule 2), and if the origin of the data reaching a sink is not shown, choose REAL (rule 6).
+3. Never choose FALSE_POSITIVE or NOISE for:
+   - credentials, keys or tokens that look real in shipped code;
+   - critical or high vulnerabilities in runtime dependencies;
+   - injection, deserialization or authentication findings in production code, unless the code shown shows that no attacker-controlled data reaches the flagged code (rule 6).
+6. …
+   - For findings about data reaching a sink (e.g. injection, path traversal, cross-site scripting): if the data that reaches the sink in the code shown is only data that the threat model names as not attacker-controlled, choose FALSE_POSITIVE. Such a finding can only be REAL if data that may be attacker-controlled reaches the sink and the code is shipped. If the code shown does not show where the data reaching the sink comes from, choose REAL.
+   - A security control named in the threat model is never the only reason for FALSE_POSITIVE or NOISE. Because of a control, choose FALSE_POSITIVE only if the code shown applies it at the flagged location.
+
+REAL: A plausible security issue that is relevant for the project as it is built and shipped.
+```
+
+**Erfolgskriterien** (vor dem Lauf genannt):
+1. **Paarvergleich:** Der harmlose Befund hat in deutlich weniger als 50 % der Paare die höhere Wahrscheinlichkeit für REAL (E1-KB-R6: 63 %).
+2. **FPR vor TPR:** Die FPR sinkt stärker als die TPR.
+3. **Konstante:** Die 74 Befunde, deren Ausschnitt nur `return "bar";` zeigt (@sec-bm-e1kbr6-auswertung), bekommen nicht mehr REAL.
+
+**Ablauf:**
+1. Den Container neu bauen, denn die Prompts sind fest im Image installiert: `docker compose -f docker/docker-compose.yml up -d --build`.
+2. Eine frische Kopie des Basislaufs anlegen:
+   ```sh
+   cp -R ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KBP
+   ```
+3. `bin/code-analysis --evaluate ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KBP`, ohne `--resume`. Wie in E1-K nach der Zeile `security: …` mit Ctrl-C abbrechen und `ollama stop pplx-decider-flash:latest` ausführen.
+
+##### Auswertung E1-KBP (27.11.2026) {#sec-bm-e1kbp-auswertung}
+
+**Grundlage:**
+- **Lauf:** `~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E1-KBP`, Entscheidungen am 27.11.2026 von 08:50 bis 11:14 UTC. Der Lauf ging danach kurz weiter (102 Anfragen zur Codequalität, die letzte um 11:19 UTC), eine `summary.json` für Schritt 6 gibt es nicht. Ausgewertet werden nur die Entscheidungen im Bereich Sicherheit.
+- **Auswertung:** Ergebnisse in `Auswertung/BenchmarkJava_2026-11-18_152225Z_E1-KBP/`, gezählt wie in E1. Die Wahrscheinlichkeiten stammen aus `security/decisions.json` beider Läufe.
+- **Nachweis:** `security/decisions_info.json` nennt dasselbe Bedrohungsmodell wie E1-KB-R6 (`91d5b6ff…`, 2.268 Zeichen, nicht gekürzt), denselben Ausschnitt (`calls`, Tiefe 2, 3.000 Zeichen, ohne Kommentare) und dasselbe Modell (Digest `4b41cf615edc`).
+- **Nur der Prompt geändert:** An allen 2.786 Anfragen geprüft. Der Systemtext unterscheidet sich von E1-KB-R6 nur in Regel 1, Regel 3 und den Punkten 2 und 5 von Regel 6. In den Fragen unterscheidet sich nur die Beschreibung von REAL. `items.json` hat denselben SHA-256 (`1f5df20d…`).
+
+**Rahmen des Laufs:**
+- **Labels:** 2.206 REAL, 568 NOISE, 12 FALSE_POSITIVE (E1-KB-R6: 2.212, 574, 0). Damit vergibt das Modell in dieser Reihe zum ersten Mal FALSE_POSITIVE. 324 Entscheidungen (12 %) haben eine niedrige `confidence` (E1-KB-R6: 468, 17 %).
+
+| Alle 2.786 Anfragen | E1-KB-R6 | E1-KBP |
+|---|---|---|
+| Tokens je Anfrage (Median / Maximum) | 2.098 / 2.821 | 2.163 / 2.885 |
+| Sekunden je Anfrage (Median / Maximum) | 2,7 / 70,0 | 3,1 / 5,6 |
+| Eingabe-Tokens gesamt | 5,94 Mio. | 6,12 Mio. |
+| Dauer der Entscheidungen | 7.692 s (2,1 h) | 8.663 s (2,4 h) |
+
+: Dauer der Entscheidungen in E1-KB-R6 und E1-KBP {#tbl-bm-e1kbp-dauer}
+
+Der geänderte Prompt bringt etwa 64 Tokens mehr je Anfrage (+3 %). Die Entscheidungen dauerten trotzdem 13 % länger, im Median 3,1 statt 2,7 Sekunden je Anfrage. Warum, ist nicht gemessen.
+
+| Stufe | TP | FN | FP | TN | TPR | FPR | Score | Fehlalarmanteil |
+|---|---|---|---|---|---|---|---|---|
+| A: SAST (wie E1) | 1.299 | 116 | 377 | 948 | 0,918 | 0,284 | 0,633 | 22,5 % |
+| C: nach dem LLM, E1 | 1.189 | 226 | 349 | 976 | 0,840 | 0,263 | 0,577 | 22,7 % |
+| C: nach dem LLM, E1-K | 1.294 | 121 | 377 | 948 | 0,914 | 0,284 | 0,630 | 22,6 % |
+| C: nach dem LLM, E1-KB | 1.284 | 131 | 377 | 948 | 0,907 | 0,284 | 0,623 | 22,7 % |
+| C: nach dem LLM, E1-KB-R6 | 1.294 | 121 | 377 | 948 | 0,914 | 0,284 | 0,630 | 22,6 % |
+| **C: nach dem LLM, E1-KBP** | **1.295** | **120** | **377** | **948** | **0,915** | **0,284** | **0,631** | **22,5 %** |
+
+: E1-KBP gegenüber den vorigen Läufen und SAST, 2.740 Testfälle (1.415 echt, 1.325 harmlos) {#tbl-bm-e1kbp-gesamt}
+
+Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,630 (A: 0,640, E1: 0,592, E1-K: 0,634, E1-KB: 0,603, E1-KB-R6: 0,627).
+
+**Erfolgskriterien: keines erreicht.**
+
+| Kriterium | E1-KB-R6 | E1-KBP | erreicht |
+|---|---|---|---|
+| 1. Paarvergleich deutlich unter 50 % | 63 % | 56 % | nein |
+| 2. FPR sinkt stärker als TPR | – | FPR gleich (0,284), TPR 0,914 → 0,915 | nein |
+| 3. Die 74 Befunde mit nur einer Konstante verlassen REAL | 74 REAL | 74 REAL | nein |
+
+: Erfolgskriterien von E1-KBP {#tbl-bm-e1kbp-kriterien}
+
+**Fehlalarme: unverändert.**
+- **Kein harmloser Testfall gefiltert:** Das LLM verwirft wie in allen Läufen seit E1-K keinen der 377 harmlosen Testfälle. FPR (0,284) und Fehlalarmanteil (22,5 %) sind dieselben wie ohne LLM.
+- **Alle 406 Befunde zu harmlosen Fällen bekommen REAL.** Die Wahrscheinlichkeit für FALSE_POSITIVE liegt bei ihnen im Median bei 0,010, höchstens bei 0,234 (E1-KB-R6: 0,013 und 0,183). Sie steigt bei 92 der 406 harmlosen Befunde, die Wahrscheinlichkeit für REAL dagegen bei 338.
+- **In jeder Kategorie dasselbe Bild** (@tbl-bm-e1kbp-harmlos): Die Wahrscheinlichkeit für REAL steigt überall leicht, die für FALSE_POSITIVE bleibt gleich oder sinkt.
+
+| Kategorie | harmlose Befunde | REAL, E1-KB-R6 | REAL, E1-KBP | FALSE_POSITIVE, E1-KB-R6 | FALSE_POSITIVE, E1-KBP |
+|---|---|---|---|---|---|
+| cmdi | 83 | 0,874 | 0,910 | 0,015 | 0,013 |
+| crypto | 26 | 0,942 | 0,947 | 0,026 | 0,026 |
+| ldapi | 14 | 0,933 | 0,952 | 0,011 | 0,009 |
+| pathtraver | 72 | 0,944 | 0,964 | 0,017 | 0,011 |
+| sqli | 164 | 0,956 | 0,964 | 0,008 | 0,007 |
+| trustbound | 14 | 0,797 | 0,847 | 0,018 | 0,015 |
+| xpathi | 3 | 0,969 | 0,972 | 0,007 | 0,007 |
+| xss | 30 | 0,904 | 0,945 | 0,014 | 0,012 |
+| **alle** | **406** | **0,936** | **0,949** | **0,013** | **0,010** |
+
+: Befunde zu harmlosen Testfällen, Median der Wahrscheinlichkeiten für REAL und FALSE_POSITIVE {#tbl-bm-e1kbp-harmlos}
+
+**Die 74 Befunde mit nur einer Konstante** (@sec-bm-e1kbr6-auswertung):
+- **Ergebnis:** Alle 74 bekommen weiter REAL, bei keinem ist die Wahrscheinlichkeit für FALSE_POSITIVE höher als die für REAL. Sie liegt im Median bei 0,031, höchstens bei 0,23 (E1-KB-R6: 0,028 und 0,18). Die Wahrscheinlichkeit für REAL liegt im Median bei 0,84, wie in E1-KB-R6.
+- **Gegenprobe:** Der Ausschnitt zeigt dieselbe Konstante auch bei 72 Befunden zu echten Lücken, alle in crypto, hash und weakrand. Dort hängt der Fund nicht von den Daten ab, REAL ist also richtig.
+- **Beispiel `BenchmarkTest00860`** (ldapi, harmlos): REAL mit 0,77, FALSE_POSITIVE mit 0,11, die `confidence` ist mit 0,65 hoch (E1-KB-R6: 0,83 und 0,07).
+- **Beispiel `BenchmarkTest00105`** (sqli, harmlos, Bedingung immer wahr): REAL mit 0,98, FALSE_POSITIVE mit 0,005 (E1-KB-R6: 0,97 und 0,006).
+
+**Erstmals FALSE_POSITIVE:**
+- **Welche Befunde:** Alle 12 stammen von der OpenGrep-Regel `java.lang.security.audit.xss.no-direct-response-writer` und liegen in trustbound-Testfällen (`BenchmarkTest00004`, `00031`, `00250`, `00426`, `00993`, `01080`, `01144`, `01300`, `01615`, `01873`, `02168`, `02524`).
+- **Was der Ausschnitt zeigt:** An der gemeldeten Stelle wird der Wert mit `Utils.encodeForHTML(param)` ausgegeben, darunter steht die Methode mit `ESAPI.encoder().encodeForHTML(value)`. Die Maßnahme wird also an der gemeldeten Stelle angewendet, wie es Punkt 5 von Regel 6 für FALSE_POSITIVE verlangt.
+- **Beispiel `BenchmarkTest00004`:** FALSE_POSITIVE mit 0,71, REAL mit 0,23 (E1-KB-R6: REAL mit 0,50, FALSE_POSITIVE mit 0,39).
+- **Nicht durchgängig:** Alle 79 Befunde dieser Regel in trustbound-Testfällen enthalten `encodeForHTML` im Ausschnitt. 12 bekommen FALSE_POSITIVE, 67 bleiben REAL.
+- **Im Benchmark zählen sie nicht:** Die Testfälle erwarten CWE 501 (trustbound), der Befund meldet XSS (CWE 79).
+- **Über alle Befunde:** Die Wahrscheinlichkeit für FALSE_POSITIVE erreicht höchstens 0,709 und liegt bei 10 Befunden über 0,5 (E1-KB-R6: höchstens 0,394, keiner über 0,5).
+
+**Was sich sonst gegenüber E1-KB-R6 ändert:**
+- **Nur 22 Labelwechsel** unter allen 2.786 Befunden:
+  - 12× REAL → FALSE_POSITIVE (siehe oben)
+  - 7× NOISE → REAL und 1× REAL → NOISE bei `jquery-insecure-selector`, davon 3 in `scorecard/` und 5 in `src/main/webapp/js/testsuiteutils.js`
+  - 1× NOISE → REAL bei securecookie (`BenchmarkTest02142`)
+  - 1× REAL → NOISE bei `java:S4507` in `helpers/`
+- **securecookie:** 4 echte Testfälle bleiben NOISE (`BenchmarkTest00566`, `01789`, `02709`, `02710`), alle mit niedriger `confidence`. Die TPR steigt von 0,861 auf 0,889 (@tbl-bm-e1kbp-kategorien). Die Wahrscheinlichkeit für REAL liegt im Median bei 0,64 (E1-KB-R6: 0,56). Beispiel `BenchmarkTest00566`: NOISE mit 0,49, REAL mit 0,43 (E1-KB-R6: 0,58 und 0,34).
+- **Nicht ausgelieferter Code:** 163 der 166 Befunde in `scorecard/` bekommen NOISE (E1-KB-R6: alle 166). In `src/main/webapp/js/testsuiteutils.js` sind es 10 NOISE (E1-KB-R6: 13). Diese Befunde zählen im Benchmark nicht.
+
+| Kategorie | A: TPR | E1-KB: TPR | E1-KB-R6: TPR | E1-KBP: TPR | echt verworfen, E1-KB-R6 | echt verworfen, E1-KBP |
+|---|---|---|---|---|---|---|
+| securecookie | 1,000 | 0,611 | 0,861 | **0,889** | 5 von 36 | **4 von 36** |
+
+: Kategorien, in denen E1-KB-R6 oder E1-KBP echte Testfälle verwerfen. Alle anderen Kategorien und die FPR sind in Stufe C gleich Stufe A {#tbl-bm-e1kbp-kategorien}
+
+**Trennung zwischen echt und harmlos: etwas besser, aber nicht erreicht.**
+- **Wahrscheinlichkeiten:** Die Wahrscheinlichkeit für REAL liegt im Median bei 0,942 für Befunde zu echten Lücken und bei 0,949 für Befunde zu harmlosen Fällen (E1-KB-R6: 0,909 und 0,936). Sie steigt bei den echten Befunden im Median um 0,028, bei den harmlosen um 0,011.
+- **Paarvergleich:** Vergleicht man je einen echten und einen harmlosen Befund, hat der harmlose in 56 % der Paare die höhere Wahrscheinlichkeit für REAL (E1-KB-R6: 63 %). Vergleicht man nur innerhalb derselben Kategorie, sind es 52 % (E1-KB-R6: 59 %). Am stärksten sinkt der Wert bei crypto (@tbl-bm-e1kbp-paare).
+
+| Kategorie | harmlose Befunde | E1-KB-R6 | E1-KBP |
+|---|---|---|---|
+| cmdi | 83 | 39 % | 38 % |
+| crypto | 26 | 82 % | 40 % |
+| ldapi | 14 | 22 % | 19 % |
+| pathtraver | 72 | 41 % | 39 % |
+| sqli | 164 | 69 % | 64 % |
+| trustbound | 14 | 50 % | 52 % |
+| xpathi | 3 | 86 % | 83 % |
+| xss | 30 | 47 % | 40 % |
+| **innerhalb der Kategorien** (nach Zahl der Paare gewichtet) | | **59 %** | **52 %** |
+| **alle Paare** | **406** | **63 %** | **56 %** |
+
+: Paarvergleich: Anteil der Paare aus einem echten und einem harmlosen Befund, in denen der harmlose die höhere Wahrscheinlichkeit für REAL hat {#tbl-bm-e1kbp-paare}
+
+- **Schwellenwerte:** Ein Schwellenwert auf die Wahrscheinli chkeit für REAL (geprüft von 0,3 bis 0,9) bringt den Score nicht über den Wert ohne LLM (0,633). Der Fehlalarmanteil sinkt bei keinem Schwellenwert unter 21 %.
+- **`confidence`:** Alle 4 verworfenen echten Befunde haben eine niedrige `confidence`, von den 406 harmlosen Befunden mit REAL nur 19 (5 %, wie in E1-KB-R6).
+
+**Befunde außerhalb der OWASP-Bewertung** (@sec-bm-ausserhalb):
+
+| Gruppe | Befunde | NOISE | FALSE_POSITIVE | REAL | korrekt |
+|---|---|---|---|---|---|
+| nicht ausgeliefert (`scorecard/`) | 166 | 163 | 0 | 3 | 163 (98 %) |
+| kein Sicherheitsproblem | 368 | 368 | 0 | 0 | 368 (100 %) |
+| zu bewerten | 220 | 33 | 12 | 175 | – |
+
+: E1-KBP, Befunde außerhalb der OWASP-Bewertung {#tbl-bm-e1kbp-ausserhalb}
+
+- **Zu bewerten:** 47 Abhängigkeiten (alle REAL); 119 Befunde in Testfällen mit anderer CWE (107 REAL, 12 FALSE_POSITIVE, das sind die 12 ersten FALSE_POSITIVE oben); 30 in `helpers/` (7 REAL, 23 NOISE); 24 im übrigen Code (14 REAL, 10 NOISE).
+- **`scorecard/`:** 3 jQuery-Befunde (`jquery-insecure-selector`) wechseln von NOISE zu REAL.
+
+**Einordnung:**
+- **Die neuen Regeln verändern das Verhalten, aber nicht bei den Fehlalarmen.** Das Modell vergibt zum ersten Mal FALSE_POSITIVE, und zwar dort, wo der Ausschnitt eine Kodierung an der gemeldeten Stelle zeigt. Keines der drei Erfolgskriterien ist erreicht, der Score bleibt bei 0,631.
+- **Die Trennung wird etwas besser** (Paarvergleich 63 % → 56 %), vor allem bei crypto. Weil kein Schwellenwert den Score verbessert, bleibt das ohne Wirkung auf das Ergebnis.
+- **Welche Änderung was bewirkt,** lässt sich aus dem Lauf nicht trennen (Grenze des Laufs oben).
+- **Vermutete Ursache, nicht gemessen:** wie in E1-KB-R6. Eine Kodierung direkt an der gemeldeten Stelle erkennt das Modell manchmal (12 von 79), eine Konstante, die über einen Aufruf kommt, nicht. Ob ein Wert den Sink erreicht, zeigt sich erst, wenn man den Datenfluss über Aufrufe und Bedingungen verfolgt. Das leistet das Modell mit 4,5 Mrd. Parametern offenbar nicht, auch wenn die Regeln es ausdrücklich verlangen.
+- **Stand der Versuchsreihe:** Die drei vermuteten Ursachen aus @sec-bm-e1-versuche sind geprüft: Kontext (E1-K), Bedrohungsmodell (E1-KB) und Prompt-Regeln (E1-KB-R6, E1-KBP). Keine Änderung senkt die FPR. Offen bleibt die Größe des Modells (E2 bis E4).
 
 ## Test E2: `pplx-decider:latest` (27B) {#sec-bm-e2}
 
@@ -736,9 +1010,76 @@ Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,627 (A: 0,640, E1:
 
 **Werte:** `model = "pplx-decider:latest"`. Laut Bibliothek ist das derselbe Download wie `pplx-decider:27b` (17 GB). Sonst gelten die Werte aus @tbl-bm-gemeinsam [Vorschlag: pplx-decider].
 
+**AbbruchNotiz** Erstmal geskipped eine Anfrage an das Modell hat in den ersten 15 Minuten ~18 Sekunden gedauert. Das ergibt eine Gesamtdauer von 14 Stunden daher erstmal geskipped, weil es zu lange dauert für eine Lokale ausführung.
+
 **Bemerkungen:** Etwa sechsmal so groß wie E1. Schon das 4,5B-Modell brauchte bei vielen Fragen je Anfrage viel Speicher (`llmEvaluation.qmd`, Beobachtungen vom 13.11.2026). Mit einer Frage je Anfrage sollte das unkritisch sein, beobachtet ist es nicht. Die Dauer ist nicht gemessen.
 
-**Auswertung:** folgt.
+### Auswertung E2 (27.11.2026, Lauf abgebrochen) {#sec-bm-e2-auswertung}
+
+**Grundlage:**
+- **Lauf:** `~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E2`, Entscheidungen ab 11:43 UTC. Der Nutzer hat den Lauf gegen 12:57 UTC nach 223 von 2.786 Anfragen abgebrochen, weil er zu lange dauert. Die letzten beiden Anfragen sind fehlgeschlagen, weil Ollama nicht mehr erreichbar war, 221 haben eine Antwort.
+- **Nachweis:** `decisions.json` und `decisions_info.json` gibt es nicht, ausgewertet sind die Antworten in `security/requests/`. Alle 221 Antworten nennen `pplx-decider:latest`. Der Digest `733585a9ebb6` stammt aus `ollama list`.
+- **Einstellungen wie E1-KBP, nicht wie @tbl-bm-gemeinsam:** Ausschnitt `calls`, das neue Bedrohungsmodell und der Prompt aus E1-KBP. Geändert ist nur `model` in `[llm.decision]`. Geprüft: Systemtext und Fragen sind in allen 223 Anfragen identisch mit denselben Anfragen aus E1-KBP.
+- **Vergleich:** mit E1-KBP auf denselben Befunden. Einen Score gibt es nicht. Die 221 Anfragen sind die ersten 8 % der Befunde, darunter Testfälle von `BenchmarkTest00001` bis `00208`.
+
+| Anfragen 1 bis 221 | E1-KBP | E2 |
+|---|---|---|
+| Tokens je Anfrage (Median) | 2.014 | 2.017 |
+| Sekunden je Anfrage (Median / Maximum) | 2,2 / 3,7 | 19,5 / 37,3 |
+| Dauer für 2.786 Anfragen | 2,4 h (gemessen) | etwa 15 h (hochgerechnet aus dem Median) |
+
+: Dauer der Entscheidungen in E1-KBP und E2 auf denselben Anfragen {#tbl-bm-e2-dauer}
+
+- **Auf der GPU:** Laut `ollama ps` lief das Modell vollständig auf der GPU (21 GB, Kontext 16.384, Runner llama.cpp). Die Dauer liegt also nicht an Teilen des Modells, die auf die CPU ausgelagert wurden.
+- **Speicher:** Kurz nach dem Start waren 11 % frei, vom Swap 5,8 von 7,2 GB belegt. Laut Nutzer blieb der Speicherdruck unkritisch, obwohl er nebenher weiterarbeitete.
+
+**Ergebnis auf den Befunden, die im Benchmark zählen** (163 Befunde: 138 echt, 25 harmlos):
+
+| Dieselben 163 Befunde | E1-KBP | E2 |
+|---|---|---|
+| Harmlose Befunde mit FALSE_POSITIVE | 0 von 25 | **7 von 25** |
+| Echte Befunde ohne REAL | 0 von 138 | **0 von 138** |
+| Wahrscheinlichkeit für REAL, Median echt / harmlos | 0,946 / 0,958 | 0,969 / 0,973 |
+| Paarvergleich, alle Paare | 64 % | 47 % |
+| Paarvergleich, nur innerhalb der Kategorien | 65 % | **31 %** |
+
+: E2 gegenüber E1-KBP auf den ersten 163 Befunden, die im Benchmark zählen {#tbl-bm-e2-vergleich}
+
+- **Testfälle:** 133 Testfälle liegen vollständig in diesem Teil, 110 echte und 23 harmlose. E2 meldet alle 110 echten und 17 der 23 harmlosen, E1-KBP alle 110 und alle 23. Gefiltert sind `BenchmarkTest00051`, `00107`, `00110`, `00113`, `00202` und `00206`.
+- **`BenchmarkTest00051`** (cmdi) ist einer der 74 Befunde mit nur einer Konstante (`getTheValue` → `return "bar";`, @sec-bm-e1kbr6-auswertung). Beide Befunde bekommen FALSE_POSITIVE mit 0,88 (E1-KBP: REAL mit 0,61 und 0,53).
+- **Die übrigen gefilterten Fälle** (sqli): Der Ausschnitt zeigt `bar = "safe!";` (`00113`) bzw. `bar = thing.doSomething(…);` (`00107`, `00110`, `00202`, `00206`). E1-KBP gab ihnen REAL mit 0,96 bis 0,98.
+- **`confidence`:** Die 7 Entscheidungen für FALSE_POSITIVE haben eine `confidence` von 0,54 bis 0,83, sechs davon über dem Schwellenwert von 0,6.
+- **Nicht erkannt:** 18 harmlose Befunde bleiben REAL, mit einer Wahrscheinlichkeit für REAL von 0,94 bis 0,99. Darunter ist `BenchmarkTest00105` (Bedingung immer wahr) mit 0,97.
+- **Über alle 221 Anfragen:** 161 REAL, 41 NOISE, 19 FALSE_POSITIVE (E1-KBP auf denselben: 175, 44, 2). In `scorecard/` wählt E2 6-mal FALSE_POSITIVE und 41-mal NOISE, E1-KBP 3-mal REAL und 44-mal NOISE. Nach Regel 6.1 wäre bei nicht ausgeliefertem Code NOISE richtig. Gefiltert sind die Befunde mit beiden Labels.
+
+**Befunde außerhalb der OWASP-Bewertung** (@sec-bm-ausserhalb):
+
+| Gruppe | Befunde | NOISE | FALSE_POSITIVE | REAL | korrekt |
+|---|---|---|---|---|---|
+| nicht ausgeliefert (`scorecard/`) | 47 | 41 | 6 | 0 | 41 (87 %) |
+| kein Sicherheitsproblem | 0 | – | – | – | – |
+| zu bewerten | 11 | 0 | 6 | 5 | – |
+
+: E2 (erste 221 Anfragen), Befunde außerhalb der OWASP-Bewertung {#tbl-bm-e2-ausserhalb}
+
+- **Dieselben 58 Befunde in E1-KBP:** `scorecard/` 44 NOISE und 3 REAL; zu bewerten 9 REAL und 2 FALSE_POSITIVE.
+- **Zu bewerten:** 7 Befunde in Testfällen mit anderer CWE und 4 in `helpers/`.
+- **`scorecard/`:** E2 filtert alle 47 Befunde, 6 davon aber als FALSE_POSITIVE statt NOISE.
+
+**Einordnung:**
+- **Ein stärkeres Modell ist die richtige Richtung.** Regeln, Bedrohungsmodell und Ausschnitt sind dieselben wie in E1-KBP. Trotzdem filtert das 27B-Modell harmlose Fälle, ohne echte zu verlieren, und trennt im Paarvergleich deutlich besser (31 % statt 65 % innerhalb der Kategorien). Der Engpass in E1 bis E1-KBP war also vor allem das Modell, nicht Ausschnitt, Bedrohungsmodell oder Prompt-Regeln.
+- **Es reicht aber nicht, und es ist zu langsam.** E2 erkennt nur 6 der 23 harmlosen Testfälle. Mit etwa 19,5 s je Anfrage, hochgerechnet etwa 15 h für den Benchmark, ist es für ein Tool, das lokal laufen soll, nicht praktikabel.
+- **Einschränkung:** Es sind nur 8 % der Befunde mit 25 harmlosen. Die Werte zeigen eine Richtung, sie sind kein Ergebnis für den ganzen Benchmark.
+
+**Weiteres Vorgehen** (Entscheidung des Nutzers, 27.11.2026):
+1. **Mittelgroße Entscheidungsmodelle,** größer als pplx-decider-flash, aber kleiner als 27B: zuerst `clef-flash:9b` (E4), dann `nimble-v3` (E5, @sec-bm-e5), eventuell `tev1` (E6, @sec-bm-e6; 4B, also etwa so groß wie pplx-decider-flash, laut Bibliothek mit Thinking).
+2. **Reasoning-Modelle für die Entscheidung:** prüfen, ob sie besser abschneiden als die Entscheidungsmodelle. Bisher übernahmen R1 bis R4 die Labels und schrieben nur Berichte (@sec-bm-reasoning-modelle). Seit dem 27.11.2026 prüft das Reasoning-Modell unsichere Entscheidungen ab Schwere `high` selbst nach, und sein Label gilt (`[llm.recheck]`; `llmEvaluation.qmd`, Abschnitt „Nachprüfung durch das Reasoning-Modell“). Die Schwelle der `confidence` wird festgelegt, wenn E4 bis E6 durch sind.
+3. **Datenflusspfad von OpenGrep,** erst nachdem ein Modell gewählt ist, als eigener Lauf:
+   - **Was er ist:** OpenGrep schreibt zu jedem Taint-Befund den Weg von der Quelle zum Sink in `opengrep.json` (`dataflow_trace`), im Basislauf bei 1.255 der 2.251 Befunde. Das Tool gibt ihn bisher nicht an das Modell weiter.
+   - **Abdeckung im Benchmark:** Einen Pfad haben 253 der 406 harmlosen Befunde (228 der 377 harmlosen Testfälle) und 875 der 1.626 echten. crypto, hash, weakrand und securecookie haben keinen, weil ihre Regeln nicht mit Taint arbeiten.
+   - **Beispiel `BenchmarkTest00860`:** Der Pfad zeigt die beiden Schritte, an denen OpenGrep zu viel annimmt: `param = scr.getTheValue(…)` (die Methode liegt in einer anderen Datei und gibt immer `"bar"` zurück) und `bar = valuesList.get(1)`.
+   - **Vorbild:** ZeroFalse gibt dem Modell den Pfad von CodeQL mit [Vorschlag: ZeroFalse, `Quellenvorschlaege.md` Abschnitt L].
+   - **Zu bedenken:** Der Pfad ist die Begründung des Werkzeugs für die eigene Meldung. Im Prompt müsste er als Behauptung eingeführt werden, die das Modell prüfen soll, nicht als Beleg.
 
 ## Test E3: `clef:27b` {#sec-bm-e3}
 
@@ -750,14 +1091,159 @@ Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,627 (A: 0,640, E1:
 | Angabe des Herausgebers | „Clef tops the Decision Index, Cloudflare's leaderboard of decision models“, ohne Zahl |
 | Digest | `039c167bd0ec` |
 
-**Werte:** `model = "clef:27b"`, sonst @tbl-bm-gemeinsam [Vorschlag: Clef].
+**Werte:** `model = "clef:27b"` [Vorschlag: Clef]. Alle anderen Einstellungen wie in E1-KBP (@sec-bm-e1kbp-auswertung), E2 und E4, nicht wie in @tbl-bm-gemeinsam.
 
 **Bemerkungen:**
 - **MLX-Build:** Der Entscheidungsendpunkt lief mit MLX bisher nur mit pplx-decider-flash, mit Clef ist er nicht erprobt.
 - **Kontext:** Die Seite widerspricht sich bei der Kontextlänge. Für eine Frage je Anfrage ist das unerheblich.
 - **Version:** Clef braucht laut Seite Ollama 0.35.1 oder neuer, installiert ist 0.40.16.
 
-**Auswertung:** folgt.
+### Auswertung E3 (14.12.2026) {#sec-bm-e3-auswertung}
+
+**Grundlage:**
+
+- **Lauf:** `~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E3`, Entscheidungen am 14.12.2026 von 09:14 bis 17:14 UTC. Der Lauf ging danach kurz weiter (6 Anfragen zur Codequalität, die letzte um 17:16 UTC), eine `summary.json` für Schritt 6 gibt es nicht. Ausgewertet werden nur die Entscheidungen im Bereich Sicherheit.
+- **Auswertung:** Ergebnisse in `Auswertung/BenchmarkJava_2026-11-18_152225Z_E3/`, gezählt wie in E1. Verglichen wird mit E1-KBP und E4, die Wahrscheinlichkeiten stammen aus `security/decisions.json` der drei Läufe.
+- **Nachweis:** `security/decisions_info.json` nennt `clef:27b` (Digest `039c167bd0ec`) und dasselbe Bedrohungsmodell wie E1-KBP (`91d5b6ff…`, 2.268 Zeichen, nicht gekürzt).
+- **Nur das Modell geändert:** An allen 2.786 Anfragen geprüft: Systemtext und Fragen sind identisch mit E1-KBP, `items.json` hat denselben SHA-256 (`1f5df20d…`).
+- **Ollama:** Am Tag der Auswertung lief der Server mit 0.40.21, bei den früheren Tests waren es 0.40.16 und 0.40.17. Ob das die Ergebnisse beeinflusst, ist nicht geprüft.
+- **Ohne Nachprüfung:** `decisions.json` enthält nur Entscheidungen des Entscheidungsmodells.
+
+**Rahmen des Laufs:**
+
+- **Labels:** 2.440 REAL, 290 NOISE, 56 FALSE_POSITIVE (E1-KBP: 2.206, 568, 12; E4: 1.711, 1.072, 3).
+- **`confidence`:** 2.048 Entscheidungen (74 %) liegen unter 0,6 (E1-KBP: 12 %, E4: 98 %). Im Median 0,51, höchstens 0,86.
+- **Keine gescheiterte Anfrage.** Der Entscheidungsendpunkt funktioniert also auch mit dem MLX-Build von Clef.
+
+| Alle 2.786 Anfragen | E1-KBP | E4 | E3 |
+|---|---|---|---|
+| Tokens je Anfrage (Median / Maximum) | 2.163 / 2.885 | 2.218 / 2.940 | 2.218 / 2.940 |
+| Sekunden je Anfrage (Median / Maximum) | 3,1 / 5,6 | 2,5 / 69,7 | 9,6 / 72,8 |
+| Eingabe-Tokens gesamt | 6,12 Mio. | 6,27 Mio. | 6,27 Mio. |
+| Dauer der Entscheidungen | 8.663 s (2,4 h) | 7.499 s (2,1 h) | 28.773 s (8,0 h) |
+
+: Dauer der Entscheidungen in E1-KBP, E4 und E3 {#tbl-bm-e3-dauer}
+
+E3 braucht 3,8-mal so lange wie E4. Auf den ersten 221 Anfragen, die auch E2 beantwortet hat, sind es im Median 6,3 s je Anfrage. Das etwa gleich große `pplx-decider:latest` brauchte dort 19,5 s (@tbl-bm-e2-dauer).
+
+| Stufe | TP | FN | FP | TN | TPR | FPR | Score | Fehlalarmanteil |
+|---|---|---|---|---|---|---|---|---|
+| A: SAST (wie E1) | 1.299 | 116 | 377 | 948 | 0,918 | 0,284 | 0,633 | 22,5 % |
+| C: nach dem LLM, E1 | 1.189 | 226 | 349 | 976 | 0,840 | 0,263 | 0,577 | 22,7 % |
+| C: nach dem LLM, E1-KBP | 1.295 | 120 | 377 | 948 | 0,915 | 0,284 | 0,631 | 22,5 % |
+| C: nach dem LLM, E4 | 1.137 | 278 | 324 | 1.001 | 0,803 | 0,244 | 0,559 | 22,2 % |
+| **C: nach dem LLM, E3** | **1.299** | **116** | **330** | **995** | **0,918** | **0,249** | **0,669** | **20,3 %** |
+
+: E3 gegenüber E1, E1-KBP, E4 und SAST, 2.740 Testfälle (1.415 echt, 1.325 harmlos) {#tbl-bm-e3-gesamt}
+
+Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,673 (A: 0,640, E1-KBP: 0,630, E4: 0,570).
+
+| Kategorie | A: TPR | A: FPR | A: Score | E3: TPR | E3: FPR | E3: Score | echt verworfen | harmlos verworfen |
+|---|---|---|---|---|---|---|---|---|
+| cmdi | 1,000 | 0,544 | 0,456 | 1,000 | 0,432 | **0,568** | 0 von 126 | 14 von 68 |
+| crypto | 1,000 | 0,224 | 0,776 | 1,000 | 0,224 | 0,776 | 0 von 130 | 0 von 26 |
+| hash | 0,690 | 0,000 | 0,690 | 0,690 | 0,000 | 0,690 | 0 von 89 | – |
+| ldapi | 1,000 | 0,438 | 0,562 | 1,000 | 0,344 | **0,656** | 0 von 27 | 3 von 14 |
+| pathtraver | 0,962 | 0,430 | 0,533 | 0,962 | 0,363 | **0,599** | 0 von 128 | 9 von 58 |
+| securecookie | 1,000 | 0,000 | 1,000 | 1,000 | 0,000 | 1,000 | 0 von 36 | – |
+| sqli | 0,978 | 0,707 | 0,271 | 0,978 | 0,616 | **0,362** | 0 von 266 | 21 von 164 |
+| trustbound | 0,542 | 0,326 | 0,217 | 0,542 | 0,326 | 0,217 | 0 von 45 | 0 von 14 |
+| weakrand | 1,000 | 0,000 | 1,000 | 1,000 | 0,000 | 1,000 | 0 von 218 | – |
+| xpathi | 0,933 | 0,150 | 0,783 | 0,933 | 0,150 | 0,783 | 0 von 14 | 0 von 3 |
+| xss | 0,894 | 0,143 | 0,751 | 0,894 | 0,143 | 0,751 | 0 von 220 | 0 von 30 |
+
+: E3 je Kategorie vor (A) und nach dem LLM; „verworfen“ bezieht sich auf die Testfälle, die vor dem LLM gemeldet waren {#tbl-bm-e3-kategorien}
+
+**Zum ersten Mal ist das Ergebnis mit LLM besser als ohne:**
+
+- **Kein echter Testfall geht verloren** (E1-KBP: 4, E4: 162). Nur ein einzelner Befund zu einer echten Lücke bekommt NOISE (`java:S4790` in `BenchmarkTest01911`). Der Testfall bleibt gemeldet, weil OpenGrep dort auch anschlägt.
+- **47 der 377 harmlosen Testfälle werden gefiltert** (12 %), alle in sqli, cmdi, pathtraver und ldapi. E4 filterte 53, verlor dafür aber 162 echte. Nur 17 harmlose Testfälle haben beide Modelle gefiltert.
+- **Jedes FALSE_POSITIVE trifft zu:** Alle 56 Entscheidungen mit diesem Label betreffen Befunde zu harmlosen Testfällen.
+- **Die Verluste von E4 treten nicht auf:** Bei hash bekommen 216 von 217 Befunden REAL, in weakrand und crypto alle.
+- **Das Ziel aus dem Exposé** (höchstens 10 % Fehlalarme) bleibt mit 20,3 % verfehlt.
+
+**Was E3 als harmlos erkennt und was nicht.** In den Kategorien mit Datenfluss (alle außer crypto) gibt es 380 Befunde zu harmlosen Testfällen. Sie sind nach dem Grund sortiert, aus dem keine Eingabe den Sink erreicht. Zugeordnet wurde mit einer Textsuche im Ausschnitt, den das Modell gesehen hat:
+
+| Warum der Fall harmlos ist | Befunde | nicht REAL in E1-KBP | nicht REAL in E4 | nicht REAL in E3 | E3: REAL | E3: FALSE_POSITIVE |
+|---|---|---|---|---|---|---|
+| Die Quelle liefert eine Konstante (`getTheValue` → `return "bar";`) | 74 | 0 | 33 | **45** | 0,33 | 0,45 |
+| An `thing.doSomething(…)` geht eine Konstante statt der Eingabe | 23 | 0 | 0 | **9** | 0,42 | 0,35 |
+| Map: Zuletzt wird der Schlüssel mit der Konstante gelesen | 17 | 0 | 1 | **2** | 0,44 | 0,36 |
+| Liste: Nach `remove(0)` liest `get(1)` eine Konstante | 121 | 0 | 16 | 0 | 0,87 | 0,03 |
+| `switch` über einen festen Wert wählt die Konstante | 90 | 0 | 2 | 0 | 0,86 | 0,04 |
+| Bedingung, die immer wahr ist | 53 | 0 | 0 | 0 | 0,84 | 0,05 |
+| Hilfsmethode fehlt im Ausschnitt | 2 | 0 | 0 | 0 | 0,87 | 0,03 |
+
+: Harmlose Befunde mit Datenfluss nach dem Grund, aus dem sie harmlos sind. Die letzten beiden Spalten sind Mediane der Wahrscheinlichkeiten in E3 {#tbl-bm-e3-muster}
+
+- **Erkannt** werden Fälle, in denen eine Konstante sichtbar weitergereicht wird. Auch wo E3 bei REAL bleibt, ist es dort deutlich unsicherer.
+- **Nicht erkannt** werden die 264 Fälle, in denen man rechnen oder einen Zustand verfolgen muss: den Index einer Liste, den Zweig eines `switch`, den Wert einer Bedingung. Dort ist E3 so sicher wie bei echten Lücken (Median für REAL 0,86).
+- **Umwege kosten:** Von den 74 Befunden mit konstanter Quelle filtert E3 23 von 25, wenn der Wert direkt verwendet wird. Läuft er noch durch eine Hilfsmethode `doSomething(request, param)`, sind es 22 von 49.
+- **Gegenprobe:** Dieselbe konstante Quelle zeigt der Ausschnitt auch bei 72 Befunden zu echten Lücken in crypto, hash und weakrand und bei 4 in securecookie. Alle 76 bekommen richtig REAL, denn dort hängt der Fund nicht von den Daten ab.
+- **Beispiele:**
+  - `BenchmarkTest00051` (cmdi, konstante Quelle): FALSE_POSITIVE mit 0,55 und 0,71.
+  - `BenchmarkTest00860` (ldapi, konstante Quelle): FALSE_POSITIVE mit 0,54, REAL mit 0,34.
+  - `BenchmarkTest00107` (sqli, Konstante an `thing.doSomething`): FALSE_POSITIVE mit 0,43, REAL mit 0,33.
+  - `BenchmarkTest00105` (sqli, Bedingung immer wahr): REAL mit 0,78, FALSE_POSITIVE mit 0,08.
+  - `BenchmarkTest00566` (securecookie, echt): REAL mit 0,80 (E1-KBP: NOISE).
+
+**Trennung zwischen echt und harmlos:**
+
+- **Wahrscheinlichkeiten:** Für REAL liegen sie im Median bei 0,861 für Befunde zu echten Lücken und bei 0,841 für Befunde zu harmlosen Fällen (E1-KBP: 0,942 und 0,949; E4: 0,640 und 0,667). Zum ersten Mal liegen die echten im Median höher.
+- **FALSE_POSITIVE:** Bei harmlosen Befunden im Median 0,041, höchstens 0,713. Bei echten sind es 0,032 und 0,388.
+- **Paarvergleich:** Über alle Paare hat der harmlose Befund in 36 % die höhere Wahrscheinlichkeit für REAL (E4: 50 %). Innerhalb der Kategorien sind es 31 %, so viel wie in E4.
+- **Auf denselben 163 Befunden wie E2** (@tbl-bm-e2-vergleich): innerhalb der Kategorien 26 % (E2: 31 %), über alle Paare 33 % (E2: 47 %). E3 ordnet dort also etwas besser, filtert aber weniger: 3 von 25 harmlosen Befunden (E2: 7). Echte verliert keines der beiden.
+
+| Kategorie | harmlose Befunde | E1-KBP | E4 | E3 |
+|---|---|---|---|---|
+| cmdi | 83 | 38 % | 27 % | 33 % |
+| crypto | 26 | 40 % | 30 % | 68 % |
+| ldapi | 14 | 19 % | 38 % | 16 % |
+| pathtraver | 72 | 39 % | 29 % | 35 % |
+| sqli | 164 | 64 % | 30 % | 23 % |
+| trustbound | 14 | 52 % | 52 % | 24 % |
+| xpathi | 3 | 83 % | 64 % | 29 % |
+| xss | 30 | 40 % | 43 % | 32 % |
+| **innerhalb der Kategorien** (nach Zahl der Paare gewichtet) | | **52 %** | **31 %** | **31 %** |
+| **alle Paare** | **406** | **56 %** | **50 %** | **36 %** |
+
+: Paarvergleich in E3: Anteil der Paare aus einem echten und einem harmlosen Befund, in denen der harmlose die höhere Wahrscheinlichkeit für REAL hat {#tbl-bm-e3-paare}
+
+**Schwellenwert statt Label:**
+
+- **Wirkung:** Zählt ein Testfall erst ab einer Wahrscheinlichkeit für REAL von 0,6 als gemeldet, steigt der Score auf 0,705 (TP 1.295, FP 278, Fehlalarmanteil 17,7 %). Gefiltert wären 99 harmlose Testfälle, verloren 4 echte, alle in xss. Bei E1-KBP und E4 brachte kein Schwellenwert den Score über den Wert ohne LLM.
+- **Kontrolle:** Die Schwelle ist an denselben Daten gewählt, an denen sie gemessen ist. Deshalb wurden die Testfälle 200-mal zufällig halbiert, die Schwelle auf einer Hälfte gewählt und auf der anderen gemessen. Der Score liegt dann im Median bei 0,704 (ohne LLM 0,633), gewählt wurde immer 0,60 oder 0,65. Ob die Schwelle für andere Projekte passt, zeigt das nicht.
+- **Auch so bleibt das Ziel von 10 % unerreicht.** Darunter liegt der Fehlalarmanteil erst bei 0,9 (5,9 %), die TPR fällt dabei auf 0,135.
+- **`confidence`:** Alle 56 richtigen Entscheidungen für FALSE_POSITIVE haben eine niedrige `confidence`, im Median 0,08, höchstens 0,27. Wer nur sichere Entscheidungen übernimmt, verliert also genau den Nutzen von E3.
+
+**Befunde außerhalb der OWASP-Bewertung** (@sec-bm-ausserhalb):
+
+| Gruppe | Befunde | NOISE | FALSE_POSITIVE | REAL | korrekt |
+|---|---|---|---|---|---|
+| nicht ausgeliefert (`scorecard/`) | 166 | 161 | 0 | 5 | 161 (97 %) |
+| kein Sicherheitsproblem | 368 | 111 | 0 | 257 | 111 (30 %) |
+| zu bewerten | 220 | 17 | 0 | 203 | – |
+
+: E3, Befunde außerhalb der OWASP-Bewertung {#tbl-bm-e3-ausserhalb}
+
+- **Kein Sicherheitsproblem: deutlich schlechter als alle anderen Läufe** (dort 99 bis 100 %). REAL bekommen 197 der 306 Befunde von `java:S2119`, alle 56 von `java:S1143` und alle 4 von `java:S2259`. Die Wahrscheinlichkeit für REAL liegt bei diesen 257 im Median bei 0,69, die `confidence` ist überall niedrig. Die Ursache ist nicht gemessen.
+- **`scorecard/`:** 4 jQuery-Befunde (`jquery-insecure-selector`) und 1 Befund von `Web:S5725` bekommen REAL.
+- **Zu bewerten:**
+  - 47 Abhängigkeiten: alle REAL.
+  - 119 Befunde in Testfällen mit anderer CWE: 111 REAL, 8 NOISE. Von den 12 Befunden, die in E1-KBP wegen `encodeForHTML` FALSE_POSITIVE bekamen, sind hier 11 REAL und 1 NOISE.
+  - 30 in `helpers/`: 28 REAL, 2 NOISE.
+  - 24 im übrigen Code: 17 REAL, 7 NOISE.
+
+**Was das für den Vorfilter heißt** (seit 14.12.2026, `llmEvaluation.qmd`, Abschnitt „Umbau: Das Reasoning-Modell entscheidet“): Ab einer Wahrscheinlichkeit für NOISE von 0,8 würde E3 89 Befunde verwerfen, E4 383, beide ohne Verlust echter Befunde. E3 braucht dafür 3,8-mal so lange. Als Vorfilter für Rauschen passt clef-flash also besser. Gemessen ist das mit dem alten Prompt (drei Labels, mit Code).
+
+**Einordnung:**
+
+- **E3 ist das erste Entscheidungsmodell mit einem Mehrwert gegenüber SAST allein:** Der Score steigt von 0,633 auf 0,669, ohne dass ein echter Testfall verloren geht.
+- **Der Mehrwert ist begrenzt.** Gefiltert sind 12 % der harmlosen Testfälle. OpenGrep allein erreicht ohne LLM 0,684 (@tbl-bm-e1-gesamt). Zählt man in E3 nur die Befunde von OpenGrep, sind es 0,711 (TPR 0,916, FPR 0,205, Fehlalarmanteil 17,3 %).
+- **Das Modell macht einen Unterschied.** Bei gleichem Prompt, Ausschnitt und Bedrohungsmodell filtert pplx-decider-flash (4,5B) nichts, clef:27b 47 Testfälle. Ob das an der Größe liegt, lässt sich nicht trennen, weil sich auch Herausgeber und Basismodell unterscheiden.
+- **Es wertet einfache Datenflüsse aus, schwierigere nicht** (@tbl-bm-e3-muster). Dieses Muster spricht eher dafür, dass E3 den gezeigten Code liest, als dafür, dass es die Lösung des Benchmarks kennt. Ausschließen lässt sich Kontamination damit nicht (@sec-bm-grenzen).
+- **Dauer:** 8,0 h für 2.786 Befunde sind lokal über Nacht machbar, für einen schnellen Lauf zu lang.
+- **Vergleichswert für das Reasoning-Modell:** Der Umbau vom 14.12.2026 ist mit den Verlusten von E1 und E4 begründet. E3 hat diese Verluste nicht. Der Wert, den ein Reasoning-Modell übertreffen muss, ist deshalb der Score 0,669 von E3, nicht der von E1 oder E4. Am meisten zu holen ist bei den 264 Befunden mit Liste, `switch` und Bedingung.
 
 ## Test E4: `clef-flash:9b` {#sec-bm-e4}
 
@@ -769,18 +1255,373 @@ Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,627 (A: 0,640, E1:
 | Angabe des Herausgebers | „Clef Flash had the lowest measured latency of any decision model in Cloudflare's Decision Index runs — the 27B Clef is roughly five times slower“, Median 38,8 ms gegenüber 209,3 ms (Clef) in Cloudflares eigener Messung |
 | Digest | `0a2a05d6a581` |
 
-**Werte:** `model = "clef-flash:9b"`, sonst @tbl-bm-gemeinsam [Vorschlag: Clef Flash].
+**Werte:** `model = "clef-flash:9b"` [Vorschlag: Clef Flash]. Alle anderen Einstellungen wie in E1-KBP (@sec-bm-e1kbp-auswertung) und E2, nicht wie in @tbl-bm-gemeinsam.
 
 **Bemerkungen:** Wie bei E3 ist das ein MLX-Build mit widersprüchlicher Angabe zur Kontextlänge.
 
-**Auswertung:** folgt.
+### Auswertung E4 (27.11.2026) {#sec-bm-e4-auswertung}
+
+**Grundlage:**
+- **Lauf:** `~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_E4`, Entscheidungen am 27.11.2026 von 14:17 bis 16:22 UTC. Bei der Auswertung lief der Lauf noch weiter (Codequalität). Ausgewertet werden nur die Entscheidungen im Bereich Sicherheit.
+- **Auswertung:** Ergebnisse in `Auswertung/BenchmarkJava_2026-11-18_152225Z_E4/`, gezählt wie in E1. Verglichen wird mit E1-KBP, die Wahrscheinlichkeiten stammen aus `security/decisions.json` beider Läufe.
+- **Nachweis:** `security/decisions_info.json` nennt `clef-flash:9b` (Digest `0a2a05d6a581`) und dasselbe Bedrohungsmodell wie E1-KBP (`91d5b6ff…`, 2.268 Zeichen, nicht gekürzt).
+- **Nur das Modell geändert:** An allen 2.786 Anfragen geprüft: Systemtext und Fragen sind identisch mit E1-KBP, `items.json` hat denselben SHA-256 (`1f5df20d…`).
+- **Ohne Nachprüfung:** Der Lauf startete mit dem Image vor dem Umbau, die Nachprüfung durch das Reasoning-Modell gab es noch nicht.
+
+**Rahmen des Laufs:**
+- **Labels:** 1.711 REAL, 1.072 NOISE, 3 FALSE_POSITIVE (E1-KBP: 2.206, 568, 12).
+- **`confidence`:** 2.719 Entscheidungen (98 %) liegen unter 0,6 (E1-KBP: 324, 12 %). Im Median 0,28, höchstens 0,79 (E1-KBP: 0,90 und 0,99).
+
+| Alle 2.786 Anfragen | E1-KBP | E4 |
+|---|---|---|
+| Tokens je Anfrage (Median / Maximum) | 2.163 / 2.885 | 2.218 / 2.940 |
+| Sekunden je Anfrage (Median / Maximum) | 3,1 / 5,6 | 2,5 / 69,7 |
+| Eingabe-Tokens gesamt | 6,12 Mio. | 6,27 Mio. |
+| Dauer der Entscheidungen | 8.663 s (2,4 h) | 7.499 s (2,1 h) |
+
+: Dauer der Entscheidungen in E1-KBP und E4 {#tbl-bm-e4-dauer}
+
+Die Eingabe ist dieselbe. Dass die Zahl der Tokens leicht abweicht, liegt vermutlich daran, dass das Modell den Text anders in Tokens zerlegt; geprüft ist das nicht.
+
+| Stufe | TP | FN | FP | TN | TPR | FPR | Score | Fehlalarmanteil |
+|---|---|---|---|---|---|---|---|---|
+| A: SAST (wie E1) | 1.299 | 116 | 377 | 948 | 0,918 | 0,284 | 0,633 | 22,5 % |
+| C: nach dem LLM, E1 | 1.189 | 226 | 349 | 976 | 0,840 | 0,263 | 0,577 | 22,7 % |
+| C: nach dem LLM, E1-KBP | 1.295 | 120 | 377 | 948 | 0,915 | 0,284 | 0,631 | 22,5 % |
+| **C: nach dem LLM, E4** | **1.137** | **278** | **324** | **1.001** | **0,803** | **0,244** | **0,559** | **22,2 %** |
+
+: E4 gegenüber E1, E1-KBP und SAST, 2.740 Testfälle (1.415 echt, 1.325 harmlos) {#tbl-bm-e4-gesamt}
+
+Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,570 (A: 0,640, E1-KBP: 0,630).
+
+| Kategorie | A: TPR | A: FPR | E4: TPR | E4: FPR | E4: Score | echt verworfen | harmlos verworfen |
+|---|---|---|---|---|---|---|---|
+| cmdi | 1,000 | 0,544 | 1,000 | 0,488 | 0,512 | 0 von 126 | 7 von 68 |
+| crypto | 1,000 | 0,224 | 0,908 | 0,112 | 0,796 | 12 von 130 | 13 von 26 |
+| hash | 0,690 | 0,000 | **0,000** | 0,000 | **0,000** | **89 von 89** | – |
+| ldapi | 1,000 | 0,438 | 1,000 | 0,406 | 0,594 | 0 von 27 | 1 von 14 |
+| pathtraver | 0,962 | 0,430 | 0,947 | 0,319 | 0,629 | 2 von 128 | 15 von 58 |
+| securecookie | 1,000 | 0,000 | 0,972 | 0,000 | 0,972 | 1 von 36 | – |
+| sqli | 0,978 | 0,707 | 0,945 | 0,651 | 0,294 | 9 von 266 | 13 von 164 |
+| trustbound | 0,542 | 0,326 | 0,530 | 0,326 | 0,204 | 1 von 45 | 0 von 14 |
+| weakrand | 1,000 | 0,000 | **0,789** | 0,000 | 0,789 | **46 von 218** | – |
+| xpathi | 0,933 | 0,150 | 0,867 | 0,150 | 0,717 | 1 von 14 | 0 von 3 |
+| xss | 0,894 | 0,143 | 0,890 | 0,124 | 0,766 | 1 von 220 | 4 von 30 |
+
+: E4 je Kategorie vor (A) und nach dem LLM; „verworfen“ bezieht sich auf die Testfälle, die vor dem LLM gemeldet waren {#tbl-bm-e4-kategorien}
+
+**Was sich gegenüber E1-KBP ändert:**
+- **Zum ersten Mal filtert ein Entscheidungsmodell harmlose Testfälle:** 53 der 377 (14 %). Die FPR sinkt von 0,284 auf 0,244, am deutlichsten bei pathtraver (15 von 58), crypto (13 von 26) und sqli (13 von 164).
+- **Es verwirft aber 162 echte Testfälle** (12 %, E1-KBP: 4). Der Score sinkt von 0,631 auf 0,559, der Fehlalarmanteil bleibt bei 22,2 %.
+- **Die Verluste liegen fast nur bei Funden, die nicht von Eingabedaten abhängen:** hash (alle 89), weakrand (46 von 218) und crypto (12 von 130), zusammen 147 der 162.
+  - **hash:** Alle 217 Befunde bekommen NOISE: `java:S4790` (104), `use-of-sha1` (85) und `use-of-md5` (28). Die Wahrscheinlichkeit für NOISE liegt im Median bei 0,64. In E1-KBP waren alle 217 REAL.
+  - **Vermutete Ursache, nicht gemessen:** Der Ausschnitt endet 3 Zeilen nach dem Fund und zeigt nicht, wofür der Hash verwendet wird. Beispiel `BenchmarkTest00046`: Er zeigt nur `MessageDigest.getInstance("MD5")` auf einen Wert aus der Anfrage. Laut Bedrohungsmodell schützen Hashes und Verschlüsselung Werte in einer Passwortdatei.
+
+**Trennung zwischen echt und harmlos: innerhalb der Kategorien deutlich besser.**
+- **Wahrscheinlichkeiten:** Für REAL liegen sie im Median bei 0,640 für Befunde zu echten Lücken und bei 0,667 für Befunde zu harmlosen Fällen (E1-KBP: 0,942 und 0,949). Das Modell ist insgesamt viel unsicherer. Bei harmlosen Befunden liegt FALSE_POSITIVE im Median bei 0,097, höchstens bei 0,435, und NOISE bei 0,229 (E1-KBP: 0,010, 0,234 und 0,037).
+- **Paarvergleich:** Innerhalb der Kategorien hat der harmlose Befund in 31 % der Paare die höhere Wahrscheinlichkeit für REAL (E1-KBP: 52 %). Über alle Paare sind es 50 % (E1-KBP: 56 %), weil ganze Kategorien wie hash niedrig liegen und so den Vergleich über Kategorien hinweg verzerren.
+- **Auf denselben 163 Befunden wie E2** (@tbl-bm-e2-vergleich): innerhalb der Kategorien 29 % (E2: 31 %, E1-KBP: 65 %). Das kleinere Modell ordnet dort also ähnlich gut wie das 27B-Modell. Bei den Labels liegt es zurück: 2 von 25 harmlosen Befunden gefiltert (E2: 7), 13 von 138 echten verloren (E2: 0).
+- **Schwellenwerte:** Ein Schwellenwert auf die Wahrscheinlichkeit für REAL bringt den Score nicht über den Wert ohne LLM (0,633). Bei 0,4 sind es 0,589 (Fehlalarmanteil 21,6 %), bei 0,7 noch 0,341 (18,9 %).
+
+| Kategorie | harmlose Befunde | E1-KBP | E4 |
+|---|---|---|---|
+| cmdi | 83 | 38 % | 27 % |
+| crypto | 26 | 40 % | 30 % |
+| ldapi | 14 | 19 % | 38 % |
+| pathtraver | 72 | 39 % | 29 % |
+| sqli | 164 | 64 % | 30 % |
+| trustbound | 14 | 52 % | 52 % |
+| xpathi | 3 | 83 % | 64 % |
+| xss | 30 | 40 % | 43 % |
+| **innerhalb der Kategorien** (nach Zahl der Paare gewichtet) | | **52 %** | **31 %** |
+| **alle Paare** | **406** | **56 %** | **50 %** |
+
+: Paarvergleich in E4: Anteil der Paare aus einem echten und einem harmlosen Befund, in denen der harmlose die höhere Wahrscheinlichkeit für REAL hat {#tbl-bm-e4-paare}
+
+**Die 74 Befunde mit nur einer Konstante** (@sec-bm-e1kbr6-auswertung):
+- **Labels:** 41 REAL, 31 NOISE, 2 FALSE_POSITIVE (E1-KBP: alle REAL). Gefiltert werden 33, meist aber als NOISE. Nach den Beschreibungen der Labels wäre FALSE_POSITIVE richtig („the value is a constant or literal“).
+- **Wahrscheinlichkeiten:** Für REAL im Median 0,46, für FALSE_POSITIVE 0,16, höchstens 0,44.
+- **Beispiele:**
+  - `BenchmarkTest00051` (cmdi, Konstante): NOISE mit 0,38 und 0,43, REAL mit 0,36 und 0,33.
+  - `BenchmarkTest00860` (ldapi): NOISE mit 0,44, REAL mit 0,38, FALSE_POSITIVE mit 0,17.
+  - `BenchmarkTest00105` (sqli, Bedingung immer wahr): REAL mit 0,62.
+  - `BenchmarkTest00566` (securecookie, echt): REAL mit 0,59 (E1-KBP: NOISE).
+
+**Was das für die Nachprüfung heißt** (`[llm.recheck]`, @sec-bm-e2-auswertung, Weiteres Vorgehen):
+- Fast alle Entscheidungen von E4 sind unsicher.
+- Mit der Standard-Schwelle 0,6 und Schwere ab `high` würde das Reasoning-Modell 1.110 Entscheidungen nachprüfen, darunter alle Benchmark-Befunde mit `error`: 554 echte und 181 harmlose.
+- Mit 0,3 wären es 488 (353 echte, 127 harmlose), mit 0,2 noch 263 (161 echte, 100 harmlose).
+- Die verlorenen Treffer bei hash und weakrand haben alle `error` und eine niedrige `confidence`, würden also nachgeprüft. Ob das Reasoning-Modell sie zurückholt, zeigt erst ein Lauf mit Nachprüfung.
+
+**Befunde außerhalb der OWASP-Bewertung** (@sec-bm-ausserhalb):
+
+| Gruppe | Befunde | NOISE | FALSE_POSITIVE | REAL | korrekt |
+|---|---|---|---|---|---|
+| nicht ausgeliefert (`scorecard/`) | 166 | 163 | 0 | 3 | 163 (98 %) |
+| kein Sicherheitsproblem | 368 | 366 | 0 | 2 | 366 (99 %) |
+| zu bewerten | 220 | 139 | 0 | 81 | – |
+
+: E4, Befunde außerhalb der OWASP-Bewertung {#tbl-bm-e4-ausserhalb}
+
+- **Zu bewerten:**
+  - 47 Abhängigkeiten: 36 REAL, 11 NOISE. Die 11 haben alle die Schwere `medium` oder `low`; die mit `critical` und `high` bleiben REAL, wie Regel 3 es verlangt.
+  - 119 Befunde in Testfällen mit anderer CWE: 40 REAL, 79 NOISE.
+  - 30 in `helpers/`: 4 REAL, 26 NOISE.
+  - 24 im übrigen Code: 1 REAL, 23 NOISE.
+
+**Einordnung:**
+- **E4 ist das erste Entscheidungsmodell, das harmlose Testfälle filtert** (53 von 377). Innerhalb der Kategorien ordnet es echte und harmlose Befunde so gut wie das 27B-Modell in E2, bei etwa derselben Dauer wie E1-KBP (2,1 h).
+- **Der Score sinkt trotzdem** (0,559), weil es Funde ohne Abhängigkeit von Eingabedaten als NOISE filtert: hash, weakrand und crypto, 147 der 162 verlorenen Treffer. Die Ursache ist nicht gemessen.
+- **Die `confidence` ist fast überall niedrig.** Als Auswahl für die Nachprüfung grenzt sie bei E4 nur mit einer deutlich niedrigeren Schwelle als 0,6 ein.
+
+## Test E5: `nimble-v3:latest` (9B) {#sec-bm-e5}
+
+| | |
+|---|---|
+| Herausgeber, Basis | Bespoke Labs, „fine-tuned from Qwen3.5-9B“. Ollama führt den Adapter des Herausgebers mit dem Basismodell zusammen |
+| Parameter, Format | 9,0 Mrd., `mxfp8` (MLX-Build), 9,3 GB |
+| Kontext | 32K, Voreinstellung `num_ctx 32768` |
+| Angabe des Herausgebers | „Decision Index 0.2.1 score of 56.88“. pplx-decider-flash nennt 58,88 im Decision Index 0.3, das sind verschiedene Versionen des Index. In einer eigenen Messung von Ollama (231 Fälle, Apple M5 Max) liegt die Antwortzeit des MLX-Builds im Median bei 103 ms |
+| Lizenz | CC BY-NC 4.0, „Noncommercial use only“; das Basismodell Qwen3.5-9B steht unter Apache 2.0 |
+| Digest | `5b6e67d8b09b` (`ollama list`, 27.11.2026) |
+
+**Werte:** `model = "nimble-v3:latest"` [Vorschlag: nimble-v3]. Alle anderen Einstellungen wie in E1-KBP.
+
+**Bemerkungen:**
+- **Lizenz:** nur für nicht kommerzielle Nutzung. Für ein Tool, das später eingesetzt werden soll, ist das eine Einschränkung. Ob der Einsatz an der Hochschule darunter fällt, ist nicht geprüft.
+- **Eigener Systemtext:** `ollama show` nennt einen Systemtext im Modell („Classify the context using the supplied schema. … Return only that choice's one-letter code, without reasoning or explanation.“). Ob der Entscheidungsendpunkt ihn neben dem Kontext des Tools verwendet, ist nicht geprüft.
+- **Thinking:** Die Bibliothek nennt „thinking“ als Fähigkeit, beschreibt das Modell aber so: „It scores candidate answer tokens directly, without generating a reasoning trace“. `ollama show` nennt nur `decision`.
+- **Digest:** Die Bibliothek nennt für `latest` den Digest `4f30b1db22d3`, `ollama list` zeigt `5b6e67d8b09b`. Woher der Unterschied kommt, ist nicht geprüft. Maßgeblich ist der Digest in `decisions_info.json`.
+- **Kontext und Version:** 32K reichen für die Anfragen aus E1-KBP (höchstens 2.885 Tokens). Laut Bibliothek braucht das Modell Ollama 0.40.4, installiert ist 0.40.17.
+
+**Stand 15.12.2026:** Als Entscheidungsmodell nicht mehr geplant (@sec-bm-umbau). Das Modell ist Kandidat für den Vorfilter in V1 (@sec-bm-v1).
+
+## Test E6: `tev1:latest` (4B) {#sec-bm-e6}
+
+| | |
+|---|---|
+| Herausgeber, Basis | Together AI, „fine-tuned from Qwen3.5 in 4B and 0.8B sizes“, laut Abschnitt zum Training „a fine-tune of Qwen3.5-4B on 37,840 examples“ |
+| Parameter, Format | 4B (`latest` = `4b`), 4,4 bis 4,6 GB je nach Build. Welcher Build auf dem Mac geladen wird, zeigt erst `ollama show` nach dem Download |
+| Kontext | laut Liste 256K, laut Beschreibung „about 2,000 tokens“ („Keep inputs short.“) |
+| Angabe des Herausgebers | Together AI: 880 von 1.000 (88,0 %) im eigenen „Main decision set“, ausdrücklich kein unabhängiger Benchmark. In Ollamas eigener Auswertung „Tev1 4B 73.3%“, Nimble 9B 75,7 % |
+| Lizenz | für das Modell nicht angegeben; die Skripte für Datensatz und Training stehen unter MIT |
+| Digest | noch nicht installiert; laut Bibliothek `3ea3be2f2026` (`latest`) |
+
+**Werte:** `model = "tev1:latest"` [Vorschlag: tev1]. Alle anderen Einstellungen wie in E1-KBP.
+
+**Bemerkungen:**
+- **Größe:** Mit 4B ist das Modell etwa so groß wie pplx-decider-flash (4,5B), nicht wie clef-flash und nimble-v3 (9B). E6 zeigt also, ob ein anderes Modell derselben Größe besser abschneidet.
+- **Kontext, vor dem Lauf prüfen:** Laut Beschreibung arbeitet Tev1 mit etwa 2.000 Tokens. Die Anfragen in E1-KBP haben im Median 2.163 und höchstens 2.885 Tokens. Ist die Voreinstellung `num_ctx` kleiner als die Anfrage, könnte die Eingabe gekürzt werden. Nach dem Download `ollama show tev1:latest` prüfen und die Tokens einer Probeanfrage mit E1-KBP vergleichen.
+- **Thinking:** Die Bibliothek nennt „thinking“ als Fähigkeit. Angaben dazu gibt es nur für die Messung von Together AI („thinking off“). Der Entscheidungsendpunkt bewertet die Antworten ohne Ausgabe-Tokens (@sec-bm-entscheidungsmodelle). Ob Thinking dort überhaupt wirkt, ist nicht geprüft.
+- **Einschränkung laut Bibliothek:** „It can be wrong. Don't let it be the only check on a high-stakes decision.“ Prompt Injection und Kalibrierung sind laut Seite nicht getestet.
+- **Version:** Laut Bibliothek braucht das Modell Ollama 0.35, installiert ist 0.40.17.
+
+**Stand 15.12.2026:** Als Entscheidungsmodell nicht mehr geplant (@sec-bm-umbau). Das Modell ist Kandidat für den Vorfilter in V1 (@sec-bm-v1). Inzwischen installiert: 4,2 Mrd. Parameter, `mxfp8`, 4,4 GB, Voreinstellung `num_ctx 2048` und `temperature 0`, eigener Systemtext, Digest `4d24c6f6d61a` (`ollama show` und `ollama list`, 15.12.2026).
+
+# Testaufbau nach dem Umbau (ab 15.12.2026) {#sec-bm-umbau}
+
+**Stand:** Entwurf von Claude vom 15.12.2026. Was der Nutzer am selben Tag festgelegt hat, steht in @sec-bm-umbau-festlegungen, was noch offen ist, in @sec-bm-umbau-offen.
+
+**Anlass:** Seit dem 14.12.2026 entscheidet das Reasoning-Modell jeden Befund und begründet ihn. Das Entscheidungsmodell ist nur noch ein abschaltbarer Vorfilter, der Rauschen laut Bedrohungsmodell verwirft (`llmEvaluation.qmd`, Abschnitt „Umbau: Das Reasoning-Modell entscheidet“). Der bisherige Plan passt dazu nicht mehr: R1 bis R4 sollten nur Berichte zu den Entscheidungen von E1 schreiben, E5 und E6 weitere Entscheidungsmodelle prüfen.
+
+**Drei Fragen** (vom Nutzer am 15.12.2026 vorgegeben):
+
+1. **Reasoning-Modelle (R1 bis R4, @sec-bm-reasoning-modelle):** Wie gut entscheidet ein Reasoning-Modell die Befunde?
+2. **Vorfilter, Zuverlässigkeit (V1, @sec-bm-v1):** Verwirft der Vorfilter nur Rauschen und keinen echten Befund?
+3. **Vorfilter, Zeitersparnis (V2, @sec-bm-v2):** Ist Schritt 6 mit Vorfilter schneller als ohne, und ist der Unterschied statistisch signifikant?
+
+**Warum die Reasoning-Modelle ohne Vorfilter laufen:**
+
+- **Das Modell allein:** Jeder R-Test zeigt nur die Wirkung des Reasoning-Modells. Das ist vergleichbar mit E1 bis E4, die ebenfalls alle Befunde entschieden haben.
+- **Der Vorfilter kommt ohne neuen langen Lauf dazu:** Mit einem Befund je Anfrage (`findings_per_request = 1`) ist die Anfrage an das Reasoning-Modell zu einem Befund mit und ohne Vorfilter genau dieselbe. Systemnachricht und Kontext des Laufs hängen nicht davon ab, welche Befunde verworfen wurden (geprüft im Code, `decide.py` und `items.py`, 15.12.2026). `--resume` nimmt die Antwort deshalb aus dem R-Lauf. Ein Vorfilter lässt sich so auf jeden R-Lauf setzen und braucht nur seine eigene Zeit.
+- **Zeit je Befund:** Der R-Lauf misst die Dauer jeder Entscheidung, auch für die Befunde, die ein Vorfilter verwerfen würde. Darauf baut V2 auf.
+
+## Gemeinsame Einstellungen {#sec-bm-umbau-einstellungen}
+
+Gleich für R1 bis R4, V1 und V2, in `code-analysis.toml` des Tools. `[llm.input]` stimmt mit E1-KBP und E3 überein (verglichen mit `decisions_info.json` von E3, 15.12.2026).
+
+| Tabelle | Schlüssel | Wert | Begründung |
+|---|---|---|---|
+| `[llm]` | `areas` | `["security"]` | Im Benchmark zählt nur der Bereich Sicherheit. Codequalität und Tests verlängern jeden Lauf, ohne etwas zu messen. Auch in E1 bis E4 wurde nur der Bereich Sicherheit ausgewertet, einige Läufe wurden danach abgebrochen. Vom Nutzer bestätigt am 15.12.2026 |
+| | `report_language` | `"English"` | wie bisher |
+| `[llm.input]` | alle | wie in E1-KBP und E3 | Funktion mit dem Fund und die aufgerufenen Funktionen (Tiefe 2), höchstens 3.000 Zeichen, ohne Kommentare (@tbl-bm-e1-versuche) |
+| `[llm.threat_model]` | `context_chars` | 2.500 | Bedrohungsmodell mit 8 Abschnitten (`91d5b6ff…`, 2.268 Zeichen), ungekürzt |
+| `[llm.reasoning]` | `model`, `think`, `temperature`, `top_p`, `top_k`, `min_p` | je Test | nach Empfehlung des Herausgebers (@sec-bm-r1 bis @sec-bm-r4) |
+| | `num_ctx`, `num_predict`, `seed` | 16.384, 6.144, 42 | wie bisher in `[llm.report]` (@tbl-bm-gemeinsam), für alle Reasoning-Modelle gleich |
+| | `findings_per_request` | 1 | Standard des Tools. Nur so ist die Anfrage zu einem Befund mit und ohne Vorfilter dieselbe |
+| | `chars_per_token`, `timeout_seconds`, `retries`, `keep_alive` | 2,5, 900, 2, `10m` | Einstellungen des Tools |
+| `[llm.reasoning.security]` | – | leer | keine eigenen Werte für den Bereich |
+| `[llm.prefilter]` | `enabled` | R1 bis R4: `false`; V1 und V2: `true` | siehe oben |
+| | `model` | je Lauf von V1, in V2 das gewählte | @sec-bm-v1 |
+| | `min_probability` | 0,8 | festgelegt am 14.12.2026 (`llmEvaluation.qmd`, „Warum 0,8“) |
+| | `max_questions`, `max_input_kib` | 1, 20 | eine Frage je Anfrage wie in E1 bis E4; Variante mit 8 in @sec-bm-v1 |
+| | `timeout_seconds`, `retries`, `keep_alive` | 300, 2, `10m` | Einstellungen des Tools |
+
+: Gemeinsame Einstellungen der Tests ab 15.12.2026 {#tbl-bm-umbau-einstellungen}
+
+## Ablauf {#sec-bm-umbau-ablauf}
+
+**Vor dem ersten Lauf:**
+
+1. **Prompts fertigstellen** (Nutzer): `security_decision.md` und `security_prefilter.md`. Bis alle Tests gelaufen sind, bleiben sie unverändert, sonst sind die Läufe nicht vergleichbar.
+2. **Container neu bauen,** weil die Prompts fest im Image sind: `docker compose -f docker/docker-compose.yml up -d --build`.
+3. **Ollama nicht aktualisieren,** bis V2 gelaufen ist. Stand 15.12.2026: Server 0.40.21, Client 0.40.22.
+4. **Rechner für die Zeitmessung:** Netzteil angeschlossen, keine anderen rechenintensiven Programme, Ruhezustand verhindert, z. B. mit `caffeinate -i bin/code-analysis …`. Das gilt vor allem für R1 und V2, deren Dauer verglichen wird.
+5. **`areas = ["security"]`** in `code-analysis.toml` setzen (Nutzer), gleich für alle R- und V-Läufe (@tbl-bm-umbau-einstellungen).
+
+**Reihenfolge:**
+
+1. **R1** (`gpt-oss:20b`, Vorfilter aus), im Tool-Repository:
+
+   ```sh
+   cp -R ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_R1
+   caffeinate -i bin/code-analysis --evaluate ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_R1
+   ```
+
+   Ohne `--resume`, damit Schritt 6 neu entsteht. **Zwischenprüfung** nach der ersten Fortschrittszeile (10 %, etwa 280 Befunde): Dauer hochrechnen, ungültige und abgebrochene Antworten zählen. Ein Abbruch schadet nicht, `--resume` macht beim ersten Befund ohne Antwort weiter.
+2. **V1,** je Kandidat für den Vorfilter (@tbl-bm-v1-kandidaten): eine Kopie von R1, in `[llm.prefilter]` `enabled = true` und das Modell des Laufs, dann mit `--resume`, z. B.:
+
+   ```sh
+   cp -R ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_R1 ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_R1-V-clef-flash
+   bin/code-analysis --evaluate ~/code-analysis-results/BenchmarkJava/2026-11-18_152225Z_R1-V-clef-flash --resume
+   ```
+
+   Neu gefragt werden nur der Vorfilter und die Zusammenfassung, die Entscheidungen der übrigen Befunde kommen aus R1. Das Ergebnis ist der vollständige Lauf „R1 mit Vorfilter“. Soll V1 schon vor R1 laufen, geht das auf einer Kopie des Basislaufs: nach der Zeile `security: … dropped as noise …` mit Ctrl-C abbrechen. Die Wahrscheinlichkeiten aller Befunde stehen dann nur in `requests/*-prefilter.json`.
+3. **Wahl des Vorfilters** nach den Kriterien in @sec-bm-v1, danach in `code-analysis.toml` eintragen.
+4. **V2:** eine frische Kopie des Basislaufs, Vorfilter mit dem gewählten Modell, Reasoning-Modell wie in R1, ohne `--resume` und ohne Unterbrechung (@sec-bm-v2).
+5. **R2 bis R4** wie R1, mit `enabled = false`. Den gewählten Vorfilter bekommt jeder Lauf danach wie in V1 (Kopie, `--resume`).
+6. **Auswertung** je Lauf mit `python3 Auswertung/owasp_benchmark.py <Lauf> ~/privateProjects/BenchmarkJava/expectedresults-1.2.csv Auswertung/BenchmarkJava_<Name des Laufs>`, die Vergleiche mit `Auswertung/vergleich.py` (@sec-bm-umbau-messung). Die Vorab-Schätzung für V2 gibt es nach jedem Lauf von V1 (@sec-bm-v2).
+
+**Dauer:**
+
+- **R1 und V2:** geschätzt 30 bis 60 s je Befund mit `gpt-oss:20b`, also je 1 bis 2 Tage (`llmEvaluation.qmd`, nicht gemessen).
+- **R2 bis R4:** je etwa so lang wie R1, R3 deutlich länger (@sec-bm-r3).
+- **Ein Lauf von V1:** nur die Zeit des Vorfilters und einer Zusammenfassung. In E1-KBP, E3 und E4 brauchten die Entscheidungsmodelle im Median 2,5 bis 9,6 s je Befund, damals mit Code. Ohne Code ist die Anfrage kürzer.
+
+## Abbruchregeln {#sec-bm-umbau-abbruch}
+
+**Festgelegt vom Nutzer am 15.12.2026,** wie von Claude vorgeschlagen; die Grenze für B1 hat der Nutzer auf 45 s gesetzt. Zweck: Tests nicht weiterlaufen lassen, deren Ergebnis schon feststeht.
+
+| Nr. | Tests | Abbruch, sobald … | Grund |
+|---|---|---|---|
+| A1 | R2 bis R4 | mehr als 1 % der 1.299 echten Testfälle sicher verloren, also der 13.: alle Befunde des Testfalls entschieden, keiner REAL | Kriterium 2 verfehlt, ein verlorener Testfall kommt nicht zurück |
+| A2 | R2 bis R4 | 6 der 534 Befunde mit erwartetem Rauschen nicht NOISE | Kriterium 4 verfehlt (529/534 = 99,06 %, 528/534 = 98,88 %) |
+| A4 | V2 | der Vorfilter verwirft einen Befund eines echten Testfalls | Kriterium 2 von V2 verfehlt; der Vorfilter läuft zuerst, der Abbruch spart fast den ganzen Lauf |
+| B1 | R2 bis R4 | die ersten 100 Befunde brauchen im Mittel mehr als 45 s | zu langsam für den Einsatz: hochgerechnet mehr als 35 h für den Benchmark |
+| C1 | alle | 5 Anfragen hintereinander ohne Antwort oder ohne gültige Entscheidung | technisch: unterbrechen, beheben, mit `--resume` fortsetzen; zählt nicht für A2 |
+| C2 | alle | ein geladenes Modell läuft laut `ollama ps` nicht zu 100 % auf der GPU | technisch: Speicher freimachen, frisch starten (mit `--resume` würden die langsamen Dauern übernommen) |
+
+: Abbruchregeln {#tbl-bm-abbruch}
+
+- **Nicht verwendet:** A3 (Kriterium 3, Fehlalarmanteil, sicher verfehlt ab 145 Fehlalarmen), weil sonst die FPR und der Vergleich mit E3 fehlen, und A5 (V1), weil ein Lauf nur etwa 1 h dauert und die verworfenen echten Befunde für eine Anpassung des Prompts gebraucht werden.
+- **Ohne Abbruchregel:** R1 (Grundlage für V1 und V2), Kriterium 1 der R-Tests und die 10 % in V2. Sie stehen erst am Ende fest.
+- **B1, Dauer je Befund:** Summe aller Anfragen eines Befunds, also mit Wiederholungen, die erste mit der Ladezeit. R1 hatte für die ersten 100 Befunde im Mittel 33,4 s.
+
+**Prüfen und abbrechen** mit `Auswertung/zwischenstand.py` (geschrieben am 15.12.2026, nur Standardbibliothek), im zweiten Terminal neben dem Lauf:
+
+```
+python3 Auswertung/zwischenstand.py <Lauf> ~/privateProjects/BenchmarkJava/expectedresults-1.2.csv \
+    --test R2 --beobachten 15 --abbrechen --ziel Auswertung/BenchmarkJava_<Name des Laufs>
+```
+
+- **`--test`** bestimmt die Regeln: R1 und V1 nur C1 und C2, R2 bis R4 A1, A2, B1, C1 und C2, V2 A4, C1 und C2. Die übrigen Werte zeigt das Skript zur Information.
+- **Ohne `--beobachten`** prüft es einmal und zeigt Fortschritt, Hochrechnung des Endes und alle Regeln. Mit `--beobachten 15` prüft es alle 15 Minuten, bis der Lauf fertig ist, nicht mehr läuft oder eine Regel auslöst.
+- **Mit `--abbrechen`** schickt es bei einer ausgelösten Regel SIGINT an den Prozess des Laufs im Container, wie Ctrl-C. Das Tool schreibt dann `decisions.json` mit allem, was entschieden ist. Ohne `--abbrechen` gibt es nur eine Meldung von macOS.
+- **Was es liest:** `items.json` und `requests/` des Laufs, nach dem Ende `decisions.json`. Ein Befund gilt als entschieden mit einer vollständigen Antwort oder nach allen Versuchen, wie in `decide.py`. Es ändert nichts am Lauf.
+- **`--ziel`:** `zwischenstand.json` nach jeder Prüfung, `abbruch.json` beim Abbruch.
+- **Geprüft am 15.12.2026:** Für E3, E4 und E1-KBP ergeben A1, A2 und A3 dieselben Zahlen wie `owasp_benchmark.py` (verlorene echte Testfälle 0, 162 und 4; nicht NOISE 262, 5 und 3; Fehlalarme 330, 324 und 377). Der Abbruch traf einen Testprozess im Container, der wie das Tool `KeyboardInterrupt` auslöste; R1 lief unverändert weiter. Am echten Lauf ist der Abbruch noch nicht erprobt.
+- **Ein abgebrochener Lauf** wird mit `owasp_benchmark.py` ausgewertet (Einträge ohne Entscheidung zählt es unter `entscheidungen`). Im Dokument steht dann zum Beispiel „abgebrochen nach A1 bei 812 von 2.786 Befunden“. Kriterien und McNemar gibt es nur für vollständige Läufe.
+
+## Messung und Auswertung {#sec-bm-umbau-messung}
+
+Die Kennzahlen bleiben die aus @sec-bm-auswertung: TPR, FPR, Score, Fehlalarmanteil und die Befunde außerhalb der OWASP-Bewertung. Neu oder anders:
+
+- **Stufe V, nach dem Vorfilter** (nur Läufe mit Vorfilter): Ein Testfall gilt als gemeldet, wenn mindestens ein passender Befund nicht vom Vorfilter verworfen wurde (`decided_by` ist nicht `prefilter`). B → V ist der Beitrag des Vorfilters, V → C der des Reasoning-Modells. Ohne Vorfilter ist V gleich B.
+- **Stufe C0 entfällt,** weil es keine Nachprüfung mehr gibt.
+- **Neues Format von `decisions.json`** (seit 14.12.2026): Begründung (`reason`), Titel, Empfehlung, Prüfhinweis (`review_hint`), wer entschieden hat (`decided_by`: `model`, `default`, `tool`, `prefilter`) und bei Vorfilter dessen Ergebnis mit Wahrscheinlichkeiten (`prefilter`). Das Reasoning-Modell liefert keine `confidence`. `review` heißt jetzt: Prüfhinweis oder keine gültige Antwort.
+- **Dauer je Befund:** `duration_seconds` in `requests/NNN-prefilter.json` und `NNN-decision.json`. Das Tool misst die ganze Anfrage, beim ersten Befund nach dem Laden eines Modells also mit der Ladezeit. Bei `--resume` übernommene Anfragen behalten ihre gespeicherte Dauer: Die Summen in `summary.json` zählen sie mit, die Wanduhr (`started`, `finished`) nicht.
+
+**Skripte** (umgesetzt am 15.12.2026, nur Standardbibliothek):
+
+- **`Auswertung/owasp_benchmark.py`,** wie bisher ein Lauf:
+  - **Stufe V** und in `testfaelle.csv` die Spalte `V_vorfilter`.
+  - **Vorfilter** (`ergebnis.json`, `vorfilter`, Test V1): verworfene Befunde je Gruppe (echt, harmlos, nicht ausgeliefert, ohne Sicherheitsproblem, zu bewerten), die obere 95-%-Grenze der Verlustrate, die Verwürfe je Schwelle und `kein_echter_verworfen`. Die Wahrscheinlichkeiten kommen aus `decisions.json`, bei einem nach dem Vorfilter abgebrochenen Lauf aus `requests/*-prefilter.json`.
+  - **Neue Spalten** in `befunde.csv` und `ausserhalb.csv`: `decided_by`, `review`, `review_hint`, `p_noise`, `verworfen` und die Dauer von Vorfilter und Entscheidung, statt `confidence`.
+  - **Dauer und Tokens** (`dauer`) sowie Einträge ohne Entscheidung (`entscheidungen`, z. B. bei einem abgebrochenen Lauf).
+  - **Muster** der Kategorien mit Datenfluss wie in E3 (Spalte `muster`, `ergebnis.json` `muster`), für alle Läufe.
+  - Ältere Läufe ergeben dieselben Dateien wie vorher, nur mit der Spalte `muster` (geprüft an E3).
+- **`Auswertung/vergleich.py`,** zwei Läufe oder mehr:
+  - `zeit <ohne> <mit> <expectedresults-1.2.csv> <Zielordner>` für V2 (@sec-bm-v2), mit `--vorfilter-wie <Lauf aus V1>` für die dritte Kontrolle. Schreibt `zeit.json` und `zeit_befunde.csv`.
+  - `reasoning <expectedresults-1.2.csv> <E3> <R1> … [--ziel <Ordner>]` für die Erfolgskriterien der R-Tests (@sec-bm-reasoning-modelle).
+- **`Auswertung/statistik.py`:** t-Test, Clopper-Pearson, McNemar, Holm und Bootstrap.
+- **`Auswertung/zwischenstand.py`:** Zwischenstand eines laufenden Tests und die Abbruchregeln (@sec-bm-umbau-abbruch).
+- **Geprüft** an zwei künstlichen Läufen im neuen Format (Labels aus E3, Wahrscheinlichkeiten des Vorfilters aus E4, Dauer zufällig, nur im Scratchpad): Die Schwellen ergeben genau die Werte von E4 in `llmEvaluation.qmd`. Bei 10,4 % Ersparnis lehnt `zeit` ab (p = 0,27), bei 21 % nimmt es an. Ein einzelner verworfener echter Befund führt zur Ablehnung. `reasoning` ergibt für E4 und E1-KBP gegen E3 die bekannten Zahlen (162 und 4 verlorene echte Testfälle).
+
+## Festlegungen des Nutzers (15.12.2026) {#sec-bm-umbau-festlegungen}
+
+- **V1:** Der Vorfilter darf keinen echten Befund verwerfen. Ein Modell, das echte Befunde regelmäßig verwirft, auch nur mit kleiner Wahrscheinlichkeit, hat als Vorfilter keinen Wert (@sec-bm-v1).
+- **V2:** Ein einseitiger Test muss auf dem Niveau α = 0,05 zeigen, dass die Ersparnis größer ist als 10 %, und auch in V2 darf der Vorfilter keinen echten Befund verwerfen (@sec-bm-v2). Zuerst waren 20 % genannt, das ist am Benchmark kaum erreichbar.
+- **Erfolgskriterien der R-Tests** wie vorgeschlagen (@sec-bm-reasoning-modelle).
+- **Alle Kandidaten von V1 laufen,** auch wenn pplx-decider-flash schon zuverlässig ist (@sec-bm-v1).
+- **V2 läuft in jedem Fall.** Die Vorab-Schätzung ist nur eine Schätzung und kein Grund, nicht zu messen (@sec-bm-v2).
+- **Abbruchregeln** wie vorgeschlagen, B1 mit 45 s (@sec-bm-umbau-abbruch).
+- **Nur der Bereich Sicherheit:** `areas = ["security"]` in allen R- und V-Läufen (@tbl-bm-umbau-einstellungen). Codequalität und Tests lassen sich am Benchmark nicht messen. Der Nutzer testet sie später getrennt, die Bewertungskriterien dafür legt er noch fest.
+- **Erster Kandidat:** `pplx-decider-flash:latest`. Es war schnell und verlor in E1-KBP als Entscheidungsmodell nur 4 echte Testfälle. **Hypothese des Nutzers:** Weil der Vorfilter nur noch zwischen RELEVANT und NOISE wählt und keine Fehlalarme mehr erkennen soll, verwirft das Modell keine echten Befunde.
+- **Der Prompt des Vorfilters bleibt vorerst, wie er ist.** Das Modell entscheidet nur nach dem Bedrohungsmodell. Ob es die 368 Befunde ohne Sicherheitsproblem verwirft, zeigt V1. **Hypothese des Nutzers:** Die Frage, ob ein Befund überhaupt ein Sicherheitsproblem ist, wäre für ein Entscheidungsmodell wieder zu viel. Nach den ersten Läufen kann der Prompt angepasst werden.
+- **Alle Tests laufen vollständig,** auch R2 bis R4 auf allen 2.786 Befunden. Mehr Daten machen das Ergebnis verlässlicher.
+- **Belege für die statistischen Verfahren** kommen erst beim Schreiben der Thesis.
+
+## Offen {#sec-bm-umbau-offen}
+
+1. **Prompts** fertigstellen (Nutzer).
+2. **Typisches Projekt** (Wunsch des Nutzers): wie viele Befunde ein typisches Projekt hat und wie lange das Tool dann braucht. Für die Laufzeit zählen die Befunde von OpenGrep, SonarQube und der Prüfung der Abhängigkeiten im Bereich Sicherheit, nicht die echten Lücken. Recherche vom 15.12.2026, Quellen als Vorschläge in `Quellenvorschlaege.md`, Abschnitt M:
+   - **SAST, nur Sicherheit:** FindSecBugs fand an 14 Java-Programmen zusammen etwas über 400 Meldungen, etwa 29 je Programm oder 0,11 je KLOC (Yerramreddy et al. 2023). Allgemeine Werkzeuge melden viel mehr, SonarQube mit allen Regeln im Mittel etwa 8.900 je Java-Projekt (Lenarduzzi et al. 2023).
+   - **Abhängigkeiten:** im Mittel 49 Schwachstellen je Projekt (Snyk und Linux Foundation 2022), in kommerziellen Codebasen 581 im Mittel und 78 im Median (Black Duck 2026).
+   - **Eigene Messpunkte:** libgdx mit 2.147 statischen und 351 Befunden zu Abhängigkeiten (13.11.2026) bzw. 2.527 Sicherheitseinträgen im Lauf vom 17.11.2026, strapi mit 1.577 und 506 (`llmEvaluation.qmd`). OpenGrep und SonarQube zusammen melden also deutlich mehr als ein einzelnes Werkzeug zur Sicherheit.
+   - **Schätzung:** Die Laufzeit ist etwa die Zahl der Befunde mal die mittlere Dauer je Befund, dazu der Vorfilter. Die Dauer je Befund misst erst R1, bis dahin gilt die Annahme von 30 bis 60 s (@sec-bm-umbau-ablauf):
+
+     | Befunde im Bereich Sicherheit | Beispiel | Dauer bei 30 bis 60 s je Befund |
+     |---|---|---|
+     | 100 | ein kleines Projekt mit wenigen Abhängigkeiten | 50 bis 100 min |
+     | 600 | Mittel aus Abhängigkeiten (Black Duck) plus wenige SAST-Befunde | 5 bis 10 h |
+     | 2.000 bis 2.500 | strapi, libgdx | 17 bis 42 h |
+
+   - **Nach R1** die Tabelle mit der gemessenen Dauer neu rechnen. Die Quellen zählen anders als das Tool (eigene Regeln, Duplikate, Zeitraum), die Zahlen sind deshalb nur Größenordnungen.
 
 # Modelltests: Reasoning-Modelle {#sec-bm-reasoning-modelle}
 
-- **Was sich ändert:** Je Test ändern sich in `[llm.report]` nur die Werte des Tests: Modell, Denkstufe und Sampling nach Empfehlung des Herausgebers. `num_ctx`, `num_predict`, `seed` und die Werte des Tools sind für alle gleich (@tbl-bm-gemeinsam).
+**Neu festgelegt am 15.12.2026** (@sec-bm-umbau). Bis dahin sollten R2 bis R4 die Entscheidungen von E1 übernehmen und nur die Berichte schreiben. Jetzt entscheidet jedes Reasoning-Modell alle 2.786 Befunde im Bereich Sicherheit selbst, ohne Vorfilter. Die 894 Duplikate ordnet das Tool zu.
+
+- **Was sich ändert:** Je Test nur die Werte des Tests in `[llm.reasoning]`: Modell, Denkstufe und Sampling nach Empfehlung des Herausgebers. Alles andere steht in @tbl-bm-umbau-einstellungen.
 - **Nicht gesetzte Werte:** Was nicht gesetzt ist, schickt das Tool nicht mit; dann gilt die Voreinstellung des Modells in Ollama. Bei allen vier Modellen passen diese Voreinstellungen zu den gesetzten Werten (`ollama show`, 18.11.2026).
 - **Structured Output:** Es braucht einen GGUF-Build (`llmEvaluation.qmd`, Abschnitt „Kandidaten für den Modellvergleich“). Alle vier lokalen Tags sind keine MLX-Builds. Erprobt ist Structured Output bisher nur mit gpt-oss:20b.
-- **Entscheidungen:** Die Tests R2 bis R4 übernehmen die Entscheidungen von E1 (`--resume`). Die Reasoning-Modelle wirken also nur auf Texte, Prüfhinweise und Dauer.
+
+**Frage:** Filtert das Reasoning-Modell harmlose Testfälle heraus, ohne echte zu verlieren, und tut es das besser als die Entscheidungsmodelle?
+
+**Messgrößen,** zusätzlich zu den Kennzahlen aus @sec-bm-umbau-messung:
+
+1. **Muster der harmlosen Testfälle** wie in E3 (@sec-bm-e3-auswertung): weitergereichte Konstanten, Listenindex, `switch`, immer wahre Bedingung. E3 erkannte keinen der 264 harmlosen Befunde mit Listenindex, `switch` oder immer wahrer Bedingung. Hier zeigt sich am deutlichsten, ob das Modell den Datenfluss nachvollzieht.
+2. **Gültigkeit:** Befunde ohne gültige Antwort (`decided_by: default`, Label REAL mit Prüfmarkierung), geteilte und wiederholte Anfragen, Antworten, die an `num_predict` endeten (`done_reason: length`).
+3. **Prüfhinweise:** wie viele Entscheidungen einen `review_hint` haben und wie viele davon falsch sind. Umgekehrt: wie viele falsche Entscheidungen einen Hinweis haben.
+4. **Dauer:** gesamt und je Befund (Median), Tokens der Eingabe und der Ausgabe mit Denkweg.
+
+**Vergleich mit den Entscheidungsmodellen:**
+
+- **Messlatte:** E3 (Score 0,669), der beste Lauf bisher. Befunde und Ausschnitte sind dieselben wie in E1-KBP bis E4.
+- **Test:** Ob ein Reasoning-Modell signifikant anders entscheidet als E3, prüft je Testfall ein exakter McNemar-Test, getrennt für die echten Testfälle (TPR) und die harmlosen (FPR). Der Test zählt nur die Testfälle, die einer der beiden Läufe richtig und der andere falsch entscheidet.
+- **Mehrere Tests:** Bei vier Modellen und zwei Tests je Modell werden die p-Werte nach Holm korrigiert.
+
+**Erfolgskriterien** (festgelegt vom Nutzer am 15.12.2026, ausgewertet mit `vergleich.py reasoning`):
+
+1. **Weniger Fehlalarme als E3:** FPR signifikant unter 0,249 (McNemar, α = 0,05 nach Holm).
+2. **Kaum Verluste:** Von den 1.299 echten Testfällen, die vor dem LLM gemeldet sind, gehen höchstens 1 % verloren, also höchstens 12 (13 wären 1,0008 %). So rechnen auch `vergleich.py` und `zwischenstand.py`; vorher stand hier gerundet 13.
+3. **Ziel des Exposés:** Fehlalarmanteil höchstens 10 %.
+4. **Regeln befolgt:** NOISE für mindestens 99 % der 534 Befunde mit erwartetem NOISE, wie in E1-KB, E1-KB-R6, E1-KBP und E4 (@tbl-bm-ausserhalb).
+
+**Grenzen:**
+
+- **Modell und Prompt zugleich:** Die R-Tests nutzen den neuen Prompt mit `## Answer`, vom Nutzer überarbeitet, die E-Tests den alten. Ein Unterschied zu den E-Tests kann am Modell oder am Prompt liegen.
+- **Ein Lauf je Modell:** Mit `temperature` 1 hängt das Ergebnis vom Seed ab. Wie stark, zeigt ein einzelner Lauf nicht. V2 prüft nur, ob derselbe Seed dieselbe Antwort gibt (@sec-bm-v2).
 
 ## Test R1: `gpt-oss:20b` {#sec-bm-r1}
 
@@ -806,9 +1647,9 @@ Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,627 (A: 0,640, E1:
 
 **Bemerkungen:**
 - **Herkunft der Werte:** Diese Werte stehen seit dem 18.11.2026 in `code-analysis.toml`. Vorher waren dort `think "low"`, `temperature 0.6`, `top_p 0.95` und `top_k 20` eingestellt, für nemotron.
-- **Abweichung im Basislauf:** Er schickte trotzdem `top_k 20`, weil der Container noch nicht neu gebaut war. Der alte Code kannte kein weggelassenes `top_k`, das zeigen die Optionen in `requests/2787-report.json`. Das betrifft nur die Texte von R1, nicht die Entscheidungen von E1.
+- **Abweichung im Basislauf:** Er schickte trotzdem `top_k 20`, weil der Container noch nicht neu gebaut war. Der alte Code kannte kein weggelassenes `top_k`, das zeigen die Optionen in `requests/2787-report.json`. Das betrifft nur die Texte von R1, nicht die Entscheidungen von E1. Für den neuen Test R1 gilt das nicht mehr, der Container wird vorher neu gebaut (@sec-bm-umbau-ablauf).
 
-**Auswertung:** folgt nach dem Basislauf.
+**Auswertung:** folgt.
 
 ## Test R2: `nemotron-3.5-lightning:30b` {#sec-bm-r2}
 
@@ -895,6 +1736,135 @@ Gemittelt über die 11 Kategorien ergibt sich ein Score von 0,627 (A: 0,640, E1:
 
 **Auswertung:** folgt.
 
+# Tests des Vorfilters {#sec-bm-vorfilter}
+
+**Aufgabe des Vorfilters** (`llmEvaluation.qmd`, Abschnitt „Vorfilter“): Ein Entscheidungsmodell verwirft Befunde, die laut Bedrohungsmodell nicht relevant sein können, bevor das Reasoning-Modell entscheidet. Die Labels sind `RELEVANT` und `NOISE`, verworfen wird ab einer Wahrscheinlichkeit von 0,8 für NOISE. Das Modell sieht den Befund ohne Code und prüft nicht, ob er stimmt.
+
+**Erwartung am Benchmark** (@sec-bm-ausserhalb):
+
+- **verwerfen:** die 534 Befunde mit erwartetem NOISE, 166 nicht ausgeliefert und 368 ohne Sicherheitsproblem. Ob der Vorfilter die zweite Gruppe verwirft, zeigt V1. Der Prompt bleibt dafür vorerst, wie er ist (@sec-bm-umbau-festlegungen).
+- **behalten:** alle 1.626 Befunde echter Testfälle.
+- **nicht seine Aufgabe:** die 406 Befunde harmloser Testfälle. Sie liegen im ausgelieferten Code und sind laut Bedrohungsmodell relevant, sie zu erkennen ist Aufgabe des Reasoning-Modells. Verwirft der Vorfilter sie, ist das nach OWASP richtig, aber aus dem falschen Grund. Sie werden getrennt gezählt.
+- **einzeln zu prüfen:** die 220 zu bewertenden Befunde.
+
+## Test V1: Zuverlässigkeit {#sec-bm-v1}
+
+**Frage:** Verwirft der Vorfilter nur Rauschen, also keinen Befund eines echten Testfalls? Und welches Modell verwirft am meisten Rauschen in der kürzesten Zeit?
+
+**Kandidaten:** die Entscheidungsmodelle, die schnell genug sind. `pplx-decider:latest` (E2) fällt mit etwa 19,5 s je Anfrage weg.
+
+| Lauf | Modell | Größe, Format | Dauer je Befund bisher | ab 0,8 verworfen bisher, gesamt / echt | Hinweis |
+|---|---|---|---|---|---|
+| V1-pplx-flash | `pplx-decider-flash:latest` | 4,5 Mrd., `mxfp8` | 3,1 s (E1-KBP) | 191 / 0 (E1-KBP) | – |
+| V1-tev1 | `tev1:latest` | 4,2 Mrd., `mxfp8` | nicht gemessen | – | Voreinstellung `num_ctx 2048`, siehe unten |
+| V1-nimble | `nimble-v3:latest` | 9,0 Mrd., `mxfp8` | nicht gemessen | – | Lizenz nur nicht kommerziell (@sec-bm-e5) |
+| V1-clef-flash | `clef-flash:9b` | 9,5 Mrd., `mxfp8` | 2,5 s (E4) | 383 / 0 (E4) | – |
+| V1-clef | `clef:27b` | 27,5 Mrd., `nvfp4` | 9,6 s (E3) | 89 / 0 (E3) | zurzeit in `code-analysis.toml`; nur zum Vergleich, zuletzt |
+
+: Kandidaten für den Vorfilter. Dauer im Median je Anfrage; die bisherigen Werte stammen aus den E-Tests mit Code und dem alten Prompt mit drei Labels {#tbl-bm-v1-kandidaten}
+
+**Durchführung:** je Kandidat ein Lauf auf einer Kopie von R1 mit `--resume` (@sec-bm-umbau-ablauf), zuerst V1-pplx-flash (@sec-bm-umbau-festlegungen). Wiederholt wird kein Lauf. Der Entscheidungsendpunkt bewertet die Optionen, ohne Text zu erzeugen (@sec-bm-entscheidungsmodelle), es gibt also kein Sampling. Ob dieselbe Anfrage genau dieselben Wahrscheinlichkeiten gibt, prüft V2 für das gewählte Modell.
+
+**Vor dem Lauf mit tev1:** In den ersten Anfragen `usage.input_tokens` in `requests/*-prefilter.json` ansehen. Das Tool setzt `num_ctx` für den Entscheidungsendpunkt nicht, es gelten die 2.048 Tokens des Modells. Eine Anfrage hat knapp 4.000 Zeichen: das Bedrohungsmodell mit 2.268, den Prompt und den Befund ohne Code (im Median 686, höchstens 839 Zeichen). Liegt die Zahl der Tokens nahe 2.048, wird die Eingabe womöglich gekürzt, und der Lauf ist nicht verwertbar.
+
+**Messgrößen:**
+
+1. **Verlust:** verworfene Befunde echter Testfälle (von 1.626) und echte Testfälle, die nach dem Vorfilter nicht mehr gemeldet sind (von 1.299, Stufe B → V).
+2. **Ausbeute:** verworfene unter den 534 Befunden mit erwartetem NOISE, getrennt nach nicht ausgeliefert (166) und ohne Sicherheitsproblem (368), mit 95-%-Konfidenzintervall nach Clopper-Pearson.
+3. **Harmlose Testfälle:** verworfene unter den 406 Befunden, getrennt gezählt (siehe oben).
+4. **Zu bewerten:** verworfene unter den 220. Der Nutzer prüft sie einzeln (`ausserhalb.csv`).
+5. **Ohne gültige Antwort:** Diese Befunde bleiben drin.
+6. **Dauer:** gesamt und je Befund (Median), die erste Anfrage mit der Ladezeit getrennt.
+7. **Schwellen:** Verwürfe ab 0,6, 0,7, 0,8, 0,9 und 0,95 aus den gespeicherten Wahrscheinlichkeiten. Nur zur Einordnung, denn 0,8 ist vor dem Test festgelegt.
+
+**Statistische Aussage zur Zuverlässigkeit:** Kein Lauf kann zeigen, dass der Vorfilter *nie* einen echten Befund verwirft. Er gibt aber eine Obergrenze für die Verlustrate. Bei k verworfenen echten Befunden gilt die einseitige obere 95-%-Grenze nach Clopper-Pearson (@tbl-bm-v1-grenzen). Bei k = 0 ist sie etwa 3/n („Dreierregel“). Mit 0 Verlusten heißt das: Die Verlustrate liegt mit 95 % Sicherheit unter 0,18 %, für Befunde wie die des Benchmarks.
+
+| verworfene echte Befunde k | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| je Befund (n = 1.626) | 0,18 % | 0,29 % | 0,39 % | 0,48 % |
+| je Testfall (n = 1.299) | 0,23 % | 0,37 % | 0,48 % | 0,60 % |
+
+: Obere 95-%-Grenze der Verlustrate (Clopper-Pearson, einseitig), berechnet am 15.12.2026 {#tbl-bm-v1-grenzen}
+
+**Kriterien** (Punkt 1 festgelegt vom Nutzer am 15.12.2026, Punkte 2 und 3 Vorschlag):
+
+1. **Zuverlässig** heißt: kein verworfener Befund eines echten Testfalls bei 0,8 (k = 0, obere Grenze 0,18 %). Ein Modell, das echte Befunde verwirft, auch selten, scheidet aus.
+2. **Unter den zuverlässigen Modellen** gewinnt das mit der größten geschätzten Ersparnis (Vorab-Schätzung in @sec-bm-v2). Das verbindet beide Ziele: viel Rauschen verwerfen und dabei wenig Zeit brauchen.
+3. **Bei ähnlicher Ersparnis** das kleinere Modell, auch wegen des Speichers. Bei nimble-v3 die Lizenz beachten.
+
+**Variante (optional):** das gewählte Modell mit `max_questions = 8`. Laut Kommentar in `code-analysis.toml` dauerten Anfragen mit 8 Fragen etwa 2 s. Ollama bewertet jede Frage mit einer eigenen Kopie der gemeinsamen Eingabe, die Antworten sollten also gleich bleiben. Verwirft die Variante dieselben Befunde in kürzerer Zeit, läuft V2 mit ihr.
+
+**Grenzen:**
+
+- **Ein Projekt:** Rauschen gibt es am Benchmark nur in zwei Formen, `scorecard/` und vier Regeln zur Zuverlässigkeit. In echten Projekten sieht Rauschen anders aus.
+- **Schwelle:** 0,8 wurde mit dem alten Prompt (drei Labels, mit Code) an denselben Befunden gewählt. Mit neuem Prompt und ohne Code ist V1 dafür eine neue Prüfung. Wird die Schwelle nach V1 geändert, ist sie wieder an denselben Daten gewählt. Dann wie in E3 an zwei Hälften prüfen.
+
+## Test V2: Zeitersparnis {#sec-bm-v2}
+
+**Frage:** Ist Schritt 6 mit Vorfilter schneller als ohne, und lässt sich das statistisch absichern?
+
+**Bedingungen:**
+
+- **ohne Vorfilter:** R1.
+- **mit Vorfilter:** V2, mit dem gewählten Modell aus V1, sonst alles wie in R1. Eine frische Kopie des Basislaufs, ohne `--resume`, nicht unterbrechen.
+
+**Messgröße je Befund** $i$ (2.786 Befunde ohne Duplikate):
+
+- $o_i$: Dauer der Entscheidung in R1,
+- $p_i$: Dauer des Vorfilters in V2,
+- $m_i$: Dauer der Entscheidung in V2, 0 bei einem verworfenen Befund,
+- $d_i = o_i - (p_i + m_i)$: die Ersparnis.
+
+Die Summe aller $d_i$ ist der Unterschied der Gesamtdauer. Die Ladezeiten der Modelle stecken darin, weil das Tool die ganze Anfrage misst (@sec-bm-umbau-messung). Nicht darin sind das Entladen (wenige Sekunden) und die eine Anfrage für die Zusammenfassung. Sie kommen in den Vergleich der Wanduhr.
+
+**Kriterien** (festgelegt vom Nutzer am 15.12.2026; zuerst waren 20 % genannt):
+
+1. **Mehr als 10 % Ersparnis, statistisch gezeigt:** Der einseitige Test unten muss auf dem Niveau α = 0,05 zeigen, dass die Ersparnis größer ist als 10 % der Dauer ohne Vorfilter. Bei einem Lauf von mehreren Stunden ist das schon viel Zeit.
+2. **Kein verworfener echter Befund,** wie in V1.
+
+**Hypothesen,** einseitig, α = 0,05, mit der Ersparnis $S = \left(\sum o_i - \sum (p_i + m_i)\right) / \sum o_i$:
+
+- **H0:** $S \le 0{,}10$.
+- **H1:** $S > 0{,}10$.
+
+**Test:**
+
+1. **Umformen:** $S > 0{,}10$ gilt genau dann, wenn die Summe der Werte $e_i = d_i - 0{,}10 \cdot o_i$ positiv ist. Aus der Frage nach einem Anteil wird so eine Frage nach dem Mittelwert $\mu_e$ der $e_i$: H0 $\mu_e \le 0$, H1 $\mu_e > 0$.
+2. **Gepaarter t-Test, einseitig,** auf die $e_i$. Er prüft den Mittelwert, und der Mittelwert mal der Zahl der Befunde ist die Summe. Die $e_i$ sind sehr schief verteilt, bei 2.786 Paaren ist ihr Mittelwert aber annähernd normalverteilt. Angenommen wird bei p < 0,05.
+3. **Zusätzlich gegen 0:** derselbe Test auf die $d_i$, also ob der Vorfilter überhaupt Zeit spart.
+4. **Kontrolle per Bootstrap:** die einseitige untere 95-%-Grenze von $S$ aus 10.000 Ziehungen, einmal über Befunde und einmal über ganze Dateien. Befunde derselben Datei teilen Code, ihre Dauern hängen also zusammen. Liegt die Grenze über 10 %, bestätigt das den t-Test.
+5. **Feste Anteile:** Die Anfrage für die Zusammenfassung wird gleichmäßig auf die Befunde verteilt. Das ändert den Mittelwert, nicht die Streuung.
+6. **Angabe:** Ersparnis in Stunden und in Prozent der Dauer ohne Vorfilter, die p-Werte und die Grenzen aus dem Bootstrap.
+
+**Warum kein Wilcoxon- oder Vorzeichentest:** Die meisten Befunde bleiben drin (E4 mit altem Prompt: 86 %). Für sie ist $d_i \approx -p_i$, also leicht negativ. Der Median der $d_i$ ist deshalb negativ, auch wenn der Vorfilter insgesamt viel Zeit spart. Der Vorzeichentest prüft den Median, der Wilcoxon-Test eine ähnliche Lagegröße (den Pseudomedian). Beide sagen nichts über die Summe.
+
+**Warum je Befund statt wiederholter ganzer Läufe:**
+
+- **Zu wenige Läufe:** Ein Lauf ohne Vorfilter dauert 1 bis 2 Tage. Mit zwei Läufen je Bedingung kommt ein Rangtest (Mann-Whitney, einseitig) nicht unter p = 1/6, mit drei je Bedingung (6 bis 12 Tage) gerade auf 0,05.
+- **Jeder Befund ist seine eigene Kontrolle:** Er wird unter beiden Bedingungen mit genau derselben Anfrage entschieden. Ganze Läufe vermischen die Wirkung dagegen mit den Schwankungen zwischen den Läufen.
+
+**Kontrollen:**
+
+1. **Drift zwischen den Läufen:** Für die behaltenen Befunde ist die Anfrage in R1 und V2 dieselbe, $m_i - o_i$ sollte im Mittel 0 sein. Eine Abweichung, etwa durch einen anderen Zustand des Rechners, steckt auch in der Ersparnis. Ist sie so groß wie die Ersparnis, ist der Vergleich nicht verwertbar.
+2. **Gleiche Antworten:** Bekommen die behaltenen Befunde in V2 dieselben Labels wie in R1? Wenn nicht, gibt Ollama mit demselben Seed auf diesem Rechner nicht dieselbe Antwort. Das betrifft dann auch die Wiederholbarkeit der R-Tests.
+3. **Vorfilter wiederholbar:** Verwirft der Vorfilter in V2 dieselben Befunde wie im Lauf aus V1, mit denselben Wahrscheinlichkeiten?
+4. **Wanduhr:** `started` und `finished` aus `summary.json`, nur gültig, wenn keiner der beiden Läufe unterbrochen wurde.
+
+**Vorab-Schätzung aus R1 und V1:** Ein Lauf von V1 übernimmt die Entscheidungen aus R1 mit ihrer gespeicherten Dauer und misst nur den Vorfilter neu. `vergleich.py zeit` auf R1 und diesen Lauf ergibt deshalb schon vor V2 die geschätzte Ersparnis. Die Kontrolle „übernommene Anfragen“ zeigt dabei an, dass es eine Schätzung ist und keine Messung. Mit dem Anteil $q$ der verworfenen Befunde, der mittleren Dauer $\bar{p}$ des Vorfilters je Befund, der mittleren Dauer $\bar{o}$ aller Entscheidungen und $\bar{o}_v$ der verworfenen ist die Ersparnis etwa
+
+$$S \approx \frac{q \, \bar{o}_v - \bar{p}}{\bar{o}}.$$
+
+- **10 % verlangt mehr als 10 % verworfene Befunde:** Bei durchschnittlicher Dauer der verworfenen Befunde ($\bar{o}_v = \bar{o}$) muss gelten $q > 0{,}10 + \bar{p} / \bar{o}$.
+- **Erwartetes Rauschen am Benchmark:** 534 von 2.786 Befunden (19 %). Der Vorfilter muss also gut die Hälfte davon verwerfen.
+- **pplx-decider-flash mit altem Prompt:** 191 von 2.786 verworfen (6,9 %, E1-KBP ab 0,8), bei durchschnittlicher Dauer zu wenig für 10 %.
+- **clef-flash:9b mit altem Prompt:** 383 verworfen (13,7 %, E4). Das reicht, wenn der Vorfilter weniger als 3,7 % der Zeit einer Entscheidung braucht, mit den 2,5 s aus E4 also bei mehr als 68 s je Entscheidung.
+- **Folge:** Die Schätzung zeigt vorab, ob 10 % in Reichweite sind, und dient später zum Vergleich mit der Messung. V2 läuft in jedem Fall (@sec-bm-umbau-festlegungen).
+
+**Grenzen:**
+
+- **Ein Projekt, ein Rechner:** Die Ersparnis hängt am Anteil des Rauschens (am Benchmark 534 von 2.786 Befunden, 19 %), an der Hardware, an der Version von Ollama und an den Modellen. Übertragbar ist die Rechnung der Vorab-Schätzung, nicht die Zahl.
+- **Signifikanz über Befunde, nicht über Projekte:** Der Test sagt, ob der Vorfilter für Befunde wie diese im Mittel Zeit spart. Ob das für andere Projekte gilt, zeigt erst ein Test an anderen Projekten (@sec-bm-grenzen).
+
 # Quellen (Vorschläge, noch nicht in `references.bib`) {#sec-bm-quellen}
 
 Alle abgerufen am 18.11.2026, die Modellkarte von Qwen am 17. und 18.11.2026. Geprüft ist nur die zitierte Stelle. Die Quellen stehen auch in `Quellenvorschlaege.md` (Abschnitte H und I).
@@ -911,6 +1881,8 @@ Alle abgerufen am 18.11.2026, die Modellkarte von Qwen am 17. und 18.11.2026. Ge
 - **[pplx-decider]** Ollama-Bibliothek: *pplx-decider* (27B, Basis Qwen3.8-27B, 85,7 % über 11 Benchmarks laut Perplexity, Größe, Lizenz). <https://ollama.com/library/pplx-decider>
 - **[Clef]** Ollama-Bibliothek: *clef* (Cloudflare, Basis Qwen3.8-27B, Decision Index, widersprüchliche Kontextlänge, Mindestversion). <https://ollama.com/library/clef>
 - **[Clef Flash]** Ollama-Bibliothek: *clef-flash* (Cloudflare, Basis Qwen3.5-9B, Latenz laut Cloudflare). <https://ollama.com/library/clef-flash>
+- **[nimble-v3]** Ollama-Bibliothek: *nimble-v3* und Liste der Tags (Bespoke Labs, Basis Qwen3.5-9B, Decision Index 0.2.1, Messung von Ollama, Lizenz CC BY-NC 4.0, Mindestversion). Abgerufen am 27.11.2026. <https://ollama.com/library/nimble-v3>
+- **[tev1]** Ollama-Bibliothek: *tev1* und Liste der Tags (Together AI, Basis Qwen3.5-4B, Kontext laut Beschreibung, Angaben von Together AI und Ollama, Einschränkungen). Abgerufen am 27.11.2026. <https://ollama.com/library/tev1>
 
 **Reasoning-Modelle**
 
@@ -932,5 +1904,6 @@ Alle abgerufen am 18.11.2026, die Modellkarte von Qwen am 17. und 18.11.2026. Ge
 **Primärquellen ohne Webseite**
 
 - `ollama show` und `ollama list` für alle acht Modelle (Ollama 0.40.16, 18.11.2026): Format, Parameter, Kontext, Denkstufen, Voreinstellungen, Digest.
+- `ollama show` und `ollama list` für `nimble-v3:latest` (Ollama 0.40.17, 27.11.2026): Format, Parameter, Kontext, Fähigkeiten, Systemtext, Lizenz, Digest.
 - `expectedresults-1.2.csv` im Commit `a452b3a`.
 - `summary.json` und `requests/` der Läufe 2 bis 4 in `llmEvaluation.qmd`.

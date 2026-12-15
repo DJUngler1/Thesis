@@ -52,7 +52,7 @@ Alle Prüfungen laufen gleichzeitig. Fällt eine aus, laufen die anderen weiter.
 | Werkzeug | Version | Container-Image |
 |---|---|---|
 | OSV-Scanner | 2.7.1 (OSV-Scalibr 0.5.3) | `code-analysis/osv-scanner`, Basis `ghcr.io/google/osv-scanner:v2.7.1` (per Digest festgelegt) |
-| npm, Yarn, pnpm, Bun | npm 10.9.9; Yarn 1.22.22 und pnpm 11.24.0 über corepack 0.36.0; Bun 1.4.4 | `code-analysis/lint-node` (Schritt 2, erweitert) |
+| npm, Yarn, pnpm, Bun | npm 11.21.3 (seit 15.12.2026 fest statt des mitgelieferten npm 10.9.9, siehe „npm-Version“ in @sec-lockfiles); Yarn 1.22.22 und pnpm 11.24.0 über corepack 0.36.0; Bun 1.4.4 | `code-analysis/lint-node` (Schritt 2, erweitert) |
 | cargo, cargo-audit | cargo 1.99.1, cargo-audit 0.23.0 | `code-analysis/lint-rust` (Schritt 2, erweitert) |
 | .NET SDK | 10.0.403 | `code-analysis/lint-dotnet` (Schritt 2) |
 | Conan | 2.34.0 | `code-analysis/lint-cpp` (Schritt 2) |
@@ -101,6 +101,7 @@ Erzeugte Lockfiles werden nach `step4-dependencies/lockfiles/` kopiert. `summary
 
 - **Gradle:** Das Init-Skript löst nur den Abhängigkeitsgraphen auf und lädt keine Artefakte. Eine Konfiguration, die sich nicht auflösen lässt, bricht den Build nicht ab. Sie wird in den Notizen genannt, und das Lockfile erhält den Zustand `partial`.
 - **Unvollständige Lockfiles:** `failed` und `partial` machen Schritt 4 unvollständig (Exit-Code 7), weil Abhängigkeiten ungeprüft bleiben.
+- **npm-Version (seit 15.12.2026):** `lint-node` enthält npm 11.21.3 statt des mit Node.js 22.23.4 mitgelieferten npm 10.9.9. npm 10.9.9 stürzt bei manchen optionalen Peer-Abhängigkeiten ab, wenn es ohne Lockfile auflöst, auch bei `npm install --package-lock-only` („Cannot read properties of null (reading 'edgesOut')“, z. B. für `vitest@5.1.0`, seit Vitest 5.1.1 veröffentlicht ist). Das Lockfile erhielte dann den Zustand `failed`. Ursache, Nachstellung und Entscheidung stehen in „Prüfung der Tests“, Abschnitt „npm 11 statt des mitgelieferten npm 10.9.9“.
 
 ## Begründung und Belege
 

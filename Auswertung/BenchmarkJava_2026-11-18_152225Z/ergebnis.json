@@ -748,5 +748,48 @@
       "opengrep": 1770,
       "sonarqube": 262
     }
+  },
+  "ausserhalb": {
+    "nicht_ausgeliefert": {
+      "anzahl": 166,
+      "labels": {
+        "NOISE": 119,
+        "FALSE_POSITIVE": 1,
+        "REAL": 46
+      },
+      "korrekt": 119
+    },
+    "kein_sicherheitsproblem": {
+      "anzahl": 368,
+      "labels": {
+        "NOISE": 365,
+        "REAL": 3
+      },
+      "korrekt": 365
+    },
+    "zu_bewerten": {
+      "anzahl": 220,
+      "labels": {
+        "REAL": 186,
+        "NOISE": 34
+      },
+      "arten": {
+        "abhaengigkeit": {
+          "REAL": 47
+        },
+        "helpers": {
+          "REAL": 12,
+          "NOISE": 18
+        },
+        "sonst": {
+          "REAL": 19,
+          "NOISE": 5
+        },
+        "testfall_andere_cwe": {
+          "NOISE": 11,
+          "REAL": 108
+        }
+      }
+    }
   }
 }

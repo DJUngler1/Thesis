@@ -1,0 +1,191 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>Thesis-Mindmap</title>
+  </head>
+  <body>
+    <outline text="Wie zuverlässig erkennt ein LLM-basiertes Analyse-Tool Qualitätsmängel und Sicherheitslücken, auch im Vergleich?" _note="Forschungsfrage gekürzt aus Exposé.qmd">
+      <outline text="1. Einleitung">
+        <outline text="Kernaussage: …" />
+        <outline text="1.1 Motivation und Problemstellung">
+          <outline text="Ausgangspunkt: Wie prüft man „vibe-gecodete“ Anwendungen?" _note="Besprechnung_Neumann_081020.md" />
+          <outline text="KI-generierter Code bringt Schwachstellen mit (Kaniewski et al., 2024)" _note="Mindmap.qmd, 1. Ausgangslage" />
+          <outline text="Statische Analyse: viele Fehlalarme, hoher Prüfaufwand (Du et al., 2026)" _note="Exposé.qmd" />
+          <outline text="Digitale Souveränität, Einsatz an der Hochschule" _note="Besprechnung_Neumann_081020.md" />
+        </outline>
+        <outline text="1.2 Forschungsfrage und Zielsetzung">
+          <outline text="Ziele 1 bis 5 aus dem Exposé" _note="Exposé.qmd" />
+        </outline>
+        <outline text="1.3 Abgrenzung und Aufbau">
+          <outline text="Tool berichtet und empfiehlt, ändert aber keine Logik" _note="Exposé.qmd nennt nur Bericht mit Empfehlungen. Linter und Formatter in Schritt 2 ändern allerdings Dateien, die Abgrenzung also genau formulieren." />
+          <outline text="Keine eigenen Regeln in der ersten Version" _note="Mindmap.qmd, Besprechung 061126" />
+        </outline>
+        <outline text="Offene Fragen">
+          <outline text="Pipeline oder direkte Nutzung durch Entwickler?" _note="Mindmap.qmd, Fragen und Ideen zum Tool" />
+          <outline text="Gehört DSGVO-Konformität dazu?" _note="Besprechnung_Neumann_081020.md; Mindmap.qmd, Abschnitt 8" />
+        </outline>
+        <outline text="Eigene Ideen: …" />
+      </outline>
+      <outline text="2. Grundlagen">
+        <outline text="Kernaussage: …" />
+        <outline text="2.1 Softwarequalität">
+          <outline text="ISO/IEC 25010: neun Merkmale" _note="Exposé.qmd; Mindmap.qmd, Abschnitt 2" />
+          <outline text="Studien messen enger: Unit-Tests, SonarQube-Issues, F1" _note="Exposé.qmd" />
+        </outline>
+        <outline text="2.2 Sicherheitslücken">
+          <outline text="CWE: Typen von Schwachstellen" _note="Mindmap.qmd, Abschnitt 2" />
+          <outline text="CVE: bekannte Schwachstellen" />
+          <outline text="CVSS: Schweregrad" />
+        </outline>
+        <outline text="2.3 Statische Code-Analyse">
+          <outline text="Linter, SAST, Prüfung von Abhängigkeiten" />
+          <outline text="Datenfluss: von der Eingabe bis zur gefährlichen Stelle" _note="staticAnalysis.qmd; benchmarkJava.qmd, Auswertung E2" />
+          <outline text="Testabdeckung und Mutation Testing" _note="testAnalysis.qmd" />
+        </outline>
+        <outline text="2.4 Large Language Models">
+          <outline text="Entscheidungsmodell und Reasoning-Modell" _note="llmEvaluation.qmd, Modelle" />
+          <outline text="Lokaler Betrieb: Modellgröße, Speicher, Kontextfenster" _note="llmEvaluation.qmd, Modelle und Speicher" />
+        </outline>
+        <outline text="Offene Fragen">
+          <outline text="Welche ISO-Merkmale und CWE-Typen deckt die Arbeit ab?" _note="Mindmap.qmd, Abschnitt 2" />
+        </outline>
+        <outline text="Eigene Ideen: …" />
+      </outline>
+      <outline text="3. Stand der Forschung">
+        <outline text="Kernaussage: …" />
+        <outline text="3.1 LLMs für Sicherheitslücken und Qualitätsmängel">
+          <outline text="Sicherheit: Ergebnisse widersprechen sich je nach Datensatz (Ding et al., 2025)" _note="Exposé.qmd" />
+          <outline text="Kontext verbessert das Ergebnis (Li et al., 2025)" _note="Exposé.qmd; Schlüssel liEverythingYouWanted2025" />
+          <outline text="Code-Review: schwach auf echten Pull Requests (Zeng et al., 2026; Kumar et al., 2026)" _note="Exposé.qmd" />
+        </outline>
+        <outline text="3.2 Hybride Ansätze">
+          <outline text="IRIS: LLM + CodeQL (Li et al., 2025)" _note="Exposé.qmd; Schlüssel ICLR2025_582d4e27" />
+          <outline text="Fehlalarme filtern in der Industrie (Du et al., 2026)" _note="Exposé.qmd" />
+          <outline text="LLift: neue Fehler im Linux-Kernel (Li et al., 2024)" _note="Exposé.qmd; Schlüssel liEnhancingStaticAnalysis2024" />
+          <outline text="Gegenbefund: Berichte nur in den Prompt geben hilft nicht (Zeng et al., 2026)" _note="Mindmap.qmd, Abschnitt 5" />
+        </outline>
+        <outline text="3.3 Eignung lokaler Modelle">
+          <outline text="Angepasste lokale Modelle können mithalten (Park et al., 2025)" _note="Exposé.qmd" />
+          <outline text="Größer ist nicht immer besser (Kumar et al., 2026)" _note="Exposé.qmd" />
+          <outline text="Gegenbefund: Kontextanalyse hilft bei IRIS nur größeren Modellen" _note="Exposé.qmd" />
+        </outline>
+        <outline text="3.4 Limitationen bisheriger Studien">
+          <outline text="Falsche Labels und Duplikate in Datensätzen" _note="Exposé.qmd" />
+          <outline text="Synthetische Daten überschätzen die Leistung" _note="Exposé.qmd" />
+          <outline text="Richtiges Urteil mit falscher Begründung (Lu et al., 2026)" _note="Exposé.qmd" />
+          <outline text="Benchmarks in den Trainingsdaten" _note="Mindmap.qmd, Auswertung mit Benchmark projekten: Ramos et al., Riddell et al., Cao et al., Jain et al." />
+        </outline>
+        <outline text="3.5 Konsequenzen für das eigene Tool">
+          <outline text="Statische Analyse + lokales LLM + menschliche Kontrolle" _note="Exposé.qmd, Fazit zur Forschung" />
+        </outline>
+        <outline text="Offene Fragen">
+          <outline text="Sind Sicherheit und Qualität wirklich meist getrennt untersucht? Beleg fehlt" _note="Mindmap.qmd, Abschnitt 8" />
+        </outline>
+        <outline text="Eigene Ideen: …" />
+      </outline>
+      <outline text="4. Prüfrahmen">
+        <outline text="Kernaussage: …" />
+        <outline text="4.1 Vorhandene Lösungen">
+          <outline text="SonarQube, OpenGrep, CodeQL" _note="Mindmap.qmd, Toolvorschlag" />
+          <outline text="Review-Funktionen von KI-Assistenten, z. B. Claude" _note="Mindmap.qmd, Metriken" />
+          <outline text="Noch auszuarbeiten" />
+        </outline>
+        <outline text="4.2 Kriterien">
+          <outline text="Sicherheit: eigener Code und Abhängigkeiten" />
+          <outline text="Codequalität: Konventionen, Code Smells, Bugs" />
+          <outline text="Testqualität: Ergebnis, Abdeckung, Mutanten" />
+          <outline text="Grundsatz: Was messbar ist, prüft ein Werkzeug, nicht das LLM" _note="Mindmap.qmd, Fragen und Ideen zum Tool" />
+        </outline>
+        <outline text="4.3 Anforderungen an das Regelwerk">
+          <outline text="Feste Standards je Sprache statt Projektkonfiguration" _note="LinterKonventionen.qmd" />
+          <outline text="Für verbreitete Sprachen anwendbar, anpassbar" _note="Exposé.qmd" />
+        </outline>
+        <outline text="Offene Fragen">
+          <outline text="Wird C/C++ an der Hochschule gebraucht?" _note="Besprechung271126.qmd" />
+          <outline text="Wie viel sagt Testabdeckung über die Qualität aus?" _note="Besprechung271126.qmd" />
+          <outline text="Was ist das „Regelwerk“, wenn die Regeln aus den Werkzeugen kommen?" _note="Vorschlag von Claude, steht nicht in deinen Notizen. Das Exposé verspricht ein eigenes Regelwerk, eigene Regeln sind seit dem 6.11. zurückgestellt." />
+        </outline>
+        <outline text="Eigene Ideen: …" />
+      </outline>
+      <outline text="5. Entwicklung des Tools">
+        <outline text="Kernaussage: …" />
+        <outline text="5.1 Architektur">
+          <outline text="Vom MVP zum Ansatz: Werkzeuge finden, LLM filtert" _note="Mindmap.qmd, Schluss aus Tests mit dem MVP" />
+          <outline text="6 Schritte: Annahme, Linter, statische Analyse, Abhängigkeiten, Tests, LLM" _note="Besprechung271126.qmd" />
+          <outline text="Zwei Modelle: eines entscheidet, eines begründet und schreibt" _note="llmEvaluation.qmd" />
+        </outline>
+        <outline text="5.2 Regelwerk und Erweiterbarkeit">
+          <outline text="Regelsammlungen und Lizenzen" _note="staticAnalysis.qmd, Regelsammlungen und Lizenzen" />
+          <outline text="Bedrohungsmodell als Kontext je Projekt" _note="llmEvaluation.qmd, Bedrohungsmodell" />
+          <outline text="Prompt-Regeln für die Entscheidungen" _note="benchmarkJava.qmd, Versuchsreihe zu E1" />
+        </outline>
+        <outline text="5.3 Austauschbarkeit des LLMs">
+          <outline text="Ollama, Modell in der Konfiguration wählbar" _note="llmEvaluation.qmd, Einstellungen" />
+          <outline text="Grenze: Reasoning-Modell braucht Structured Output" _note="llmEvaluation.qmd" />
+        </outline>
+        <outline text="5.4 Integration in das lokale System">
+          <outline text="Docker, ein Befehl im Terminal" />
+          <outline text="Ziel: läuft auf einem normalen Entwickler-Laptop" _note="Mindmap.qmd, Besprechung 061126" />
+        </outline>
+        <outline text="5.5 Umsetzung">
+          <outline text="Probleme und Lösungen: Laufzeit, Gruppierung, Nachprüfung" _note="llmEvaluation.qmd, Testergebnisse und Nachprüfung" />
+        </outline>
+        <outline text="Offene Fragen">
+          <outline text="Ab welcher Unsicherheit prüft das Reasoning-Modell nach?" _note="llmEvaluation.qmd, Nachprüfung, Offen" />
+          <outline text="Darf semgrep-rules in der Arbeit verwendet werden?" _note="staticAnalysis.qmd, Offene Punkte" />
+        </outline>
+        <outline text="Eigene Ideen: …" />
+      </outline>
+      <outline text="6. Evaluation">
+        <outline text="Kernaussage: …" />
+        <outline text="6.1 Evaluationsdesign">
+          <outline text="KPIs: 95 % Qualitätsmängel, alle kritischen Lücken, max. 10 % Fehlalarme" _note="Exposé.qmd" />
+          <outline text="OWASP Benchmark: 2.740 Testfälle mit bekannter Lösung" _note="benchmarkJava.qmd, Testobjekt" />
+          <outline text="Vor dem LLM und nach dem LLM messen" _note="benchmarkJava.qmd, Messung und Auswertung" />
+        </outline>
+        <outline text="6.2 Vergleichswerkzeuge und Vorgehen">
+          <outline text="Gleiche Einstellungen, nur das Modell ändert sich" _note="benchmarkJava.qmd, Modelle und Einstellungen" />
+          <outline text="Vergleich mit anderen Tools: noch offen" />
+        </outline>
+        <outline text="6.3 Auswertung der Ergebnisse">
+          <outline text="Werkzeuge ohne LLM: 92 % erkannt, 22,5 % der Meldungen Fehlalarme" _note="benchmarkJava.qmd, E1" />
+          <outline text="Kleines Modell: filtert kaum Fehlalarme" _note="benchmarkJava.qmd, Versuchsreihe zu E1" />
+          <outline text="clef-flash (9 Mrd.): filtert, verliert aber echte Lücken" _note="benchmarkJava.qmd, E4" />
+          <outline text="Großes Modell: vielversprechend, aber langsam" _note="benchmarkJava.qmd, E2. Lauf abgebrochen, nur 8 % der Befunde." />
+          <outline text="clef (27 Mrd.): Test läuft" _note="benchmarkJava.qmd, E3. Gestartet am 14.12.2026." />
+        </outline>
+        <outline text="6.4 Vergleich mit bestehenden Tools">
+          <outline text="Noch kein Material" />
+        </outline>
+        <outline text="Offene Fragen">
+          <outline text="Kannten die Modelle den Benchmark schon aus dem Training?" _note="Mindmap.qmd; benchmarkJava.qmd, Grenzen" />
+          <outline text="Wie misst man Codequalität und die Qualität der Berichte?" _note="Mindmap.qmd, Metriken: bisher nur subjektive Bewertung vorgesehen" />
+        </outline>
+        <outline text="Eigene Ideen: …" />
+      </outline>
+      <outline text="7. Fazit und Ausblick">
+        <outline text="Kernaussage: …" />
+        <outline text="7.1 Beantwortung der Forschungsfrage">
+          <outline text="Noch offen, hängt von Kapitel 6 ab" />
+        </outline>
+        <outline text="7.2 Ausblick">
+          <outline text="Einführung an der Hochschule" _note="Exposé.qmd, Ziel 5 (optional)" />
+          <outline text="Analyse über Dateigrenzen hinweg" _note="Besprechung271126.qmd, Statische Codeanalyse" />
+        </outline>
+        <outline text="Offene Fragen: …" />
+        <outline text="Eigene Ideen: …" />
+      </outline>
+      <outline text="Ideenparkplatz" _note="Ideen aus deinen eigenen Notizen, noch keinem Kapitel fest zugeordnet.">
+        <outline text="Experteninterview oder Tester für die Berichte" _note="Mindmap.qmd, Metriken" />
+        <outline text="Fine-Tuning des besten Modells" _note="Mindmap.qmd, Metriken" />
+        <outline text="Wechsel oder Vergleich mit CodeQL" _note="Mindmap.qmd, Toolvorschlag" />
+        <outline text="Hochschulspezifische Regeln als Markdown" _note="Mindmap.qmd, Toolvorschlag" />
+        <outline text="Linter-Vorgaben als Export für Studierende" _note="Mindmap.qmd, Besprechung 061126" />
+        <outline text="Benennung, Projektstruktur und Doku vom LLM prüfen lassen" _note="Mindmap.qmd, Fragen und Ideen zum Tool" />
+        <outline text="Handlungsvorschläge, die ein KI-Assistent direkt umsetzen kann" _note="Mindmap.qmd, Fragen und Ideen zum Tool" />
+        <outline text="Datenflusspfad von OpenGrep an das LLM geben" _note="benchmarkJava.qmd, Weiteres Vorgehen" />
+        <outline text="Benchmark verschleiern, eigene unveröffentlichte Beispiele" _note="Mindmap.qmd, Auswertung mit Benchmark projekten" />
+      </outline>
+    </outline>
+  </body>
+</opml>

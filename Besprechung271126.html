@@ -314,6 +314,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Mehr Kontext</strong> (Funktion mit Aufrufen, ohne Kommentare): Die verlorenen Treffer sind weg, aber das Modell filtert keinen einzigen Fehlalarm mehr.</li>
 <li><strong>Neues, korrigiertes Bedrohungsmodell:</strong> wieder kein Fehlalarm gefiltert, dazu neue Verluste bei den Cookies (das Modell schloss aus „HTTPS for all requests“, dass das fehlende Secure-Flag egal ist).</li>
 <li><strong>Prompt-Regel 6 an das Bedrohungsmodell angepasst:</strong> Die Verluste bei den Cookies sind größtenteils behoben, Fehlalarme werden aber weiterhin nicht gefiltert. Auch dort, wo der Code sichtbar nur eine Konstante verwendet, wählt das Modell REAL.</li>
+<li><strong>Prompt-Regeln 1, 3 und 6 angepasst</strong> („When in doubt, choose REAL“ gestrichen, Regeln widerspruchsfrei formuliert): Das Modell vergibt zum ersten Mal FALSE_POSITIVE, aber nur bei 12 Befunden, bei denen der Code an der gemeldeten Stelle sichtbar <code>encodeForHTML</code> aufruft. Diese zählen im Benchmark nicht, weil sie XSS melden, der Testfall aber Trust Boundary erwartet. Von den 377 Fehlalarmen wird wieder keiner gefiltert (Score 0,631). Echte und harmlose Befunde trennt das Modell etwas besser, im Paarvergleich hat der harmlose Befund nur noch in 56 % statt 63 % der Paare die höhere Wahrscheinlichkeit für REAL. Das reicht aber für keinen Schwellenwert, der das Ergebnis verbessert. Da mehrere Regeln auf einmal geändert wurden, lässt sich nicht sagen, welche Änderung was bewirkt.</li>
 </ul></li>
 <li><strong>Zwischenergebnis:</strong> Mit dem kleinen Entscheidungsmodell bringt der LLM-Schritt bisher keinen Mehrwert beim Filtern von Fehlalarmen. Harmlose Fälle bekommen im Median sogar eine etwas höhere Wahrscheinlichkeit für REAL als echte Lücken.</li>
 <li><strong>Einschränkungen:</strong> Der Benchmark ist öffentlich und könnte in den Trainingsdaten der Modelle stecken. Außerdem fehlt bei SonarQube ein Teil der Ergebnisse (Grenze von 10.000 Issues, Java ohne Bytecode analysiert).</li>
@@ -323,7 +324,6 @@ ul.task-list li input[type="checkbox"] {
 <section id="ausblick" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Ausblick</h1>
 <ul>
-<li>Prompt-Regeln 1 („When in doubt, choose REAL“) und 3 anpassen und erneut testen.</li>
 <li>Größere Entscheidungsmodelle vergleichen: <code>clef-flash</code> (9 Mrd.), <code>pplx-decider</code> und <code>clef</code> (je etwa 27 Mrd.). Damit zeigt sich, ob ein größeres Modell die Logik im Code auswertet.</li>
 <li>Reasoning-Modelle vergleichen (<code>gpt-oss:20b</code>, <code>nemotron-3.5-lightning</code>, <code>qwen3.8:27b</code>, <code>gemma4:26b</code>): Qualität der Texte und Dauer.</li>
 <li>Eigene, nicht veröffentlichte Beispiele mit bekannten Sicherheitslücken, damit die Ergebnisse nicht von Trainingsdaten profitieren.</li>

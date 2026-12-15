@@ -223,7 +223,7 @@ Tabelle&nbsp;1: Werkzeugversionen der Tests und des Tools
 </tr>
 <tr class="even">
 <td>npm, Yarn, pnpm, Bun</td>
-<td>npm 10.9.9; Yarn 1.22.22 und pnpm 11.24.0 über corepack 0.36.0; Bun 1.4.4</td>
+<td>npm 11.21.3 (seit 15.12.2026 fest statt des mitgelieferten npm 10.9.9, siehe „npm-Version“ in <a href="#sec-lockfiles" class="quarto-xref">Kapitel&nbsp;3</a>); Yarn 1.22.22 und pnpm 11.24.0 über corepack 0.36.0; Bun 1.4.4</td>
 <td><code>code-analysis/lint-node</code> (Schritt 2, erweitert)</td>
 </tr>
 <tr class="odd">
@@ -400,6 +400,7 @@ Tabelle&nbsp;2: Befehle zum Erzeugen fehlender Lockfiles
 <ul>
 <li><strong>Gradle:</strong> Das Init-Skript löst nur den Abhängigkeitsgraphen auf und lädt keine Artefakte. Eine Konfiguration, die sich nicht auflösen lässt, bricht den Build nicht ab. Sie wird in den Notizen genannt, und das Lockfile erhält den Zustand <code>partial</code>.</li>
 <li><strong>Unvollständige Lockfiles:</strong> <code>failed</code> und <code>partial</code> machen Schritt 4 unvollständig (Exit-Code 7), weil Abhängigkeiten ungeprüft bleiben.</li>
+<li><strong>npm-Version (seit 15.12.2026):</strong> <code>lint-node</code> enthält npm 11.21.3 statt des mit Node.js 22.23.4 mitgelieferten npm 10.9.9. npm 10.9.9 stürzt bei manchen optionalen Peer-Abhängigkeiten ab, wenn es ohne Lockfile auflöst, auch bei <code>npm install --package-lock-only</code> („Cannot read properties of null (reading ‘edgesOut’)“, z. B. für <code>vitest@5.1.0</code>, seit Vitest 5.1.1 veröffentlicht ist). Das Lockfile erhielte dann den Zustand <code>failed</code>. Ursache, Nachstellung und Entscheidung stehen in „Prüfung der Tests“, Abschnitt „npm 11 statt des mitgelieferten npm 10.9.9“.</li>
 </ul>
 </section>
 <section id="begründung-und-belege" class="level2" data-number="3.2">

@@ -55,7 +55,7 @@ Teil 2 läuft in einem Test-Image je Sprache:
 | Image | Basis | Werkzeuge |
 |---|---|---|
 | `code-analysis/test-python` | `python:3.13.18` (volles Image mit C-Compiler) | Python 3.13.18, uv 0.13.7, Poetry 2.5.1, PDM 2.29.7, Pipenv 2026.11.0; pytest 9.2.0, wenn das Projekt kein pytest installiert |
-| `code-analysis/test-node` | `node:22.23.4` (volles Image) | Node.js 22.23.4, npm 10.9.9, corepack 0.36.0 (Yarn, pnpm), Bun 1.4.4, c8 12.0.0 |
+| `code-analysis/test-node` | `node:22.23.4` (volles Image) | Node.js 22.23.4, npm 11.21.3 (seit 15.12.2026 fest statt des mitgelieferten npm 10.9.9, @sec-npm11), corepack 0.36.0 (Yarn, pnpm), Bun 1.4.4, c8 12.0.0 |
 | `code-analysis/test-java` | `eclipse-temurin:21-jdk-noble` | OpenJDK 21.0.13, Maven 3.9.16, Gradle 9.9.1 |
 | `code-analysis/test-dotnet` | `mcr.microsoft.com/dotnet/sdk:10.0.403` | .NET SDK 10.0.403, Runtimes .NET und ASP.NET Core 8.0.34, 9.0.23, 10.0.14, Stryker.NET 5.1.0 |
 | `code-analysis/test-rust` | `rust:1.99.1` (volles Image) | cargo 1.99.1, rustc 1.99.1, cargo-llvm-cov 0.9.1 mit `llvm-tools`, cargo-mutants 27.1.0 |
@@ -654,6 +654,43 @@ Am 13.11.2026 vom Nutzer festgelegt und umgesetzt: Code-Stand und Netzwerk in Te
 - **Werkzeuge:**
   - Die Tests laufen mit dem Framework bzw. Build-Werkzeug des Projekts, mit vom Tool festgelegten Optionen für maschinenlesbare Berichte.
   - Für die Abdeckung gibt es ein festes Werkzeug je Sprache, damit die Werte vergleichbar sind.
+
+# npm 11 statt des mitgelieferten npm 10.9.9 (15.12.2026) {#sec-npm11}
+
+**Befund.** Am 15.12.2026 schlugen zwei Docker-Tests von Teil 2 und 4 fehl, die vorher bestanden hatten: `test_javascript_vitest` und `test_javascript_stryker_with_passing_tests`. In beiden brach `npm install` mit „Cannot read properties of null (reading 'edgesOut')“ ab, die Tests liefen danach nicht. Der Code von Schritt 5 war seit dem letzten erfolgreichen Lauf unverändert.
+
+**Ursache.** Ein Fehler in npm 10.9.9, der Version, die Node.js 22.23.4 mitbringt:
+
+- Die beiden Testprojekte legen `vitest` auf genau 5.1.0 fest und haben kein Lockfile. npm löst deshalb alle Abhängigkeiten selbst aus der Registry auf.
+- Vitest 5.1.0 nennt optionale Peer-Abhängigkeiten, darunter `@vitest/browser-webdriverio` mit dem breiten Bereich `>=5.0.0`. Dessen Version 5.0.0 verlangt seinerseits `vitest ^5.0.0`.
+- npm prüft auch optionale Peers auf Widersprüche und nimmt für `vitest ^5.0.0` die neueste Version. Seit dem 18.11.2026 ist das Vitest 5.1.1, seit dem 25.11.2026 Vitest 5.1.2. Deren Peers verlangen Zusatzpakete in genau ihrer eigenen Version (z. B. `@vitest/browser-playwright@5.1.2`), und das widerspricht dem festgelegten 5.1.0.
+- An dieser Stelle stürzt npm 10.9.9 ab, statt den Widerspruch zu melden (`#loadPeerSet` in `@npmcli/arborist/lib/arborist/build-ideal-tree.js`). Im ausführlichen Log ist `@vitest/browser-playwright@5.1.2` das letzte Paket vor dem Absturz.
+
+**Nachgestellt** im Image `code-analysis/test-node`, ohne das Tool, mit derselben `package.json`:
+
+| Versuch | Ergebnis |
+|---|---|
+| npm 10.9.9, Stand der Registry vor dem 17.11.2026 (`--before`) | Installation klappt |
+| npm 10.9.9, Stand vom 19.11.2026 (Vitest 5.1.1 veröffentlicht) | Absturz |
+| npm 10.9.9, aktueller Stand | Absturz |
+| npm 10.9.9 mit `--legacy-peer-deps` | Installation klappt |
+| npm 11.21.3 und npm 12.2.3 | Installation klappt |
+| npm 10.9.9, `npm ci` mit vorhandenem Lockfile | Installation klappt |
+| npm 10.9.9 im Image `lint-node`, `npm install --package-lock-only` (Schritt 4) | Absturz |
+
+: npm-Absturz bei optionalen Peer-Abhängigkeiten, nachgestellt am 15.12.2026 {#tbl-npm11}
+
+**Auswirkung auf echte Projekte.** Betroffen sind npm-Projekte ohne `package-lock.json`, die ein Paket mit solchen Peer-Abhängigkeiten auf eine ältere Version festlegen:
+
+- In Schritt 5 scheitert die Installation; die Tests der Suite laufen nicht, und das Tool vermerkt den Fehler als Hinweis.
+- In Schritt 4 scheitert das Erzeugen des Lockfiles (`npm install --package-lock-only` im Image `lint-node`, ebenfalls npm 10.9.9). Ohne Lockfile kann `npm audit` nicht laufen.
+- Projekte mit Lockfile sind nicht betroffen, weil Schritt 5 dann `npm ci` nutzt und Schritt 4 kein Lockfile erzeugt.
+
+**Entscheidung.** Vom Nutzer am 15.12.2026 festgelegt: npm wird in `code-analysis/test-node` und `code-analysis/lint-node` fest auf 11.21.3 gesetzt (`ARG NPM_VERSION`). Node.js bleibt bei 22.23.4. `--legacy-peer-deps` wurde verworfen: Damit installiert npm Peer-Abhängigkeiten nicht mehr automatisch, und Projekte, die sich darauf verlassen, würden nicht mehr laufen.
+
+**Überprüfung.** Nach dem Neubau meldet `npm --version` in beiden Images 11.21.3. Am 15.12.2026 bestanden danach alle Docker-Tests, die liefen: 24 von 28, darunter die beiden JavaScript-Tests von oben und alle Tests von Schritt 4 (`npm audit`, erzeugte Lockfiles). Die vier SonarQube-Tests wurden übersprungen, weil der Server bei diesem Lauf nicht lief. Sie nutzen npm nicht; einer von ihnen hatte am selben Tag vor der Änderung bestanden.
+
+**Grenze der Prüfmethode.** Die Testprojekte der Docker-Tests haben kein Lockfile. Ihr Ergebnis hängt deshalb vom Stand der Registry am Testtag ab, wie die Datenbanken in Schritt 4. Erst dadurch fiel der Fehler auf, ein Lauf kann aber auch ohne Änderung am Tool fehlschlagen.
 
 # Ergebnisse im Ausgabeordner
 

@@ -90,9 +90,10 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#grenzen-3" id="toc-grenzen-3" class="nav-link" data-scroll-target="#grenzen-3"><span class="header-section-number">6.4</span> Grenzen</a></li>
   </ul></li>
   <li><a href="#sec-entscheidungen" id="toc-sec-entscheidungen" class="nav-link" data-scroll-target="#sec-entscheidungen"><span class="header-section-number">7</span> Entscheidungen vom 13.11.2026</a></li>
-  <li><a href="#ergebnisse-im-ausgabeordner" id="toc-ergebnisse-im-ausgabeordner" class="nav-link" data-scroll-target="#ergebnisse-im-ausgabeordner"><span class="header-section-number">8</span> Ergebnisse im Ausgabeordner</a></li>
-  <li><a href="#sec-offen" id="toc-sec-offen" class="nav-link" data-scroll-target="#sec-offen"><span class="header-section-number">9</span> Offene Punkte</a></li>
-  <li><a href="#sec-quellen" id="toc-sec-quellen" class="nav-link" data-scroll-target="#sec-quellen"><span class="header-section-number">10</span> Quellen (noch nicht in <code>references.bib</code>)</a></li>
+  <li><a href="#sec-npm11" id="toc-sec-npm11" class="nav-link" data-scroll-target="#sec-npm11"><span class="header-section-number">8</span> npm 11 statt des mitgelieferten npm 10.9.9 (15.12.2026)</a></li>
+  <li><a href="#ergebnisse-im-ausgabeordner" id="toc-ergebnisse-im-ausgabeordner" class="nav-link" data-scroll-target="#ergebnisse-im-ausgabeordner"><span class="header-section-number">9</span> Ergebnisse im Ausgabeordner</a></li>
+  <li><a href="#sec-offen" id="toc-sec-offen" class="nav-link" data-scroll-target="#sec-offen"><span class="header-section-number">10</span> Offene Punkte</a></li>
+  <li><a href="#sec-quellen" id="toc-sec-quellen" class="nav-link" data-scroll-target="#sec-quellen"><span class="header-section-number">11</span> Quellen (noch nicht in <code>references.bib</code>)</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="testAnalysis.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
 </div>
@@ -196,7 +197,7 @@ Tabelle&nbsp;1: Werkzeugversionen der Tests und des Tools
 <tr class="even">
 <td><code>code-analysis/test-node</code></td>
 <td><code>node:22.23.4</code> (volles Image)</td>
-<td>Node.js 22.23.4, npm 10.9.9, corepack 0.36.0 (Yarn, pnpm), Bun 1.4.4, c8 12.0.0</td>
+<td>Node.js 22.23.4, npm 11.21.3 (seit 15.12.2026 fest statt des mitgelieferten npm 10.9.9, <a href="#sec-npm11" class="quarto-xref">Kapitel&nbsp;8</a>), corepack 0.36.0 (Yarn, pnpm), Bun 1.4.4, c8 12.0.0</td>
 </tr>
 <tr class="odd">
 <td><code>code-analysis/test-java</code></td>
@@ -1080,8 +1081,80 @@ Tabelle&nbsp;8: Mutation Testing der Beispielprojekte
 </ul></li>
 </ul>
 </section>
-<section id="ergebnisse-im-ausgabeordner" class="level1" data-number="8">
-<h1 data-number="8"><span class="header-section-number">8</span> Ergebnisse im Ausgabeordner</h1>
+<section id="sec-npm11" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> npm 11 statt des mitgelieferten npm 10.9.9 (15.12.2026)</h1>
+<p><strong>Befund.</strong> Am 15.12.2026 schlugen zwei Docker-Tests von Teil 2 und 4 fehl, die vorher bestanden hatten: <code>test_javascript_vitest</code> und <code>test_javascript_stryker_with_passing_tests</code>. In beiden brach <code>npm install</code> mit „Cannot read properties of null (reading ‘edgesOut’)“ ab, die Tests liefen danach nicht. Der Code von Schritt 5 war seit dem letzten erfolgreichen Lauf unverändert.</p>
+<p><strong>Ursache.</strong> Ein Fehler in npm 10.9.9, der Version, die Node.js 22.23.4 mitbringt:</p>
+<ul>
+<li>Die beiden Testprojekte legen <code>vitest</code> auf genau 5.1.0 fest und haben kein Lockfile. npm löst deshalb alle Abhängigkeiten selbst aus der Registry auf.</li>
+<li>Vitest 5.1.0 nennt optionale Peer-Abhängigkeiten, darunter <code>@vitest/browser-webdriverio</code> mit dem breiten Bereich <code>&gt;=5.0.0</code>. Dessen Version 5.0.0 verlangt seinerseits <code>vitest ^5.0.0</code>.</li>
+<li>npm prüft auch optionale Peers auf Widersprüche und nimmt für <code>vitest ^5.0.0</code> die neueste Version. Seit dem 18.11.2026 ist das Vitest 5.1.1, seit dem 25.11.2026 Vitest 5.1.2. Deren Peers verlangen Zusatzpakete in genau ihrer eigenen Version (z. B. <code>@vitest/browser-playwright@5.1.2</code>), und das widerspricht dem festgelegten 5.1.0.</li>
+<li>An dieser Stelle stürzt npm 10.9.9 ab, statt den Widerspruch zu melden (<code>#loadPeerSet</code> in <code>@npmcli/arborist/lib/arborist/build-ideal-tree.js</code>). Im ausführlichen Log ist <code>@vitest/browser-playwright@5.1.2</code> das letzte Paket vor dem Absturz.</li>
+</ul>
+<p><strong>Nachgestellt</strong> im Image <code>code-analysis/test-node</code>, ohne das Tool, mit derselben <code>package.json</code>:</p>
+<div id="tbl-npm11" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-npm11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;9: npm-Absturz bei optionalen Peer-Abhängigkeiten, nachgestellt am 15.12.2026
+</figcaption>
+<div aria-describedby="tbl-npm11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Versuch</th>
+<th>Ergebnis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>npm 10.9.9, Stand der Registry vor dem 17.11.2026 (<code>--before</code>)</td>
+<td>Installation klappt</td>
+</tr>
+<tr class="even">
+<td>npm 10.9.9, Stand vom 19.11.2026 (Vitest 5.1.1 veröffentlicht)</td>
+<td>Absturz</td>
+</tr>
+<tr class="odd">
+<td>npm 10.9.9, aktueller Stand</td>
+<td>Absturz</td>
+</tr>
+<tr class="even">
+<td>npm 10.9.9 mit <code>--legacy-peer-deps</code></td>
+<td>Installation klappt</td>
+</tr>
+<tr class="odd">
+<td>npm 11.21.3 und npm 12.2.3</td>
+<td>Installation klappt</td>
+</tr>
+<tr class="even">
+<td>npm 10.9.9, <code>npm ci</code> mit vorhandenem Lockfile</td>
+<td>Installation klappt</td>
+</tr>
+<tr class="odd">
+<td>npm 10.9.9 im Image <code>lint-node</code>, <code>npm install --package-lock-only</code> (Schritt 4)</td>
+<td>Absturz</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Auswirkung auf echte Projekte.</strong> Betroffen sind npm-Projekte ohne <code>package-lock.json</code>, die ein Paket mit solchen Peer-Abhängigkeiten auf eine ältere Version festlegen:</p>
+<ul>
+<li>In Schritt 5 scheitert die Installation; die Tests der Suite laufen nicht, und das Tool vermerkt den Fehler als Hinweis.</li>
+<li>In Schritt 4 scheitert das Erzeugen des Lockfiles (<code>npm install --package-lock-only</code> im Image <code>lint-node</code>, ebenfalls npm 10.9.9). Ohne Lockfile kann <code>npm audit</code> nicht laufen.</li>
+<li>Projekte mit Lockfile sind nicht betroffen, weil Schritt 5 dann <code>npm ci</code> nutzt und Schritt 4 kein Lockfile erzeugt.</li>
+</ul>
+<p><strong>Entscheidung.</strong> Vom Nutzer am 15.12.2026 festgelegt: npm wird in <code>code-analysis/test-node</code> und <code>code-analysis/lint-node</code> fest auf 11.21.3 gesetzt (<code>ARG NPM_VERSION</code>). Node.js bleibt bei 22.23.4. <code>--legacy-peer-deps</code> wurde verworfen: Damit installiert npm Peer-Abhängigkeiten nicht mehr automatisch, und Projekte, die sich darauf verlassen, würden nicht mehr laufen.</p>
+<p><strong>Überprüfung.</strong> Nach dem Neubau meldet <code>npm --version</code> in beiden Images 11.21.3. Am 15.12.2026 bestanden danach alle Docker-Tests, die liefen: 24 von 28, darunter die beiden JavaScript-Tests von oben und alle Tests von Schritt 4 (<code>npm audit</code>, erzeugte Lockfiles). Die vier SonarQube-Tests wurden übersprungen, weil der Server bei diesem Lauf nicht lief. Sie nutzen npm nicht; einer von ihnen hatte am selben Tag vor der Änderung bestanden.</p>
+<p><strong>Grenze der Prüfmethode.</strong> Die Testprojekte der Docker-Tests haben kein Lockfile. Ihr Ergebnis hängt deshalb vom Stand der Registry am Testtag ab, wie die Datenbanken in Schritt 4. Erst dadurch fiel der Fehler auf, ein Lauf kann aber auch ohne Änderung am Tool fehlschlagen.</p>
+</section>
+<section id="ergebnisse-im-ausgabeordner" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Ergebnisse im Ausgabeordner</h1>
 <p>Schritt 5 schreibt nach <code>OUTPUT_DIR/&lt;Projekt&gt;/&lt;Datum_Zeit&gt;Z/step5-tests/</code>.</p>
 <table class="caption-top table">
 <colgroup>
@@ -1131,15 +1204,15 @@ Tabelle&nbsp;8: Mutation Testing der Beispielprojekte
 </table>
 <p>Schritt 5 ist unvollständig (Exitcode 8), wenn die Erkennung scheitert, <code>[tests]</code> in <code>code-analysis.toml</code> ungültig ist, Docker oder ein Test-Image fehlt oder ein Lauf den Status <code>failed</code> hat.</p>
 </section>
-<section id="sec-offen" class="level1" data-number="9">
-<h1 data-number="9"><span class="header-section-number">9</span> Offene Punkte</h1>
+<section id="sec-offen" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> Offene Punkte</h1>
 <ul>
 <li>Für die Begründung der Stichprobe im Mutation Testing gibt es Literaturvorschläge in <code>Quellenvorschlaege.md</code> (Abschnitt F). Sie sind noch nicht gelesen und nicht in <code>references.bib</code>.</li>
 <li>Mocha, Bun, Yarn, pnpm und Conan sind in Teil 2 implementiert, aber noch nicht an Beispielprojekten getestet.</li>
 </ul>
 </section>
-<section id="sec-quellen" class="level1" data-number="10">
-<h1 data-number="10"><span class="header-section-number">10</span> Quellen (noch nicht in <code>references.bib</code>)</h1>
+<section id="sec-quellen" class="level1" data-number="11">
+<h1 data-number="11"><span class="header-section-number">11</span> Quellen (noch nicht in <code>references.bib</code>)</h1>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

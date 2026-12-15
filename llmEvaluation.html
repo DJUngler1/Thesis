@@ -27,6 +27,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -106,17 +141,38 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#reasoning-modelle" id="toc-reasoning-modelle" class="nav-link" data-scroll-target="#reasoning-modelle"><span class="header-section-number">9.3</span> Reasoning-Modelle</a></li>
   <li><a href="#vorschlag-für-den-vergleich" id="toc-vorschlag-für-den-vergleich" class="nav-link" data-scroll-target="#vorschlag-für-den-vergleich"><span class="header-section-number">9.4</span> Vorschlag für den Vergleich</a></li>
   </ul></li>
-  <li><a href="#sec-entscheidungen" id="toc-sec-entscheidungen" class="nav-link" data-scroll-target="#sec-entscheidungen"><span class="header-section-number">10</span> Entscheidungen vom 13.11., 17.11. und 18.11.2026</a></li>
-  <li><a href="#sec-ergebnisse" id="toc-sec-ergebnisse" class="nav-link" data-scroll-target="#sec-ergebnisse"><span class="header-section-number">11</span> Ergebnisse im Ausgabeordner</a></li>
-  <li><a href="#sec-tests" id="toc-sec-tests" class="nav-link" data-scroll-target="#sec-tests"><span class="header-section-number">12</span> Testergebnisse</a>
+  <li><a href="#sec-entscheidungen" id="toc-sec-entscheidungen" class="nav-link" data-scroll-target="#sec-entscheidungen"><span class="header-section-number">10</span> Entscheidungen vom 13.11., 17.11., 18.11., 27.11. und 14.12.2026</a></li>
+  <li><a href="#sec-umbau-review" id="toc-sec-umbau-review" class="nav-link" data-scroll-target="#sec-umbau-review"><span class="header-section-number">11</span> Nachprüfung durch das Reasoning-Modell (27.11. bis 14.12.2026)</a>
   <ul class="collapse">
-  <li><a href="#sec-erster-lauf" id="toc-sec-erster-lauf" class="nav-link" data-scroll-target="#sec-erster-lauf"><span class="header-section-number">12.1</span> Erster Lauf mit den echten Modellen (17.11.2026)</a></li>
-  <li><a href="#sec-zweiter-lauf" id="toc-sec-zweiter-lauf" class="nav-link" data-scroll-target="#sec-zweiter-lauf"><span class="header-section-number">12.2</span> Zweiter Lauf und Aufteilung nach Kategorie (17.11.2026)</a></li>
-  <li><a href="#sec-dritter-lauf" id="toc-sec-dritter-lauf" class="nav-link" data-scroll-target="#sec-dritter-lauf"><span class="header-section-number">12.3</span> Dritter Lauf mit der Aufteilung nach Kategorie (17.11.2026)</a></li>
-  <li><a href="#sec-vierter-lauf" id="toc-sec-vierter-lauf" class="nav-link" data-scroll-target="#sec-vierter-lauf"><span class="header-section-number">12.4</span> Vierter Lauf: libgdx (17. und 18.11.2026)</a></li>
+  <li><a href="#anlass" id="toc-anlass" class="nav-link" data-scroll-target="#anlass"><span class="header-section-number">11.1</span> Anlass</a></li>
+  <li><a href="#stand-vor-dem-umbau" id="toc-stand-vor-dem-umbau" class="nav-link" data-scroll-target="#stand-vor-dem-umbau"><span class="header-section-number">11.2</span> Stand vor dem Umbau</a></li>
+  <li><a href="#festlegungen-des-nutzers" id="toc-festlegungen-des-nutzers" class="nav-link" data-scroll-target="#festlegungen-des-nutzers"><span class="header-section-number">11.3</span> Festlegungen des Nutzers</a></li>
+  <li><a href="#umsetzung" id="toc-umsetzung" class="nav-link" data-scroll-target="#umsetzung"><span class="header-section-number">11.4</span> Umsetzung</a></li>
+  <li><a href="#zahlen-für-die-wahl-der-schwelle" id="toc-zahlen-für-die-wahl-der-schwelle" class="nav-link" data-scroll-target="#zahlen-für-die-wahl-der-schwelle"><span class="header-section-number">11.5</span> Zahlen für die Wahl der Schwelle</a></li>
+  <li><a href="#offen" id="toc-offen" class="nav-link" data-scroll-target="#offen"><span class="header-section-number">11.6</span> Offen</a></li>
   </ul></li>
-  <li><a href="#sec-offen" id="toc-sec-offen" class="nav-link" data-scroll-target="#sec-offen"><span class="header-section-number">13</span> Offene Punkte</a></li>
-  <li><a href="#sec-quellen" id="toc-sec-quellen" class="nav-link" data-scroll-target="#sec-quellen"><span class="header-section-number">14</span> Quellen (noch nicht in <code>references.bib</code>)</a></li>
+  <li><a href="#sec-umbau-reasoning" id="toc-sec-umbau-reasoning" class="nav-link" data-scroll-target="#sec-umbau-reasoning"><span class="header-section-number">12</span> Umbau: Das Reasoning-Modell entscheidet (14.12.2026)</a>
+  <ul class="collapse">
+  <li><a href="#anlass-1" id="toc-anlass-1" class="nav-link" data-scroll-target="#anlass-1"><span class="header-section-number">12.1</span> Anlass</a></li>
+  <li><a href="#ablauf" id="toc-ablauf" class="nav-link" data-scroll-target="#ablauf"><span class="header-section-number">12.2</span> Ablauf</a></li>
+  <li><a href="#vorfilter" id="toc-vorfilter" class="nav-link" data-scroll-target="#vorfilter"><span class="header-section-number">12.3</span> Vorfilter</a></li>
+  <li><a href="#entscheidungen" id="toc-entscheidungen" class="nav-link" data-scroll-target="#entscheidungen"><span class="header-section-number">12.4</span> Entscheidungen</a></li>
+  <li><a href="#berichte" id="toc-berichte" class="nav-link" data-scroll-target="#berichte"><span class="header-section-number">12.5</span> Berichte</a></li>
+  <li><a href="#fortsetzen-mit---resume" id="toc-fortsetzen-mit---resume" class="nav-link" data-scroll-target="#fortsetzen-mit---resume"><span class="header-section-number">12.6</span> Fortsetzen mit <code>--resume</code></a></li>
+  <li><a href="#prompts" id="toc-prompts" class="nav-link" data-scroll-target="#prompts"><span class="header-section-number">12.7</span> Prompts</a></li>
+  <li><a href="#prüfung" id="toc-prüfung" class="nav-link" data-scroll-target="#prüfung"><span class="header-section-number">12.8</span> Prüfung</a></li>
+  <li><a href="#offen-1" id="toc-offen-1" class="nav-link" data-scroll-target="#offen-1"><span class="header-section-number">12.9</span> Offen</a></li>
+  </ul></li>
+  <li><a href="#sec-ergebnisse" id="toc-sec-ergebnisse" class="nav-link" data-scroll-target="#sec-ergebnisse"><span class="header-section-number">13</span> Ergebnisse im Ausgabeordner</a></li>
+  <li><a href="#sec-tests" id="toc-sec-tests" class="nav-link" data-scroll-target="#sec-tests"><span class="header-section-number">14</span> Testergebnisse</a>
+  <ul class="collapse">
+  <li><a href="#sec-erster-lauf" id="toc-sec-erster-lauf" class="nav-link" data-scroll-target="#sec-erster-lauf"><span class="header-section-number">14.1</span> Erster Lauf mit den echten Modellen (17.11.2026)</a></li>
+  <li><a href="#sec-zweiter-lauf" id="toc-sec-zweiter-lauf" class="nav-link" data-scroll-target="#sec-zweiter-lauf"><span class="header-section-number">14.2</span> Zweiter Lauf und Aufteilung nach Kategorie (17.11.2026)</a></li>
+  <li><a href="#sec-dritter-lauf" id="toc-sec-dritter-lauf" class="nav-link" data-scroll-target="#sec-dritter-lauf"><span class="header-section-number">14.3</span> Dritter Lauf mit der Aufteilung nach Kategorie (17.11.2026)</a></li>
+  <li><a href="#sec-vierter-lauf" id="toc-sec-vierter-lauf" class="nav-link" data-scroll-target="#sec-vierter-lauf"><span class="header-section-number">14.4</span> Vierter Lauf: libgdx (17. und 18.11.2026)</a></li>
+  </ul></li>
+  <li><a href="#sec-offen" id="toc-sec-offen" class="nav-link" data-scroll-target="#sec-offen"><span class="header-section-number">15</span> Offene Punkte</a></li>
+  <li><a href="#sec-quellen" id="toc-sec-quellen" class="nav-link" data-scroll-target="#sec-quellen"><span class="header-section-number">16</span> Quellen (noch nicht in <code>references.bib</code>)</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="llmEvaluation.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
 </div>
@@ -142,7 +198,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Veröffentlichungsdatum</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">18. November 2026</p>
+      <p class="date">14. Dezember 2026</p>
     </div>
   </div>
   
@@ -192,16 +248,17 @@ ul.task-list li input[type="checkbox"] {
 <p>Schritt 6 hat vier Teile:</p>
 <ol type="1">
 <li><strong>Aufbereitung durch das Tool:</strong> Kennungen, Duplikate, Gruppen, Codeausschnitte (<a href="#sec-aufbereitung" class="quarto-xref">Kapitel&nbsp;3</a>).</li>
-<li><strong>Entscheidungen</strong> durch ein Entscheidungsmodell (<a href="#sec-entscheidung" class="quarto-xref">Kapitel&nbsp;4</a>).</li>
-<li><strong>Berichte:</strong> Struktur durch das Tool, Texte durch ein Reasoning-Modell (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>).</li>
+<li><strong>Entscheidungen</strong> durch ein Reasoning-Modell, davor wahlweise ein Vorfilter durch ein Entscheidungsmodell (seit 14.12.2026, <a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>; vorher <a href="#sec-entscheidung" class="quarto-xref">Kapitel&nbsp;4</a>).</li>
+<li><strong>Berichte:</strong> Struktur durch das Tool, Zusammenfassung durch das Reasoning-Modell (<a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>; vorher <a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>).</li>
 <li><strong>Audit:</strong> durch das Tool allein, ohne Modell (<a href="#sec-audit" class="quarto-xref">Kapitel&nbsp;6</a>).</li>
 </ol>
-<p><strong>Stand am 17.11.2026:</strong> Die Teile 1 und 2 wurden am 13.11.2026 umgesetzt, die Teile 3 und 4 am 17.11.2026. Alle Teile sind mit Unit-Tests gegen ein nachgebildetes Ollama geprüft (<a href="#sec-tests" class="quarto-xref">Kapitel&nbsp;12</a>). Im ersten Lauf mit den echten Modellen am 17.11.2026 kamen die Entscheidungen zustande; die Berichte scheiterten an der MLX-Variante von qwen3.8 (<a href="#sec-erster-lauf" class="quarto-xref">Kapitel&nbsp;12.1</a>). Die Modelle sollen verglichen werden; Kandidaten stehen in <a href="#sec-kandidaten" class="quarto-xref">Kapitel&nbsp;9</a>. Nach einem zweiten Lauf (87 min für Schritt 6) gehen seit dem 17.11.2026 nur noch die Befunde aus Schritt 3 in den Bereich Sicherheit, die ihr Werkzeug als Sicherheitsproblem oder Bug einstuft oder gar nicht einstuft; die übrigen gehen in die Codequalität (<a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;12.2</a>). Ein dritter Lauf mit dieser Aufteilung brauchte für Schritt 6 noch 19 min (<a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;12.3</a>). Der vierte Lauf an libgdx (17./18.11.2026) ergab 2.527 Sicherheitseinträge. Die Berichte scheiterten zuerst wieder mit HTTP 501, diesmal an <code>nemotron-3.5-lightning:30b</code> (MLX). Mit <code>qwen3.8:27b-q4_K_M</code> dauerte eine Anfrage etwa 11,7 min (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>). Seit dem 17.11.2026 setzt <code>--evaluate … --resume</code> einen Lauf fort und übernimmt die vorhandenen Entscheidungen. Seit dem 18.11.2026 bekommen im Bereich Sicherheit nur noch REAL-Befunde mit <code>critical</code>, <code>high</code> oder <code>error</code> einen eigenen Text, die übrigen einen Text je Regel (oder Paket) und Label (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>). Ebenfalls seit dem 18.11.2026 verlangt das Tool vor Schritt 2 ein vom Nutzer bestätigtes Bedrohungsmodell des Projekts, das die Entscheidungen und Berichte im Bereich Sicherheit als Kontext bekommen (<a href="#sec-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;7</a>); seine Wirkung ist noch nicht gemessen. Die Entscheidungen vom 13.11., 17.11. und 18.11.2026, die Schritt 6 bestimmen, stehen in <a href="#sec-entscheidungen" class="quarto-xref">Kapitel&nbsp;10</a>.</p>
+<p><strong>Stand am 14.12.2026:</strong> Das Reasoning-Modell entscheidet alle Befunde selbst und begründet sie. Das Entscheidungsmodell ist nur noch ein abschaltbarer Vorfilter für Rauschen, die Nachprüfung vom 27.11.2026 ist entfallen. Was jetzt gilt, steht in <a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>. Die Abschnitte davor beschreiben den Stand bis dahin und seine Begründungen; wo sie nicht mehr gelten, steht ein Hinweis. Mit echten Modellen ist der neue Ablauf noch nicht gelaufen.</p>
+<p><strong>Stand am 17.11.2026:</strong> Die Teile 1 und 2 wurden am 13.11.2026 umgesetzt, die Teile 3 und 4 am 17.11.2026. Alle Teile sind mit Unit-Tests gegen ein nachgebildetes Ollama geprüft (<a href="#sec-tests" class="quarto-xref">Kapitel&nbsp;14</a>). Im ersten Lauf mit den echten Modellen am 17.11.2026 kamen die Entscheidungen zustande; die Berichte scheiterten an der MLX-Variante von qwen3.8 (<a href="#sec-erster-lauf" class="quarto-xref">Kapitel&nbsp;14.1</a>). Die Modelle sollen verglichen werden; Kandidaten stehen in <a href="#sec-kandidaten" class="quarto-xref">Kapitel&nbsp;9</a>. Nach einem zweiten Lauf (87 min für Schritt 6) gehen seit dem 17.11.2026 nur noch die Befunde aus Schritt 3 in den Bereich Sicherheit, die ihr Werkzeug als Sicherheitsproblem oder Bug einstuft oder gar nicht einstuft; die übrigen gehen in die Codequalität (<a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;14.2</a>). Ein dritter Lauf mit dieser Aufteilung brauchte für Schritt 6 noch 19 min (<a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;14.3</a>). Der vierte Lauf an libgdx (17./18.11.2026) ergab 2.527 Sicherheitseinträge. Die Berichte scheiterten zuerst wieder mit HTTP 501, diesmal an <code>nemotron-3.5-lightning:30b</code> (MLX). Mit <code>qwen3.8:27b-q4_K_M</code> dauerte eine Anfrage etwa 11,7 min (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>). Seit dem 17.11.2026 setzt <code>--evaluate … --resume</code> einen Lauf fort und übernimmt die vorhandenen Entscheidungen. Seit dem 18.11.2026 bekommen im Bereich Sicherheit nur noch REAL-Befunde mit <code>critical</code>, <code>high</code> oder <code>error</code> einen eigenen Text, die übrigen einen Text je Regel (oder Paket) und Label (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>). Ebenfalls seit dem 18.11.2026 verlangt das Tool vor Schritt 2 ein vom Nutzer bestätigtes Bedrohungsmodell des Projekts, das die Entscheidungen und Berichte im Bereich Sicherheit als Kontext bekommen (<a href="#sec-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;7</a>); seine Wirkung ist noch nicht gemessen. Die Entscheidungen vom 13.11., 17.11. und 18.11.2026, die Schritt 6 bestimmen, stehen in <a href="#sec-entscheidungen" class="quarto-xref">Kapitel&nbsp;10</a>.</p>
 <section id="grundsatz-der-festlegung" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="grundsatz-der-festlegung"><span class="header-section-number">1.1</span> Grundsatz der Festlegung</h2>
 <ul>
-<li><strong>Das Tool rechnet, die Modelle entscheiden und formulieren:</strong> Alles, was sich berechnen lässt, macht das Tool selbst: Kennungen, Duplikate, Gruppen, Zählungen, Sortierung, Statistiken, das Beispiel aus dem Patch und das Audit. Das Entscheidungsmodell vergibt nur Labels, das Reasoning-Modell schreibt nur Texte (Entscheidung vom 13.11.2026).</li>
-<li><strong>Die Entscheidungen sind endgültig:</strong> Das Reasoning-Modell ändert kein Label. Hält es eine Entscheidung für falsch, schreibt es einen Prüfhinweis. Diese Regel stammt aus den ersten Prompts des Nutzers (<code>docs/LLMAudit/prompts/</code>, im Git-Verlauf bis Commit <code>911ecab</code>).</li>
+<li><strong>Das Tool rechnet, die Modelle entscheiden und formulieren:</strong> Alles, was sich berechnen lässt, macht das Tool selbst: Kennungen, Duplikate, Gruppen, Zählungen, Sortierung, Statistiken, das Beispiel aus dem Patch und das Audit. Das Entscheidungsmodell vergibt nur Labels, das Reasoning-Modell schreibt nur Texte (Entscheidung vom 13.11.2026). Seit dem 27.11.2026 prüfte das Reasoning-Modell außerdem unsichere Sicherheitsentscheidungen nach (<a href="#sec-umbau-review" class="quarto-xref">Kapitel&nbsp;11</a>). Seit dem 14.12.2026 entscheidet es alle Befunde selbst (<a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>).</li>
+<li><strong>Die Entscheidungen sind endgültig (bis 14.12.2026):</strong> Das Reasoning-Modell ändert kein Label. Hält es eine Entscheidung für falsch, schreibt es einen Prüfhinweis. Diese Regel stammt aus den ersten Prompts des Nutzers (<code>docs/LLMAudit/prompts/</code>, im Git-Verlauf bis Commit <code>911ecab</code>). Seit dem 27.11.2026 gilt das nur noch für die Berichte: Unsichere Entscheidungen im Bereich Sicherheit ab der Schwere „high“ prüft das Reasoning-Modell vorher selbst nach, und sein Label gilt (<a href="#sec-umbau-review" class="quarto-xref">Kapitel&nbsp;11</a>).</li>
 <li><strong>Im Zweifel REAL:</strong> Bekommt ein Befund keine gültige Antwort, erhält er das vorsichtige Label (REAL, PROJECT, CRITICAL, TEST_GAP) und wird zur Prüfung markiert. Kein Befund wird herausgefiltert, nur weil das Modell nicht geantwortet hat.</li>
 <li><strong>Lokal:</strong> Beide Modelle laufen in Ollama auf dem Rechner des Nutzers. Codeausschnitte und Befunde verlassen den Rechner in Schritt 6 nicht.</li>
 <li><strong>Speicher schonen:</strong> Die beiden Modelle sind nie gleichzeitig geladen, die Anfragen an das Entscheidungsmodell sind klein (<a href="#sec-speicher" class="quarto-xref">Kapitel&nbsp;8</a>).</li>
@@ -211,12 +268,12 @@ ul.task-list li input[type="checkbox"] {
 <section id="prüfmethode" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="prüfmethode"><span class="header-section-number">1.2</span> Prüfmethode</h2>
 <ol type="1">
-<li><strong>Dokumentation im Original:</strong> Die Schnittstellen und Modelle wurden am 17.11.2026 in der Dokumentation und im Quellcode von Ollama (Version 0.40.16), auf den Modellseiten der Ollama-Bibliothek und in den Modellkarten von Qwen, OpenAI und Microsoft nachgelesen (<a href="#sec-quellen" class="quarto-xref">Kapitel&nbsp;14</a>). Zitate sind wörtlich und stehen in der Originalsprache (Englisch).</li>
+<li><strong>Dokumentation im Original:</strong> Die Schnittstellen und Modelle wurden am 17.11.2026 in der Dokumentation und im Quellcode von Ollama (Version 0.40.16), auf den Modellseiten der Ollama-Bibliothek und in den Modellkarten von Qwen, OpenAI und Microsoft nachgelesen (<a href="#sec-quellen" class="quarto-xref">Kapitel&nbsp;16</a>). Zitate sind wörtlich und stehen in der Originalsprache (Englisch).</li>
 <li><strong>Angaben der installierten Modelle:</strong> <code>POST /api/show</code> von Ollama 0.40.16 auf dem Rechner des Nutzers (17.11.2026) für beide Modelle (<a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a>). Dieser Aufruf liest nur die Metadaten der Modelle.</li>
-<li><strong>Unit-Tests:</strong> 136 Tests (Stand 18.11.2026) mit einem nachgebildeten Ollama, das wie die echten Endpunkte antwortet und mitzählt, welche Modelle gleichzeitig geladen sind (<a href="#sec-tests" class="quarto-xref">Kapitel&nbsp;12</a>).</li>
+<li><strong>Unit-Tests:</strong> 136 Tests (Stand 18.11.2026; am 27.11.2026 liefen im ganzen Tool 505 Tests standardmäßig, am 14.12.2026 sind es 516) mit einem nachgebildeten Ollama, das wie die echten Endpunkte antwortet und mitzählt, welche Modelle gleichzeitig geladen sind (<a href="#sec-tests" class="quarto-xref">Kapitel&nbsp;14</a>).</li>
 <li><strong>Beobachtungen aus der Entwicklung:</strong> Ein Probeaufruf und zwei Speicherprobleme am 13.11.2026 (<a href="#sec-beobachtungen" class="quarto-xref">Kapitel&nbsp;4.3</a>). Sie sind nicht systematisch gemessen.</li>
-<li><strong>Echte Läufe:</strong> erster, zweiter und dritter Lauf am 17.11.2026 (<a href="#sec-erster-lauf" class="quarto-xref">Kapitel&nbsp;12.1</a>, <a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;12.2</a>, <a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;12.3</a>), vierter Lauf an libgdx am 17. und 18.11.2026 (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>); der Vergleich der Modelle folgt (<a href="#sec-kandidaten" class="quarto-xref">Kapitel&nbsp;9</a>).</li>
-<li><strong>Probe ohne Modell:</strong> Die Gruppierung im Bereich Sicherheit und die Übernahme der Entscheidungen wurden am 18.11.2026 an einer Kopie bzw. an den Ergebnisdateien des vierten Laufs durchgerechnet, ohne Modell (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>).</li>
+<li><strong>Echte Läufe:</strong> erster, zweiter und dritter Lauf am 17.11.2026 (<a href="#sec-erster-lauf" class="quarto-xref">Kapitel&nbsp;14.1</a>, <a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;14.2</a>, <a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;14.3</a>), vierter Lauf an libgdx am 17. und 18.11.2026 (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>); der Vergleich der Modelle folgt (<a href="#sec-kandidaten" class="quarto-xref">Kapitel&nbsp;9</a>).</li>
+<li><strong>Probe ohne Modell:</strong> Die Gruppierung im Bereich Sicherheit und die Übernahme der Entscheidungen wurden am 18.11.2026 an einer Kopie bzw. an den Ergebnisdateien des vierten Laufs durchgerechnet, ohne Modell (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>).</li>
 </ol>
 </section>
 <section id="sec-modelle" class="level2" data-number="1.3">
@@ -302,7 +359,7 @@ Tabelle&nbsp;1: Die Modelle von Schritt 6 (Ollama 0.40.16, abgefragt am 17.11.20
 </figure>
 </div>
 <p><strong>MLX-Build von qwen3.8.</strong> Die Angaben zu qwen3.8 in <a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a> gelten für das installierte <code>qwen3.8:latest</code>. Der Tag <code>latest</code> enthält laut seiner Seite zwei Builds, unter „Details“ als <code>mlx</code> (<code>47951e4a6661</code>, 1199 Tensoren, 18 GB) und <code>llamacpp</code> (<code>aaee06c39dcf</code>, GGUF Q4_K_M 17 GB und Vision-Projektor 931 MB) [qwen3.8-latest]. Installiert war der MLX-Build: Sein Digest <code>47951e4a6661…</code> steht in der <code>summary.json</code> des ersten Laufs, und das lokale Manifest vom 23.10.2026 besteht aus rund 1.200 einzelnen Tensor-Dateien statt einer GGUF-Modelldatei. Dass Ollama auf Apple Silicon bei einem Tag mit beiden Builds den MLX-Build lädt, ist aus diesen Befunden geschlossen, nicht dokumentiert. Der Nutzer hat <code>qwen3.8:latest</code> danach gelöscht und testet andere Reasoning-Modelle (<a href="#sec-kandidaten" class="quarto-xref">Kapitel&nbsp;9</a>).</p>
-<p><strong>Stand am 18.11.2026.</strong> In <code>code-analysis.toml</code> steht als Reasoning-Modell <code>qwen3.8:27b-q4_K_M</code> (Quantisierung <code>Q4_K_M</code>, eine GGUF-Modelldatei; <code>ollama ps</code> zeigte beim Lauf den Runner <code>llamacpp</code>) mit <code>temperature = 0</code>. Das zwischendurch eingesetzte <code>nemotron-3.5-lightning:30b</code> ist, wie <code>gemma4:26b</code>, auf dem Rechner des Nutzers im Format <code>nvfp4</code> als einzelne Tensor-Dateien installiert und läuft deshalb auf MLX, ohne Structured Output (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>).</p>
+<p><strong>Stand am 18.11.2026.</strong> In <code>code-analysis.toml</code> steht als Reasoning-Modell <code>qwen3.8:27b-q4_K_M</code> (Quantisierung <code>Q4_K_M</code>, eine GGUF-Modelldatei; <code>ollama ps</code> zeigte beim Lauf den Runner <code>llamacpp</code>) mit <code>temperature = 0</code>. Das zwischendurch eingesetzte <code>nemotron-3.5-lightning:30b</code> ist, wie <code>gemma4:26b</code>, auf dem Rechner des Nutzers im Format <code>nvfp4</code> als einzelne Tensor-Dateien installiert und läuft deshalb auf MLX, ohne Structured Output (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>).</p>
 <p>Beide Modelle und alle Einstellungen stehen in <code>code-analysis.toml</code> und werden bei jedem Lauf gelesen (<a href="#sec-einstellungen" class="quarto-xref">Kapitel&nbsp;1.4</a>). Das Tool prüft beim Start über <code>/api/tags</code>, ob beide Modelle installiert sind, und nennt fehlende mit dem Befehl <code>ollama pull &lt;Modell&gt;</code>.</p>
 </section>
 <section id="sec-einstellungen" class="level2" data-number="1.4">
@@ -335,16 +392,16 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 <td>was das Tool für die Modelle aufbereitet: Zeichen je Meldung (300) und Codeausschnitt (400), Zeilen um die Fundstelle (2), Beispiele je Gruppe (5, davon 3 mit Code; für Gruppen der Codequalität und seit 18.11.2026 der Sicherheit), Meldungen je Gruppe (3), ab welchem Schweregrad ein REAL-Sicherheitsbefund einen eigenen Eintrag bekommt (<code>security_single_severity</code>, <code>"high"</code>, seit 18.11.2026), Testnamen (5) und Zeichen der Fehlermeldung (600) je Gruppe fehlgeschlagener Tests, Zeichen der Deklarationen (300), Schwelle für schwach getestete Dateien (50 %), Zeilen des Diff-Beispiels (10), Ausschnitt aus <code>changes.patch</code> (32 KiB)</td>
 </tr>
 <tr class="odd">
-<td><code>[llm.decision]</code></td>
-<td>Entscheidungsmodell, Zeitlimit (300 s), Wiederholungen (2), <code>keep_alive</code> (10 min), Fragen und Text je Anfrage, Schwelle für niedrige <code>confidence</code></td>
+<td><code>[llm.prefilter]</code></td>
+<td>seit 14.12.2026, vorher <code>[llm.decision]</code>: Vorfilter an oder aus (<code>enabled</code>, <code>true</code>), Entscheidungsmodell, Mindestwahrscheinlichkeit zum Verwerfen (<code>min_probability</code>, 0,8), Zeitlimit (300 s), Wiederholungen (2), <code>keep_alive</code> (10 min), Fragen und Text je Anfrage</td>
 </tr>
 <tr class="even">
-<td><code>[llm.report]</code></td>
-<td>Reasoning-Modell, Zeitlimit (900 s), Wiederholungen (2), <code>keep_alive</code> (10 min), <code>think</code>, <code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code> (nicht gesetzt), <code>seed</code>, <code>num_ctx</code>, <code>num_predict</code>, Einträge je Anfrage, Zeichen je Token für die Schätzung des Kontexts (2,5)</td>
+<td><code>[llm.reasoning]</code></td>
+<td>seit 14.12.2026, vorher <code>[llm.report]</code>: Reasoning-Modell, Zeitlimit (900 s), Wiederholungen (2), <code>keep_alive</code> (10 min), <code>think</code>, <code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code> (nicht gesetzt), <code>seed</code>, <code>num_ctx</code>, <code>num_predict</code>, Befunde je Anfrage (<code>findings_per_request</code>, 1), Zeichen je Token für die Schätzung des Kontexts (2,5)</td>
 </tr>
 <tr class="odd">
-<td><code>[llm.report.security]</code>, <code>[llm.report.code_quality]</code>, <code>[llm.report.test_quality]</code></td>
-<td>optional: andere Werte des Reasoning-Modells für einen Bereich, alle Schlüssel aus <code>[llm.report]</code> außer <code>model</code></td>
+<td><code>[llm.reasoning.security]</code>, <code>[llm.reasoning.code_quality]</code>, <code>[llm.reasoning.test_quality]</code></td>
+<td>optional: andere Werte des Reasoning-Modells für einen Bereich, alle Schlüssel aus <code>[llm.reasoning]</code> außer <code>model</code></td>
 </tr>
 <tr class="even">
 <td><code>[llm.threat_model]</code></td>
@@ -356,11 +413,11 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 </figure>
 </div>
 <ul>
-<li><strong>Zeitlimit, Wiederholungen und <code>keep_alive</code> je Modell</strong> statt für beide gemeinsam: Im zweiten Lauf dauerte eine Anfrage an das Entscheidungsmodell im Mittel 3,7 s (154 Anfragen in 566 s), eine an das Reasoning-Modell 63 s (63 Anfragen in 3.968 s) (<a href="#tbl-zweiter-lauf" class="quarto-xref">Tabelle&nbsp;6</a>). Ein gemeinsames Zeitlimit von 900 s hätte eine hängende Entscheidungsanfrage erst spät erkannt.</li>
+<li><strong>Zeitlimit, Wiederholungen und <code>keep_alive</code> je Modell</strong> statt für beide gemeinsam: Im zweiten Lauf dauerte eine Anfrage an das Entscheidungsmodell im Mittel 3,7 s (154 Anfragen in 566 s), eine an das Reasoning-Modell 63 s (63 Anfragen in 3.968 s) (<a href="#tbl-zweiter-lauf" class="quarto-xref">Tabelle&nbsp;9</a>). Ein gemeinsames Zeitlimit von 900 s hätte eine hängende Entscheidungsanfrage erst spät erkannt.</li>
 <li><strong><code>think</code> als Stufe:</strong> Ollama erlaubt neben <code>true</code> und <code>false</code> „A string: select a supported level from <code>thinking.values</code>. Use the exact value from <code>/api/show</code>.“; „Unsupported names use the model default.“ und für <code>false</code>: „Models that cannot disable thinking use their lowest supported level instead.“ [ollama-thinking]. gpt-oss nennt auf seiner Modellseite „Configurable reasoning effort: Easily adjust the reasoning effort (low, medium, high)“ [gpt-oss], qwen3.8 laut <code>/api/show</code> <code>low</code>, <code>medium</code> und <code>xhigh</code> (<a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a>). Das Tool reicht den Wert unverändert weiter. Bei <code>gpt-oss:20b</code> entspricht <code>true</code> der Stufe <code>medium</code> (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>).</li>
 <li><strong><code>min_p</code></strong> ist die einzige im Schema von <code>/api/chat</code> dokumentierte Option („Minimum probability threshold for token selection“ [ollama-chat]), die vorher fehlte. Ist sie nicht gesetzt, schickt das Tool sie nicht mit; dann gilt der Wert des Modells.</li>
 <li><strong>Einstellungen je Bereich</strong> erlauben z. B. mehr Denken für die Sicherheitstexte und weniger für die Codequalität. Alle Bereiche nutzen dasselbe Reasoning-Modell, damit nie zwei Reasoning-Modelle nacheinander geladen werden müssen und die Berichte vergleichbar bleiben. Das Audit nennt die abweichenden Werte unter „Methode und Grenzen“.</li>
-<li><strong>Unbekannte Schlüssel sind Fehler</strong> (Exitcode 9), ebenso ein Bereich, den es nicht gibt (z. B. <code>[llm.report.securty]</code>). Sonst würde ein Tippfehler still ignoriert. <code>timeout_seconds</code>, <code>retries</code> und <code>keep_alive</code> direkt unter <code>[llm]</code> werden mit dem Hinweis abgelehnt, dass sie jetzt je Modell gesetzt werden.</li>
+<li><strong>Unbekannte Schlüssel sind Fehler</strong> (Exitcode 9), ebenso ein Bereich, den es nicht gibt (z. B. <code>[llm.reasoning.securty]</code>). Sonst würde ein Tippfehler still ignoriert. Die Tabellen <code>[llm.decision]</code>, <code>[llm.report]</code> und <code>[llm.recheck]</code> werden seit dem 14.12.2026 mit dem Namen ihres Nachfolgers abgelehnt. <code>timeout_seconds</code>, <code>retries</code> und <code>keep_alive</code> direkt unter <code>[llm]</code> werden mit dem Hinweis abgelehnt, dass sie jetzt je Modell gesetzt werden.</li>
 </ul>
 </section>
 </section>
@@ -386,19 +443,19 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 <td>Sicherheit</td>
 <td>jeder statische Befund mit Kategorie <code>security</code>, <code>correctness</code>, <code>reliability</code> oder ohne Kategorie (<code>S-0001</code>) und jeder Abhängigkeitsbefund (<code>D-0001</code>), ohne Duplikate</td>
 <td>REAL, FALSE_POSITIVE, NOISE</td>
-<td>je Eintrag; Zusammenfassung, Grenzen des Laufs</td>
+<td>je Befund Label, Begründung, Titel, Empfehlung, Prüfhinweis (seit 14.12.2026); Zusammenfassung, Grenzen des Laufs</td>
 </tr>
 <tr class="even">
 <td>Codequalität</td>
 <td>Gruppe aus Werkzeug, Regel und Bereich (<code>L-001</code>): Lint-Befunde und statische Befunde mit anderer Kategorie</td>
 <td>REAL, FALSE_POSITIVE, NOISE</td>
-<td>je Gruppe; Zusammenfassung, Arten der Formatter-Änderungen, auffällige Ausschlüsse</td>
+<td>ebenso je Gruppe; Zusammenfassung, Arten der Formatter-Änderungen, auffällige Ausschlüsse</td>
 </tr>
 <tr class="odd">
 <td>Testqualität</td>
 <td>Gruppe fehlgeschlagener Tests (<code>T-001</code>)</td>
 <td>PROJECT, ENVIRONMENT</td>
-<td>je Eintrag; Zusammenfassung, Bewertung von Testläufen, Abdeckung und Mutation Testing</td>
+<td>ebenso je Eintrag; Zusammenfassung, Bewertung von Testläufen, Abdeckung und Mutation Testing</td>
 </tr>
 <tr class="even">
 <td></td>
@@ -420,7 +477,7 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 <section id="festlegung" class="level2" data-number="3.1">
 <h2 data-number="3.1" class="anchored" data-anchor-id="festlegung"><span class="header-section-number">3.1</span> Festlegung</h2>
 <p><strong>Zuordnung der Befunde aus Schritt 3 (seit 17.11.2026).</strong> Entscheidend ist die Einstufung durch das Werkzeug selbst, das Feld <code>category</code> in <code>step3-static-analysis/findings.json</code>. OpenGrep übernimmt es aus den Metadaten der Regel, SonarQube aus der Software-Qualität des Impacts mit dem höchsten Schweregrad (Security Hotspots immer <code>security</code>), siehe <code>staticAnalysis.qmd</code>. - <code>security</code>: Bereich Sicherheit. - <code>correctness</code> (OpenGrep) und <code>reliability</code> (SonarQube): ebenfalls Bereich Sicherheit. Beide bezeichnen Bugs, und Bugs können Sicherheitsfolgen haben. Ein Befund wird so eher zu hoch bewertet als übersehen. - keine Kategorie: Bereich Sicherheit. Ohne Kategorie lässt sich nicht ausschließen, dass es ein Sicherheitsbefund ist; er bleibt deshalb dort, wo strenger geprüft wird. - jede andere Kategorie (<code>maintainability</code>, <code>best-practice</code>, <code>portability</code>, <code>performance</code>, …): Bereich Codequalität, gruppiert wie die Lint-Befunde.</p>
-<p>Groß- und Kleinschreibung der Kategorie spielt keine Rolle. Gründe und Zahlen in <a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;12.2</a>.</p>
+<p>Groß- und Kleinschreibung der Kategorie spielt keine Rolle. Gründe und Zahlen in <a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;14.2</a>.</p>
 <p><strong>Kennungen.</strong> Das Tool vergibt eigene Kennungen: <code>S-0001</code> für statische Befunde (gezählt über alle Befunde von <code>findings.json</code>, <code>S-0005</code> ist der fünfte; die Kennungen im Bereich Sicherheit haben deshalb Lücken), <code>D-0001</code> für Abhängigkeitsbefunde, <code>L-001</code> für Gruppen der Codequalität, <code>T-001</code> für Gruppen fehlgeschlagener Tests, <code>F-0001</code> für schwach getestete Dateien, <code>M-0001</code> für überlebende Mutanten.</p>
 <p><strong>Duplikate (Sicherheit).</strong> - <strong>Statische Befunde</strong> gelten als Duplikate, wenn sie in derselben Datei an sich überschneidenden Zeilen liegen und dieselbe Regel oder eine gemeinsame CWE haben, auch über Werkzeuge hinweg (z. B. OpenGrep und SonarQube zur selben SQL-Injection). - <strong>Abhängigkeitsbefunde</strong> gelten als Duplikate bei gleichem Paket und Ökosystem, gleicher Advisory (Kennung oder Alias, z. B. eine GHSA und ihre CVE) und gleicher oder unbekannter Version. - <strong>Behalten</strong> wird je Gruppe der genaueste Befund: mit CWE und kleinstem Zeilenbereich; bei Abhängigkeiten der Befund von OSV-Scanner mit Version, CVSS und behobenen Versionen. Die anderen bekommen das Label DUPLICATE ohne Modell, mit Verweis auf den behaltenen Befund.</p>
 <p><strong>Gruppen (Codequalität).</strong> Lint-Befunde aus Schritt 2 und statische Befunde mit anderer Kategorie aus Schritt 3 werden getrennt behandelt, aber gemeinsam nummeriert. Exakte Duplikate (gleiches Werkzeug, Regel, Datei, Zeile, Spalte, Meldung) werden entfernt. Die übrigen Befunde werden nach Werkzeug, Regel und Bereich gruppiert. Jede Gruppe enthält die Anzahl, die Zahl der Dateien, den höchsten Schweregrad, bis zu drei Meldungen und bis zu fünf Beispiele aus möglichst verschiedenen Dateien, davon drei mit Code. Lint-Gruppen zeigen zusätzlich, wie viele Befunde das Werkzeug selbst behoben hat, Gruppen aus Schritt 3 die Kategorie und Unterkategorie des Werkzeugs (z. B. <code>maintainability</code>, <code>code_smell</code>). Außerdem merkt sich das Tool alle Fundstellen jeder Gruppe (Datei und Zeile) für Bericht und Audit; das Modell sieht davon nur die Beispiele, damit die Anfragen klein bleiben.</p>
@@ -475,7 +532,7 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 <p>Die <code>summary.json</code> von Schritt 2 ist bis zu 1 MB groß.</p>
 <p><strong>Eigene Kennungen.</strong> Die Befunde der Schritte haben keine einheitliche Kennung: Befunde aus Schritt 2 haben weder <code>id</code> noch <code>fingerprint</code>, Befunde aus Schritt 3 einen <code>fingerprint</code>, Befunde aus Schritt 4 die Kennung der Advisory mit Aliasen, die aber nicht je Befund eindeutig ist (stand 13.11.2026).</p>
 <p><strong>Duplikate durch das Tool.</strong> Das Entscheidungsmodell gibt nur ein Label je Frage zurück und kann keinen Verweis auf einen anderen Befund liefern („Returns one JSON response; streaming, video, tools, and generation controls are not supported.“ [ollama-systemone]). Ein Label DUPLICATE mit <code>duplicate_of</code>, wie in den ersten Prompts des Nutzers vorgesehen, ist damit nicht möglich. Die Kriterien für Duplikate sind eine eigene Festlegung, nicht aus einer Quelle übernommen.</p>
-<p><strong>Gruppen statt Einzelbefunde bei Lint.</strong> Lint-Befunde wiederholen sich: dieselbe Regel meldet oft Hunderte gleichartige Stellen. Eine Entscheidung je Gruppe hält die Zahl der Anfragen bei libgdx im Bereich von Gruppen statt von 57.736 Befunden (Entscheidung vom 13.11.2026). Für die statischen Befunde ohne Sicherheitsbezug gilt dasselbe: Im zweiten Lauf kamen 494 Befunde von einer einzigen OpenGrep-Regel (<a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;12.2</a>).</p>
+<p><strong>Gruppen statt Einzelbefunde bei Lint.</strong> Lint-Befunde wiederholen sich: dieselbe Regel meldet oft Hunderte gleichartige Stellen. Eine Entscheidung je Gruppe hält die Zahl der Anfragen bei libgdx im Bereich von Gruppen statt von 57.736 Befunden (Entscheidung vom 13.11.2026). Für die statischen Befunde ohne Sicherheitsbezug gilt dasselbe: Im zweiten Lauf kamen 494 Befunde von einer einzigen OpenGrep-Regel (<a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;14.2</a>).</p>
 <p><strong>Kategorie der Werkzeuge statt Modell.</strong> Ob ein statischer Befund im Bereich Sicherheit ausgewertet wird, entscheidet das Tool aus der Einstufung des Werkzeugs, nicht ein Modell. Das ist deterministisch und nachprüfbar, und das Entscheidungsmodell bekommt im Bereich Sicherheit nur Befunde, für die die Frage „echtes Sicherheitsproblem?“ sinnvoll ist (Entscheidung des Nutzers vom 17.11.2026).</p>
 <p><strong>Woher die Kategorie kommt.</strong> Bei OpenGrep trägt der Autor einer Regel die Kategorie von Hand in die Metadaten ein. Das Schema der Regelsammlung <code>opengrep-rules</code> erlaubt <code>security</code>, <code>correctness</code>, <code>best-practice</code>, <code>maintainability</code>, <code>portability</code>, <code>performance</code> und <code>accessibility</code>. Nur für <code>security</code> verlangt es zusätzlich <code>cwe</code>, <code>likelihood</code>, <code>impact</code> und <code>subcategory</code> (<code>metadata-schema.yaml.schm</code>, [opengrep-rules]). Nach welchen Kriterien die Autoren die Kategorie wählen, steht nicht in der Sammlung.</p>
 <p><strong>Warum <code>correctness</code> und <code>reliability</code> als Sicherheit zählen.</strong> Ausgewertet wurden die Regeln von <code>opengrep-rules</code> im Commit <code>f1d2b56</code> aus <code>code-analysis.toml</code>, nur in den Ordnern, die das Tool nutzt (C, C#, Java, JavaScript, TypeScript, Python, Rust), zeilenweise am 17.11.2026: - 792 Regeln: 639 <code>security</code>, 56 <code>correctness</code>, 45 <code>best-practice</code>, 25 <code>compatibility</code>, 16 <code>maintainability</code>, 5 <code>portability</code>, 5 <code>performance</code>, 1 <code>caching</code>. - Manche <code>correctness</code>-Regeln haben einen Sicherheitsbezug, aber keine CWE: - <code>double_goto</code> in <code>c/lang/correctness/goto-fail.yaml</code> meldet ein doppeltes <code>goto</code> („The second goto statement will always be executed.“). Das ist das Muster des „goto fail“-Fehlers in Apples TLS-Prüfung. - <code>tempfile-insecure</code> in <code>python/lang/correctness/tempfile/mktemp.yaml</code> meldet <code>tempfile.mktemp</code> und zitiert die Python-Dokumentation: „THIS FUNCTION IS UNSAFE AND SHOULD NOT BE USED.“ - Nur 2 Regeln außerhalb von <code>security</code> haben eine CWE, beide für C#: <code>structured-logging</code> (<code>best-practice</code>, CWE-117) und <code>correctness-sslcertificatetrust-handshake-no-trust</code> (<code>correctness</code>, CWE-200). - Die 49 Regeln von <code>0xdea-semgrep-rules</code> (Commit <code>b994260</code>) sind alle <code>security</code>. - <code>semgrep-rules</code> wurde wegen seiner Lizenz nicht heruntergeladen und nicht ausgewertet.</p>
@@ -495,6 +552,19 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 </section>
 <section id="sec-entscheidung" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Teil 2: Entscheidungen</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Hinweis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Stand bis 14.12.2026.</strong> Seitdem entscheidet das Reasoning-Modell (<a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>). Die Angaben zur Schnittstelle <code>/v1/systemone</code>, zu den Grenzen einer Anfrage und zum Speicher gelten weiter, jetzt für den Vorfilter. <code>review_confidence</code> und die Markierung nach <code>confidence</code> gibt es nicht mehr.</p>
+</div>
+</div>
 <section id="festlegung-1" class="level2" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="festlegung-1"><span class="header-section-number">4.1</span> Festlegung</h2>
 <ul>
@@ -503,6 +573,7 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 <li><strong>Größe einer Anfrage:</strong> höchstens <code>max_questions = 8</code> Fragen und <code>max_input_kib = 20</code> KiB Text, gerechnet als gemeinsamer Zustand einmal je Frage plus die Fragen. Unabhängig davon bleibt der gesendete Text unter 60 KiB.</li>
 <li><strong>Fehler:</strong> Eine gescheiterte Anfrage mit mehreren Fragen wird halbiert und erneut gesendet. Eine einzelne Frage wird <code>retries = 2</code> Mal wiederholt. Ein Eintrag ohne gültige Antwort bekommt das Standard-Label und wird zur Prüfung markiert.</li>
 <li><strong>Prüfung:</strong> Jede Entscheidung mit <code>confidence</code> unter <code>review_confidence = 0.6</code> wird markiert und erscheint in der Prüfliste des Audits.</li>
+<li><strong>Nachprüfung (seit 27.11.2026):</strong> Im Bereich Sicherheit prüft das Reasoning-Modell danach unsichere Entscheidungen ab der Schwere <code>high</code> selbst nach. Sein Label gilt, <code>decisions.json</code> hält fest, wer zuletzt entschieden hat (<a href="#sec-umbau-review" class="quarto-xref">Kapitel&nbsp;11</a>).</li>
 </ul>
 </section>
 <section id="begründung-und-belege-1" class="level2" data-number="4.2">
@@ -510,7 +581,7 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 <p><strong>Die Schnittstelle.</strong> Ollama beschreibt sie so: „Use System One to classify text, answer yes/no questions, or score text against a rubric.“ [ollama-decision]. Der Fragetyp <code>choice</code> hat „2–26 named options with descriptions“ und liefert „The most likely option and each option’s probability“ [ollama-decision]. Das Modell selbst „returns a calibrated probability for every answer in a single forward pass. It doesn’t generate text.“ [pplx-decider-flash]</p>
 <p><strong>Folgen für die Prompts.</strong> Weil das Modell keinen Text erzeugt, können die Entscheidungs-Prompts kein JSON wie <code>{"decisions": […]}</code> verlangen. Ihre Regeln werden zum gemeinsamen Zustand, die Beschreibung jedes Labels zu seinem <code>criteria</code>-Text.</p>
 <p><strong>Grenzen einer Anfrage.</strong> - „Local requests’ text and schema, excluding images, must fit within 64 KiB, and the whole request within 32 MiB, including base64 and JSON. The complete input must fit the loaded context window. […] Input is never truncated.“ [ollama-systemone] - Eine Anfrage hat 1 bis 64 Fragen (<code>minProperties: 1</code>, <code>maxProperties: 64</code> im OpenAPI-Schema [ollama-systemone]; „1 to 64 named questions“ [pplx-decider-flash]). - Die Fragen sind unabhängig: „Named questions about the shared state. Answers are not passed to later questions.“ [ollama-systemone]</p>
-<p><strong>Warum nur 8 Fragen und 20 KiB.</strong> - Ollama zählt den gemeinsamen Zustand je Frage erneut: „Shared context is counted again when the model scores questions separately.“ (Feld <code>usage.input_tokens</code> [ollama-systemone]). - Der Speicherbedarf einer Anfrage wächst deshalb vermutlich mit der Zahl der Fragen. Das ist nicht gemessen, passt aber zu den Beobachtungen vom 13.11.2026 (<a href="#sec-beobachtungen" class="quarto-xref">Kapitel&nbsp;4.3</a>). - Perplexity nennt für das Modell eine etwas bessere Bewertung mit einer Frage je Anfrage: „Perplexity’s evaluation puts it at 58.88 overall on the Decision Index 0.3 (60.05 with one question per request)“ [pplx-decider-flash]. Mehrere Fragen je Anfrage kosten also nach Herstellerangabe etwas Genauigkeit und sparen Anfragen (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>).</p>
+<p><strong>Warum nur 8 Fragen und 20 KiB.</strong> - Ollama zählt den gemeinsamen Zustand je Frage erneut: „Shared context is counted again when the model scores questions separately.“ (Feld <code>usage.input_tokens</code> [ollama-systemone]). - Der Speicherbedarf einer Anfrage wächst deshalb vermutlich mit der Zahl der Fragen. Das ist nicht gemessen, passt aber zu den Beobachtungen vom 13.11.2026 (<a href="#sec-beobachtungen" class="quarto-xref">Kapitel&nbsp;4.3</a>). - Perplexity nennt für das Modell eine etwas bessere Bewertung mit einer Frage je Anfrage: „Perplexity’s evaluation puts it at 58.88 overall on the Decision Index 0.3 (60.05 with one question per request)“ [pplx-decider-flash]. Mehrere Fragen je Anfrage kosten also nach Herstellerangabe etwas Genauigkeit und sparen Anfragen (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>).</p>
 <p><strong>Was <code>confidence</code> bedeutet.</strong> „For <code>choice</code> and <code>score</code>, <code>confidence</code> measures how strongly the model favors one answer over the others, from 0 to 1. A higher value does not guarantee the answer is correct.“ [ollama-decision]. Ebenso auf der Modellseite: „It isn’t the chance that the answer is right.“ [pplx-decider-flash]. Die Markierung unter 0,6 ist deshalb ein Hinweis für die manuelle Prüfung, kein Maß für die Richtigkeit. Auch Entscheidungen mit hoher <code>confidence</code> können falsch sein. Der Schwellenwert 0,6 ist eine eigene Festlegung.</p>
 <p><strong>Halbieren bei Fehlern.</strong> Antworten mit HTTP 400 und 413 bedeuten eine zu große oder ungültige Anfrage („Local text and schema exceed 64 KiB“ für 413 [ollama-systemone]). Eine kleinere Anfrage kann dann gelingen, eine gleiche nicht. HTTP 500 steht für „Model loading, rendering, or scoring failed.“ [ollama-systemone]</p>
 </section>
@@ -531,23 +602,37 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 <section id="grenzen-1" class="level2" data-number="4.4">
 <h2 data-number="4.4" class="anchored" data-anchor-id="grenzen-1"><span class="header-section-number">4.4</span> Grenzen</h2>
 <ul>
-<li>Die Labels stammen von einem Modell mit 4,5 Mrd. Parametern. Es begründet seine Entscheidungen nicht.</li>
+<li>Die Labels stammen von einem Modell mit 4,5 Mrd. Parametern. Es begründet seine Entscheidungen nicht. Begründet sind nur die Labels der Nachprüfung (<a href="#sec-umbau-review" class="quarto-xref">Kapitel&nbsp;11</a>).</li>
 <li>Die Labels einer Anfrage werden mit denselben Regeln, aber unabhängig voneinander entschieden. Ein Vergleich zwischen Befunden findet nicht statt.</li>
 </ul>
 </section>
 </section>
 <section id="sec-berichte" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Teil 3: Berichte</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Hinweis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Stand bis 14.12.2026.</strong> Die Struktur der Berichte (Einträge, Gruppen, Statistik) gilt weiter. Die Texte je Eintrag kommen seitdem aus den Entscheidungen, das Reasoning-Modell schreibt nur noch eine Zusammenfassung je Bereich (<a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>). Die Belege zu JSON-Schema, Thinking, Optionen und Kontextfenster gelten auch für die Entscheidungen.</p>
+</div>
+</div>
 <section id="festlegung-2" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="festlegung-2"><span class="header-section-number">5.1</span> Festlegung</h2>
 <p><strong>Struktur durch das Tool.</strong> - <strong>Sicherheit (seit 18.11.2026):</strong> - <strong>Einzelne Einträge</strong> (<code>E-001</code>) bekommen nur REAL-Befunde mit Schweregrad <code>critical</code>, <code>high</code> oder <code>error</code> (<code>security_single_severity = "high"</code> in <code>[llm.input]</code>). Jeder hat alle zusammengeführten Kennungen in <code>source_ids</code>, die Werkzeuge, Regeln, CWE/CVE/anderen Kennungen, Ort oder Paket mit behobenen Versionen, den Schweregrad wie von den Werkzeugen gemeldet, Label und <code>confidence</code>. - <strong>Gruppen:</strong> Alle anderen Befunde werden gruppiert: statische Befunde nach Werkzeug, Regel und Label, Abhängigkeitsbefunde nach Paket und Label. Eine Gruppe mit nur einem Befund wird wie ein einzelner Eintrag behandelt. Eine Gruppe enthält Anzahl, Dateien, Schweregrade, Bereiche, alle Fundstellen (<code>locations</code>) und jeden Befund mit seiner eigenen Entscheidung (<code>findings</code>). Bei Abhängigkeiten kommen installierte und behobene Versionen hinzu. - <strong>Was das Modell sieht:</strong> je Gruppe bis zu 5 Beispiele, davon 3 mit Code, und bis zu 3 Meldungen; es schreibt einen Text für die ganze Gruppe. - <strong>Reihenfolge:</strong> REAL nach Schweregrad und Größe, dann FALSE_POSITIVE, dann NOISE. - <strong>Statistik:</strong> zählt weiter je Befund (Labels, REAL nach Schweregrad, niedrige <code>confidence</code>), dazu die Zahl der Einträge und Gruppen und, wie viele Befunde aus Schritt 3 in die Codequalität gingen. Jede Eingangskennung steht in genau einem Eintrag. - <strong>Bis 17.11.2026</strong> gab es einen Eintrag je Befund. - <strong>Codequalität:</strong> ein Eintrag je Gruppe (<code>G-001</code>) mit Werkzeug, Regel, bei Befunden aus Schritt 3 der Kategorie des Werkzeugs, und allen Fundstellen nach Datei mit ihren Zeilen; die Befunde aus Schritt 2 und Schritt 3 getrennt gezählt; dazu die Änderungen der Formatter aus <code>changes.patch</code> (Werkzeuge, die Dateien geändert haben, Dateien, hinzugefügte und entfernte Zeilen, der erste Hunk wörtlich als Beispiel mit höchstens 10 Zeilen) und die ausgeschlossenen Dateien nach Grund. - <strong>Testqualität:</strong> ein Eintrag je Gruppe fehlgeschlagener Tests, schwach getesteter Datei und überlebendem Mutanten; dazu Testläufe, Abdeckung und Mutation Testing aus Schritt 5.</p>
+<p><strong>Nachprüfung vor den Berichten (seit 27.11.2026):</strong> Unsichere Sicherheitsentscheidungen ab <code>high</code> prüft dasselbe Reasoning-Modell vorher selbst nach (<a href="#sec-umbau-review" class="quarto-xref">Kapitel&nbsp;11</a>). In den Berichten ändert es kein Label. Einträge mit nachgeprüftem Label bekommen dessen Begründung als <code>recheck_reason</code>. Die Sätze „A classification model has labeled every finding“ und „The decisions are final“ in <code>security_report.md</code> sind älter als die Nachprüfung; der Nutzer formuliert sie um.</p>
 <p><strong>Texte durch das Reasoning-Modell</strong> über <code>POST /api/chat</code> mit JSON-Schema (<code>format</code>), <code>think</code> und den Optionen aus <code>[llm.report]</code> oder der Tabelle des Bereichs (in <code>code-analysis.toml</code> am 17.11.2026: <code>think true</code>, <code>temperature 0.6</code>, <code>top_p 0.95</code>, <code>top_k 20</code>, <code>seed 42</code>, <code>num_ctx 16384</code>, <code>num_predict 6144</code>, <code>min_p</code> nicht gesetzt; am 18.11.2026 <code>temperature 0</code>, sonst gleich): - <strong>je Eintrag:</strong> ein Titel; bei Labels, die Handeln verlangen (REAL, PROJECT, CRITICAL, TEST_GAP), eine Beschreibung und eine Empfehlung, sonst eine kurze Begründung; ein Prüfhinweis, wenn das Modell eine Entscheidung bezweifelt. In Stapeln von höchstens <code>entries_per_request = 10</code> Einträgen, die in das Kontextfenster passen. - <strong>je Bereich:</strong> Zusammenfassung und Grenzen des Laufs; bei Codequalität die Arten der Formatter-Änderungen und auffällige Ausschlüsse; bei Testqualität eine Bewertung der Testläufe, der Abdeckung und des Mutation Testing.</p>
 <p><strong>Prüfung der Antworten.</strong> Jede Antwort muss gültiges JSON sein, jeden angefragten Eintrag genau einmal enthalten und die Texte, die sein Label verlangt. Eine ungültige Antwort wird halbiert und erneut angefragt; ein einzelner Eintrag wird mit anderem Seed (<code>seed + 1</code>, <code>seed + 2</code>) erneut angefragt, <code>retries</code> Mal. Was danach fehlt, bleibt leer und wird gezählt (<code>texts_missing</code>). Der Bereich gilt dann als <code>partial</code>.</p>
 <p><strong>Prompts.</strong> <code>security_report.md</code>, <code>lint_report.md</code> und <code>test_report.md</code> mit den Abschnitten <code>## System</code>, <code>## Entries</code> und <code>## Summary</code>. Sie übernehmen aus den ersten Prompts des Nutzers die Regeln „The decisions are final“, die Regel zu nicht vertrauenswürdigen Projektdaten und den Platzhalter für die Berichtssprache. Die Anweisungen zum Zählen, Gruppieren und Zusammenführen sind entfallen, weil das Tool sie übernimmt. Am 18.11.2026 kam in <code>## Entries</code> von <code>security_report.md</code> ein Satz zu Gruppen hinzu, vom Nutzer freigegeben: „An entry with <code>count</code> greater than 1 is a group: all findings of one rule (static analysis) or one package (dependencies) with the same label. <code>samples</code> shows some of its locations, <code>files</code> and <code>severities</code> describe the whole group. Write the texts for the group as a whole, not for one sample.“ Enthält eine Gruppe Befunde mit niedriger <code>confidence</code>, setzt das Tool <code>low_confidence: true</code> und nennt ihre Zahl (<code>low_confidence_findings</code>). So gilt der bestehende Satz zu <code>low_confidence</code> im System-Prompt auch für Gruppen.</p>
 </section>
 <section id="begründung-und-belege-2" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="begründung-und-belege-2"><span class="header-section-number">5.2</span> Begründung und Belege</h2>
-<p><strong>JSON-Schema.</strong> „Structured outputs let you enforce a JSON schema on model responses so you can reliably extract structured data, describe images, or keep every reply consistent.“ und „Provide a JSON schema to the <code>format</code> field.“ [ollama-structured]. Im Feld <code>format</code> von <code>/api/chat</code>: „Format to return a response in. Can be <code>json</code> or a JSON schema“ [ollama-chat]. Die Dokumentation empfiehlt außerdem: „It is ideal to also pass the JSON schema as a string in the prompt to ground the model’s response.“ [ollama-structured]. Das Tool beschreibt die Felder im Prompt in Worten, gibt das Schema aber nicht als Text mit (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>).</p>
+<p><strong>JSON-Schema.</strong> „Structured outputs let you enforce a JSON schema on model responses so you can reliably extract structured data, describe images, or keep every reply consistent.“ und „Provide a JSON schema to the <code>format</code> field.“ [ollama-structured]. Im Feld <code>format</code> von <code>/api/chat</code>: „Format to return a response in. Can be <code>json</code> or a JSON schema“ [ollama-chat]. Die Dokumentation empfiehlt außerdem: „It is ideal to also pass the JSON schema as a string in the prompt to ground the model’s response.“ [ollama-structured]. Das Tool beschreibt die Felder im Prompt in Worten, gibt das Schema aber nicht als Text mit (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>).</p>
 <p><strong>Thinking.</strong> „Thinking-capable models emit a <code>thinking</code> field that separates their reasoning trace from the final answer.“ und „The reasoning output and answer use separate fields. Chat returns <code>message.thinking</code> and <code>message.content</code>.“ [ollama-thinking]. Das Tool liest die Antwort aus <code>message.content</code> und speichert <code>message.thinking</code> mit jeder Anfrage. Zu den Werten von <code>think</code>: „<code>true</code>: request thinking output.“ und „A string: select a supported level from <code>thinking.values</code>. Use the exact value from <code>/api/show</code>.“ [ollama-thinking]. Für qwen3.8 nennt <code>/api/show</code> die Werte <code>false</code>, <code>low</code>, <code>medium</code> und <code>xhigh</code> mit Standard <code>medium</code> (<a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a>). Welche Stufe <code>true</code> wählt, steht nicht in der Dokumentation.</p>
 <p>Für <code>gpt-oss:20b</code> zeigt es der Quellcode von Ollama 0.40.16:</p>
 <ul>
@@ -557,16 +642,16 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 </ul>
 <p>Bei <code>gpt-oss:20b</code> bedeutet <code>think = true</code> also „medium“, den Standard des Modells. Für qwen3.8 ist das nicht nachverfolgt. Seit dem 17.11.2026 nimmt <code>think</code> in <code>code-analysis.toml</code> auch eine Stufe (<a href="#sec-einstellungen" class="quarto-xref">Kapitel&nbsp;1.4</a>).</p>
 <p><strong>Optionen.</strong> Aus dem Schema von <code>/api/chat</code> [ollama-chat]: - <code>seed</code>: „Random seed used for reproducible outputs“. Eine Wiederholung mit gleichem Seed brächte deshalb voraussichtlich dieselbe ungültige Antwort; das Tool ändert den Seed bei einer Wiederholung. - <code>num_ctx</code>: „Context length size (number of tokens)“; <code>num_predict</code>: „Maximum number of tokens to generate“. - <code>keep_alive</code>: „Model keep-alive duration (for example <code>5m</code> or <code>0</code> to unload immediately)“.</p>
-<p><strong>Kontextfenster.</strong> - Ohne Angabe nutzt Ollama ein kleines Fenster: „By default, Ollama uses a context window size of 4096 tokens.“ [ollama-faq]. Das Tool setzt <code>num_ctx</code> deshalb ausdrücklich. - Das Modell könnte 262.144 Tokens (<a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a>), aber: „Setting a larger context length will increase the amount of memory required to run a model.“ [ollama-context]. 16.384 Tokens sind ein Kompromiss für einen Mac mit 32 GB und eine eigene Festlegung. - Wie viele Einträge in eine Anfrage passen, schätzt das Tool mit 2,5 Zeichen je Token auf <code>num_ctx − num_predict</code> (<code>chars_per_token</code> in <code>[llm.report]</code>). Diese Schätzung ist eine eigene, vorsichtige Annahme und nicht gemessen (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>).</p>
-<p><strong>Sampling-Parameter.</strong> Qwen schreibt in der Modellkarte: „We recommend using the following sets of sampling parameters for generation:“, darunter „Thinking Mode: <code>temperature=1.0</code>, <code>top_p=0.95</code>, <code>top_k=20</code>, <code>min_p=0.0</code>, <code>presence_penalty=0.0</code>, <code>repetition_penalty=1.0</code>“ [qwen3.8-card]. Dieselben Werte setzt Ollama als Voreinstellung des Modells (<a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a>). <code>top_p</code> und <code>top_k</code> in <code>code-analysis.toml</code> entsprechen dem. <strong><code>temperature = 0.6</code> weicht davon ab</strong> und ist durch keine der gelesenen Quellen belegt (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>).</p>
+<p><strong>Kontextfenster.</strong> - Ohne Angabe nutzt Ollama ein kleines Fenster: „By default, Ollama uses a context window size of 4096 tokens.“ [ollama-faq]. Das Tool setzt <code>num_ctx</code> deshalb ausdrücklich. - Das Modell könnte 262.144 Tokens (<a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a>), aber: „Setting a larger context length will increase the amount of memory required to run a model.“ [ollama-context]. 16.384 Tokens sind ein Kompromiss für einen Mac mit 32 GB und eine eigene Festlegung. - Wie viele Einträge in eine Anfrage passen, schätzt das Tool mit 2,5 Zeichen je Token auf <code>num_ctx − num_predict</code> (<code>chars_per_token</code> in <code>[llm.report]</code>). Diese Schätzung ist eine eigene, vorsichtige Annahme und nicht gemessen (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>).</p>
+<p><strong>Sampling-Parameter.</strong> Qwen schreibt in der Modellkarte: „We recommend using the following sets of sampling parameters for generation:“, darunter „Thinking Mode: <code>temperature=1.0</code>, <code>top_p=0.95</code>, <code>top_k=20</code>, <code>min_p=0.0</code>, <code>presence_penalty=0.0</code>, <code>repetition_penalty=1.0</code>“ [qwen3.8-card]. Dieselben Werte setzt Ollama als Voreinstellung des Modells (<a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a>). <code>top_p</code> und <code>top_k</code> in <code>code-analysis.toml</code> entsprechen dem. <strong><code>temperature = 0.6</code> weicht davon ab</strong> und ist durch keine der gelesenen Quellen belegt (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>).</p>
 <p><strong>Texte für alle Einträge.</strong> Auch Einträge mit FALSE_POSITIVE und NOISE bekommen eine kurze Begründung. So sahen es die ersten Prompts des Nutzers vor („FALSE_POSITIVE and NOISE entries: give one short sentence explaining why“). Seit dem 18.11.2026 gilt die Begründung im Bereich Sicherheit für eine ganze Gruppe statt für jeden Befund.</p>
-<p><strong>Gruppen im Bereich Sicherheit (18.11.2026).</strong> Bei libgdx hätte das Reasoning-Modell 2.527 Texte schreiben müssen, davon 1.797 Begründungen für NOISE und FALSE_POSITIVE. Mit etwa 11,7 min je Anfrage wären das mehr als zwei Tage gewesen (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>). - <strong>Was eine Einzelbegründung beiträgt:</strong> Das Label vergibt das Entscheidungsmodell mit Wahrscheinlichkeiten. Die Begründung des Reasoning-Modells erklärt im Nachhinein ein Label, das es nicht selbst vergeben hat. Ein zusätzlicher Beleg für die Entscheidung ist sie nicht. - <strong>Was gleich bleibt:</strong> Jeder Befund behält seine eigene Entscheidung und Fundstelle, im Bericht und im Audit. - <strong>Was wegfällt:</strong> Für die meisten Befunde schreibt das Modell keinen eigenen Text mehr. Einen eigenen Text behalten nur die REAL-Befunde mit hohem Schweregrad. - <strong>Variante:</strong> Mit Einzeltexten für alle Befunde mit hohem Schweregrad, unabhängig vom Label, wären es bei libgdx 449 statt 160 Einträge gewesen, davon 304 Einzelbegründungen für NOISE und FALSE_POSITIVE. Der Nutzer wählte „nur REAL“ (<a href="#sec-entscheidungen" class="quarto-xref">Kapitel&nbsp;10</a>).</p>
+<p><strong>Gruppen im Bereich Sicherheit (18.11.2026).</strong> Bei libgdx hätte das Reasoning-Modell 2.527 Texte schreiben müssen, davon 1.797 Begründungen für NOISE und FALSE_POSITIVE. Mit etwa 11,7 min je Anfrage wären das mehr als zwei Tage gewesen (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>). - <strong>Was eine Einzelbegründung beiträgt:</strong> Das Label vergibt das Entscheidungsmodell mit Wahrscheinlichkeiten. Die Begründung des Reasoning-Modells erklärt im Nachhinein ein Label, das es nicht selbst vergeben hat. Ein zusätzlicher Beleg für die Entscheidung ist sie nicht. - <strong>Was gleich bleibt:</strong> Jeder Befund behält seine eigene Entscheidung und Fundstelle, im Bericht und im Audit. - <strong>Was wegfällt:</strong> Für die meisten Befunde schreibt das Modell keinen eigenen Text mehr. Einen eigenen Text behalten nur die REAL-Befunde mit hohem Schweregrad. - <strong>Variante:</strong> Mit Einzeltexten für alle Befunde mit hohem Schweregrad, unabhängig vom Label, wären es bei libgdx 449 statt 160 Einträge gewesen, davon 304 Einzelbegründungen für NOISE und FALSE_POSITIVE. Der Nutzer wählte „nur REAL“ (<a href="#sec-entscheidungen" class="quarto-xref">Kapitel&nbsp;10</a>).</p>
 </section>
 <section id="grenzen-2" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="grenzen-2"><span class="header-section-number">5.3</span> Grenzen</h2>
 <ul>
 <li>Die Texte schreibt ein Sprachmodell. Die Regel, nur mit Fakten aus der Eingabe zu begründen, steht im Prompt, kann aber vom Tool nicht geprüft werden. Geprüft wird nur, ob die Texte vorhanden sind.</li>
-<li>Bei großen Projekten sind es viele Anfragen, jede mit Thinking. Im zweiten Lauf brauchten 63 Anfragen für 614 Sicherheitseinträge 66 min (<a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;12.2</a>). Bei libgdx waren es auch nach der Aufteilung nach Kategorie 2.527 Sicherheitseinträge (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>). Mit den Gruppen sind es dort 160 Einträge. Die Codequalität bleibt mit 359 Gruppen der größte Posten. Bei strapi (1.577 statische Befunde) ist die Dauer noch nicht gemessen.</li>
+<li>Bei großen Projekten sind es viele Anfragen, jede mit Thinking. Im zweiten Lauf brauchten 63 Anfragen für 614 Sicherheitseinträge 66 min (<a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;14.2</a>). Bei libgdx waren es auch nach der Aufteilung nach Kategorie 2.527 Sicherheitseinträge (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>). Mit den Gruppen sind es dort 160 Einträge. Die Codequalität bleibt mit 359 Gruppen der größte Posten. Bei strapi (1.577 statische Befunde) ist die Dauer noch nicht gemessen.</li>
 <li>In einer Gruppe steht ein Text für alle Befunde. Weicht ein einzelner Befund vom Rest ab, z. B. ein echter Befund in einer Gruppe mit vielen ähnlichen Stellen, geht das im Text unter. Sein Label vergibt aber weiterhin das Entscheidungsmodell je Befund, und die Prüfliste nennt, wie viele Befunde der Gruppe eine niedrige <code>confidence</code> haben.</li>
 <li>Das Modell sieht von einer Gruppe nur die Beispiele. Bei 489 Befunden einer Regel sind das 5 Stellen, 3 davon mit Code.</li>
 </ul>
@@ -574,18 +659,31 @@ Tabelle&nbsp;2: Tabellen von <code>[llm]</code> in <code>code-analysis.toml</cod
 </section>
 <section id="sec-audit" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> Teil 4: Audit</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Hinweis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Seit 14.12.2026 geändert:</strong> Die Nachprüfung ist entfallen. Neu sind die Begründung bei den REAL-Einträgen, die Liste der vom Vorfilter verworfenen Befunde und eine Kennzahl dazu. „Zu prüfen“ nennt jede Entscheidung mit Prüfhinweis oder ohne gültige Antwort statt der Entscheidungen mit niedriger <code>confidence</code> (<a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>).</p>
+</div>
+</div>
 <section id="festlegung-3" class="level2" data-number="6.1">
 <h2 data-number="6.1" class="anchored" data-anchor-id="festlegung-3"><span class="header-section-number">6.1</span> Festlegung</h2>
 <p>Das Tool schreibt <code>audit.md</code> und <code>audit.json</code> in den Ordner des Laufs, allein aus <code>run.json</code>, den <code>summary.json</code> der Schritte 2 bis 6 und den Berichten von Schritt 6, ohne Modell. Die Texte des Reasoning-Modells werden unverändert übernommen.</p>
 <p><code>audit.md</code> hat sieben Abschnitte:</p>
 <ol type="1">
 <li><strong>Überblick:</strong> Projekt, Commit, Datum, Sprachen, Modelle, Status der Schritte 2 bis 6.</li>
-<li><strong>Kennzahlen:</strong> REAL-Sicherheitsbefunde nach Schweregrad und die Zahl der statischen Befunde, die in die Codequalität gingen; REAL-Gruppen der Codequalität mit der Zahl der Befunde aus der statischen Analyse; Testergebnisse, Abdeckung, Mutations-Score, Zahl der Entscheidungen zur Prüfung.</li>
+<li><strong>Kennzahlen:</strong> REAL-Sicherheitsbefunde nach Schweregrad und die Zahl der statischen Befunde, die in die Codequalität gingen; REAL-Gruppen der Codequalität mit der Zahl der Befunde aus der statischen Analyse; Testergebnisse, Abdeckung, Mutations-Score, Zahl der Entscheidungen zur Prüfung; seit 27.11.2026 auch die Zahl der nachgeprüften und der dabei geänderten Entscheidungen.</li>
 <li><strong>Sicherheit:</strong> Zusammenfassung, REAL-Einträge mit der Zahl ihrer Befunde, Ort und Empfehlung, herausgefilterte mit Begründung. Seit dem 18.11.2026 steht unter den REAL- und den herausgefilterten Einträgen je Gruppe eine aufklappbare Liste aller Befunde: Dateien mit ihren Zeilen, bei Paketen die Advisories mit installierter und behobener Version. Die Überschriften zählen Befunde, nicht Einträge.</li>
 <li><strong>Codequalität:</strong> Zusammenfassung, REAL-Gruppen (bei Befunden aus Schritt 3 mit der Kategorie hinter der Regel) mit ihren Fundstellen: in der Tabelle die erste Fundstelle und die Zahl der weiteren, darunter je Gruppe eine aufklappbare Liste aller Dateien mit ihren Zeilen (seit 17.11.2026, auf Wunsch des Nutzers: Vorher nannte das Audit nur, was gefunden wurde, nicht wo); herausgefilterte Gruppen mit ihrer ersten Fundstelle; Formatter-Änderungen mit Beispiel, ausgeschlossene Dateien.</li>
 <li><strong>Testqualität:</strong> Zusammenfassung, Testläufe, Abdeckung, Mutation Testing, fehlgeschlagene Tests mit Ursache im Projekt, kritische Dateien mit wenig Abdeckung, Testlücken.</li>
-<li><strong>Zu prüfen:</strong> Entscheidungen mit niedriger <code>confidence</code> und Einträge mit Prüfhinweis. Bei einer Gruppe im Bereich Sicherheit steht, wie viele ihrer Befunde eine niedrige <code>confidence</code> haben (z. B. „2 / 2 low confidence“). Die Kennzahl „Entscheidungen mit niedriger Konfidenz“ zählt Befunde, nicht Gruppen.</li>
-<li><strong>Methode und Grenzen:</strong> Werkzeuge und Versionen je Bereich, Modelle mit Einstellungen, der Hinweis, dass die Labels von einem Sprachmodell stammen und falsch sein können. Nach <code>--resume</code> auch, aus welcher Auswertung die übernommenen Entscheidungen stammen.</li>
+<li><strong>Zu prüfen:</strong> Entscheidungen mit niedriger <code>confidence</code> und Einträge mit Prüfhinweis. Bei einer Gruppe im Bereich Sicherheit steht, wie viele ihrer Befunde eine niedrige <code>confidence</code> haben (z. B. „2 / 2 low confidence“). Die Kennzahl „Entscheidungen mit niedriger Konfidenz“ zählt Befunde, nicht Gruppen. Seit dem 27.11.2026 folgt der Unterabschnitt „Vom Reasoning-Modell nachgeprüft“: je nachgeprüftem Befund Eintrag, Befund, Schwere, Ort, Label des Entscheidungsmodells, Label der Nachprüfung und Begründung (oder dass keine gültige Antwort kam).</li>
+<li><strong>Methode und Grenzen:</strong> Werkzeuge und Versionen je Bereich, Modelle mit Einstellungen, die Einstellungen der Nachprüfung (<code>[llm.recheck]</code>), der Hinweis, dass die Labels von einem Sprachmodell stammen und falsch sein können. Nach <code>--resume</code> auch, aus welcher Auswertung die übernommenen Entscheidungen stammen.</li>
 </ol>
 <p>Die Überschriften sind deutsch, wenn <code>report_language</code> Deutsch ist, sonst englisch. Das Audit lässt sich aus den Berichten neu schreiben: <code>python -m scheduler.evaluation.audit &lt;Ordner des Laufs&gt;</code>.</p>
 </section>
@@ -627,7 +725,7 @@ Hinweis
 <li>Wo kommen nicht vertrauenswürdige Daten herein? (die Vertrauensgrenzen)</li>
 <li>Was wird ausgeliefert, was nicht? (Tests, Build-Tools, Beispiele …)</li>
 </ol>
-<p><strong>Warum das Tool eines braucht.</strong> Im vierten Lauf an libgdx entschied das Entscheidungsmodell 1.512 von 2.527 Sicherheitsbefunden mit niedriger <code>confidence</code>, fast immer als Patt zwischen REAL und NOISE (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>). - <strong>Was fehlt:</strong> Bei vielen dieser Befunde fehlt kein Security-Fachwissen, sondern die Antwort auf Frage 2. Beispiel: ein <code>btAssert</code> in Bullet prüft einen Index, den der aufrufende Spielcode übergibt. Ob das relevant ist, hängt davon ab, ob ein Angreifer den Index steuert. - <strong>Lücke im Prompt:</strong> Bei den Abhängigkeiten nennt der Entscheidungs-Prompt den Scope <code>tooling</code> nicht (Frage 3).</p>
+<p><strong>Warum das Tool eines braucht.</strong> Im vierten Lauf an libgdx entschied das Entscheidungsmodell 1.512 von 2.527 Sicherheitsbefunden mit niedriger <code>confidence</code>, fast immer als Patt zwischen REAL und NOISE (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>). - <strong>Was fehlt:</strong> Bei vielen dieser Befunde fehlt kein Security-Fachwissen, sondern die Antwort auf Frage 2. Beispiel: ein <code>btAssert</code> in Bullet prüft einen Index, den der aufrufende Spielcode übergibt. Ob das relevant ist, hängt davon ab, ob ein Angreifer den Index steuert. - <strong>Lücke im Prompt:</strong> Bei den Abhängigkeiten nennt der Entscheidungs-Prompt den Scope <code>tooling</code> nicht (Frage 3).</p>
 <p>Ein Bedrohungsmodell macht diese Antworten für das Modell und für Menschen, die Befunde prüfen, sichtbar.</p>
 </section>
 <section id="sec-bedrohungsmodell-festlegung" class="level2" data-number="7.2">
@@ -651,7 +749,7 @@ Eine Datei, die nur Überschriften enthält, zählt nicht.</li>
 <li><code>create = "generate"</code> (Standard):
 <ul>
 <li>Der Nutzer beantwortet die drei Fragen im Terminal.</li>
-<li>Das Reasoning-Modell aus <code>[llm.report]</code> schreibt daraus einen Entwurf. Es nutzt dazu die Fakten aus Schritt 1 (Sprachen, Paketmanager, Ordner der obersten Ebene mit Bereich) und <code>README*</code>, <code>SECURITY*</code> und <code>docs/</code> des Projekts (Prompt <code>threat_model.md</code>, JSON-Schema, feste Überschriften). Danach wird es entladen.</li>
+<li>Das Reasoning-Modell (seit 14.12.2026 aus <code>[llm.reasoning]</code>) schreibt daraus einen Entwurf. Es nutzt dazu die Fakten aus Schritt 1 (Sprachen, Paketmanager, Ordner der obersten Ebene mit Bereich) und <code>README*</code>, <code>SECURITY*</code> und <code>docs/</code> des Projekts (Prompt <code>threat_model.md</code>, JSON-Schema, feste Überschriften). Danach wird es entladen.</li>
 <li>Der Nutzer liest den Entwurf, korrigiert ihn im Editor und bestätigt mit <code>c</code>. Mit <code>r</code> gibt er neue Antworten und erhält einen neuen Entwurf, mit <code>a</code> bricht er ab.</li>
 </ul></li>
 <li><code>create = "manual"</code>:
@@ -668,6 +766,7 @@ Eine Datei, die nur Überschriften enthält, zählt nicht.</li>
 <li>Nur der Bereich Sicherheit nutzt es, in den Entscheidungen (<code>security_decision.md</code>, Regel 6) und in den Berichten (<code>security_report.md</code>), gekürzt auf <code>context_chars</code> (Standard 2.500 Zeichen).</li>
 <li><code>summary.json</code> und das Audit nennen Quelle, Bestätigung und Hash. Das Audit enthält den Text aufklappbar.</li>
 <li>Ändert sich das Bedrohungsmodell, labelt <code>--resume</code> den Bereich Sicherheit neu.</li>
+<li>Seit dem 14.12.2026 nutzt es auch der Vorfilter (<code>security_prefilter.md</code>). Ohne Bedrohungsmodell wird er übersprungen (<a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>).</li>
 </ul></li>
 <li><strong>Prompts:</strong> Der Prompt <code>threat_model.md</code>, Regel 6 in <code>security_decision.md</code> und der Absatz in <code>security_report.md</code> sind Entwürfe von Claude. Sie sind dort als solche markiert, der Nutzer prüft sie vor dem ersten echten Lauf.</li>
 </ul>
@@ -683,7 +782,7 @@ Eine Datei, die nur Überschriften enthält, zählt nicht.</li>
 <li>Arbeiten zu LLM-erzeugten Bedrohungsmodellen berichten brauchbare, aber nicht durchgehend richtige Ergebnisse [Vorschlag: Elsharef et al.&nbsp;2024; Munshi et al.&nbsp;2025; AbdulGhaffar &amp; Matrawy 2025]. Das spricht gegen eine ungeprüfte Übernahme.</li>
 </ul></li>
 <li><strong>Warum nicht ungeprüft:</strong> Entwirft dieselbe Pipeline das Bedrohungsmodell und entscheidet danach damit, setzen sich Fehler fort. Man könnte dann nicht mehr unterscheiden, ob eine falsche Entscheidung vom Bedrohungsmodell oder vom Entscheidungsmodell kommt.</li>
-<li><strong>Mehr Kontext für das Entscheidungsmodell:</strong> Die Ausschnitte aus 5 Zeilen Code reichten bei libgdx für viele Regeln nicht aus (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>). Dass fehlender oder ungenauer Kontext LLMs bei der Bewertung von SAST-Warnungen in die Irre führt, beschreibt [Vorschlag: Chen et al.&nbsp;2024, LLM4FPM]. Eine Arbeit, die ausdrücklich ein Bedrohungsmodell als Kontext für die LLM-Triage nutzt, wurde bei der Recherche nicht gefunden.</li>
+<li><strong>Mehr Kontext für das Entscheidungsmodell:</strong> Die Ausschnitte aus 5 Zeilen Code reichten bei libgdx für viele Regeln nicht aus (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>). Dass fehlender oder ungenauer Kontext LLMs bei der Bewertung von SAST-Warnungen in die Irre führt, beschreibt [Vorschlag: Chen et al.&nbsp;2024, LLM4FPM]. Eine Arbeit, die ausdrücklich ein Bedrohungsmodell als Kontext für die LLM-Triage nutzt, wurde bei der Recherche nicht gefunden.</li>
 <li><strong>Gleich für alle Modelle:</strong> Im Modellvergleich bleibt das bestätigte Bedrohungsmodell fest. Sonst würden zwei Dinge gleichzeitig verglichen.</li>
 </ul>
 </section>
@@ -692,7 +791,7 @@ Eine Datei, die nur Überschriften enthält, zählt nicht.</li>
 <ul>
 <li><strong>Abhängig vom Nutzer:</strong> Das Bedrohungsmodell ist nur so gut wie die Antworten und die Prüfung durch den Nutzer. Ein falsch bestätigtes Bedrohungsmodell verschiebt die Entscheidungen systematisch.</li>
 <li><strong>Mehr Anfragen bei langem Text:</strong> Das Entscheidungsmodell liest das Bedrohungsmodell einmal je Frage. Bei libgdx brachten bis etwa 1.200 Zeichen keine zusätzlichen Anfragen. Mit 2.500 Zeichen waren es 843 statt 632 Entscheidungsanfragen (<code>max_input_kib 20</code>, gemessen ohne Modell am 18.11.2026).</li>
-<li><strong>Kein Beleg für die Wirkung:</strong> Ob die Patts zwischen REAL und NOISE zurückgehen, ist noch nicht gemessen (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>, Punkt 11).</li>
+<li><strong>Kein Beleg für die Wirkung:</strong> Ob die Patts zwischen REAL und NOISE zurückgehen, ist noch nicht gemessen (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>, Punkt 11).</li>
 <li><strong>Committete Projektdatei:</strong> Eine im Projekt committete Datei wird ohne Rückfrage verwendet. Bei <code>--evaluate</code> (ohne Schritt 1) gilt das auch für eine nicht committete Datei.</li>
 </ul>
 </section>
@@ -702,7 +801,7 @@ Eine Datei, die nur Überschriften enthält, zählt nicht.</li>
 <section id="festlegung-4" class="level2" data-number="8.1">
 <h2 data-number="8.1" class="anchored" data-anchor-id="festlegung-4"><span class="header-section-number">8.1</span> Festlegung</h2>
 <ul>
-<li><strong>Nie beide Modelle gleichzeitig:</strong> Vor den Entscheidungen wird ein noch geladenes Reasoning-Modell entladen. Nach den Entscheidungen wird das Entscheidungsmodell entladen, und die Berichte beginnen erst, wenn es nicht mehr geladen ist (Prüfung über <code>/api/ps</code>). Am Ende wird das Reasoning-Modell entladen.</li>
+<li><strong>Nie beide Modelle gleichzeitig:</strong> Vor dem Vorfilter wird ein noch geladenes Reasoning-Modell entladen. Danach wird das Entscheidungsmodell entladen, und die Entscheidungen beginnen erst, wenn es nicht mehr geladen ist (Prüfung über <code>/api/ps</code>). Am Ende wird das Reasoning-Modell entladen.</li>
 <li><strong>Entladen:</strong> <code>POST /api/generate</code> mit <code>keep_alive: 0</code>, wie <code>ollama stop</code>.</li>
 <li><strong>Abbruch:</strong> Nach 3 gescheiterten Anfragen in Folge (Ollama nicht erreichbar oder ein Serverfehler) bricht Schritt 6 ab, statt weitere Anfragen zu senden. Abgelehnte Anfragen (HTTP 4xx) zählen nicht. Was bis dahin entschieden und geschrieben wurde, bleibt erhalten.</li>
 </ul>
@@ -725,8 +824,8 @@ Eine Datei, die nur Überschriften enthält, zählt nicht.</li>
 <ul>
 <li><strong>Rechner:</strong> Entwickler-Laptop mit 32 GB gemeinsamem Speicher. Neben dem Modell brauchen macOS, die Colima-VM (8 GiB) und der Kontext des Modells Speicher. Für die Modelldatei bleiben realistisch höchstens 18 bis 20 GB. Weil die beiden Modelle nie gleichzeitig geladen sind (<a href="#sec-speicher" class="quarto-xref">Kapitel&nbsp;8</a>), gilt die Grenze für jedes Modell einzeln.</li>
 <li><strong>Nur lokal:</strong> Cloud-Varianten (<code>:cloud</code>) scheiden aus, weil Code und Befunde den Rechner nicht verlassen sollen.</li>
-<li><strong>Entscheidungsmodelle</strong> brauchen die Fähigkeit <code>decision</code> (Schnittstelle <code>/v1/systemone</code>). MLX-Builds funktionieren dafür (<a href="#sec-erster-lauf" class="quarto-xref">Kapitel&nbsp;12.1</a>). Das Kontextfenster muss die Anfrage fassen: „The complete input must fit the loaded context window.“ [ollama-systemone]. Modelle mit 4.096 Tokens Kontext gehen nur mit deutlich kleineren Anfragen (<code>max_input_kib</code>).</li>
-<li><strong>Reasoning-Modelle</strong> brauchen Structured Output (<code>format</code>). Mit dem MLX-Build von qwen3.8 kam HTTP 501 (<a href="#sec-erster-lauf" class="quarto-xref">Kapitel&nbsp;12.1</a>), mit <code>nemotron-3.5-lightning:30b</code> (<code>nvfp4</code>, MLX) ebenso (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>), daher GGUF-Builds wählen. Am Format <code>nvfp4</code> oder an vielen einzelnen Tensor-Dateien im Manifest ist ein MLX-Modell zu erkennen; GGUF-Modelle haben eine Modelldatei und eine Quantisierung wie <code>Q4_K_M</code>. Tags ohne Quantisierung im Namen können auf dem Mac den MLX-Build laden, wenn es beide gibt. Ob <code>format</code> funktioniert, zeigt ein einzelner kleiner Aufruf vor dem eigentlichen Lauf.</li>
+<li><strong>Entscheidungsmodelle</strong> brauchen die Fähigkeit <code>decision</code> (Schnittstelle <code>/v1/systemone</code>). MLX-Builds funktionieren dafür (<a href="#sec-erster-lauf" class="quarto-xref">Kapitel&nbsp;14.1</a>). Das Kontextfenster muss die Anfrage fassen: „The complete input must fit the loaded context window.“ [ollama-systemone]. Modelle mit 4.096 Tokens Kontext gehen nur mit deutlich kleineren Anfragen (<code>max_input_kib</code>).</li>
+<li><strong>Reasoning-Modelle</strong> brauchen Structured Output (<code>format</code>). Mit dem MLX-Build von qwen3.8 kam HTTP 501 (<a href="#sec-erster-lauf" class="quarto-xref">Kapitel&nbsp;14.1</a>), mit <code>nemotron-3.5-lightning:30b</code> (<code>nvfp4</code>, MLX) ebenso (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>), daher GGUF-Builds wählen. Am Format <code>nvfp4</code> oder an vielen einzelnen Tensor-Dateien im Manifest ist ein MLX-Modell zu erkennen; GGUF-Modelle haben eine Modelldatei und eine Quantisierung wie <code>Q4_K_M</code>. Tags ohne Quantisierung im Namen können auf dem Mac den MLX-Build laden, wenn es beide gibt. Ob <code>format</code> funktioniert, zeigt ein einzelner kleiner Aufruf vor dem eigentlichen Lauf.</li>
 <li><strong>Speicher beim Entscheiden:</strong> Schon das 4,5B-Modell brauchte bei vielen Fragen je Anfrage sehr viel Speicher (<a href="#sec-beobachtungen" class="quarto-xref">Kapitel&nbsp;4.3</a>). Bei den 27B-Entscheidungsmodellen mit <code>max_questions</code> 1 bis 2 beginnen und den Speicher beobachten.</li>
 </ul>
 </section>
@@ -993,7 +1092,7 @@ Tabelle&nbsp;4: Reasoning-Modelle bis etwa 20 GB (Ollama-Bibliothek, 17.11.2026)
 <li><strong>Tempo:</strong>
 <ul>
 <li><strong>Aktive Parameter zählen, nicht die Dateigröße:</strong> Mixture-of-Experts-Modelle (MoE) rechnen je Token nur mit einem Teil ihrer Parameter. <code>gpt-oss:20b</code> hat „21B parameters with 3.6B active parameters“ [gpt-oss-card]. Laut ihren Seiten sind es bei <code>nemotron-3.5-lightning:30b</code> 3B und bei <code>gemma4:26b</code> 4B aktive Parameter. Die dichten Modelle der Tabelle rechnen je Token mit allen Parametern, 14B bis 31B. Ein kleineres dichtes Modell ist deshalb nicht automatisch schneller als <code>gpt-oss:20b</code>.</li>
-<li><strong>Die Zeit geht in die Ausgabe:</strong> Im dritten Lauf gingen 92 % der Zeit für die Texte auf das Erzeugen der Ausgabe. Knapp 60 % der erzeugten Zeichen waren Denkweg (<a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;12.3</a>).</li>
+<li><strong>Die Zeit geht in die Ausgabe:</strong> Im dritten Lauf gingen 92 % der Zeit für die Texte auf das Erzeugen der Ausgabe. Knapp 60 % der erzeugten Zeichen waren Denkweg (<a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;14.3</a>).</li>
 <li><strong><code>think</code> bei gpt-oss:</strong> Zu <code>think: false</code> schreibt Ollama: „Models that cannot disable thinking use their lowest supported level instead.“ [ollama-thinking]. Für <code>gpt-oss</code> nennt die Dokumentation die Stufen <code>low</code>, <code>medium</code> und <code>high</code> mit Standard <code>medium</code> [ollama-thinking]. Mit <code>think = false</code> liefe <code>gpt-oss</code> also auf <code>low</code>. Mit <code>think = true</code> läuft es auf <code>medium</code> (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>).</li>
 </ul></li>
 </ul>
@@ -1009,12 +1108,12 @@ Tabelle&nbsp;4: Reasoning-Modelle bis etwa 20 GB (Ollama-Bibliothek, 17.11.2026)
 </ul></li>
 <li><strong>Kennzahlen Entscheidung</strong> (aus <code>summary.json</code> und <code>decisions.json</code>): Dauer, Anfragen, Input-Tokens, Verteilung der Labels, Anteil niedriger <code>confidence</code>, Standard-Labels; Übereinstimmung mit einer von Hand gelabelten Stichprobe, z. B. alle REAL-Befunde und eine Zufallsstichprobe der NOISE-Befunde; Übereinstimmung der Modelle untereinander.</li>
 <li><strong>Kennzahlen Bericht</strong> (aus <code>summary.json</code> und <code>requests/</code>): Dauer, Anfragen, <code>prompt_eval_count</code> und <code>eval_count</code>, ungültige Antworten, Halbierungen, fehlende Texte; Bewertung einer Stichprobe der Texte (Fakten richtig, Empfehlung umsetzbar, Sprache).</li>
-<li><strong>Wechsel nur des Reasoning-Modells:</strong> Seit dem 17.11.2026 übernimmt <code>--evaluate &lt;Ordner&gt; --resume</code> die vorhandenen Entscheidungen, wenn sich nichts geändert hat, was sie bestimmt (<a href="#sec-ergebnisse" class="quarto-xref">Kapitel&nbsp;11</a>). Bei libgdx spart das 46 min Entscheidungen je Versuch. Ein Lauf nur mit Entscheidungen, für den Vergleich der Entscheidungsmodelle, fehlt noch (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>).</li>
+<li><strong>Wechsel nur des Reasoning-Modells:</strong> Seit dem 17.11.2026 übernimmt <code>--evaluate &lt;Ordner&gt; --resume</code> die vorhandenen Entscheidungen, wenn sich nichts geändert hat, was sie bestimmt (<a href="#sec-ergebnisse" class="quarto-xref">Kapitel&nbsp;13</a>). Bei libgdx spart das 46 min Entscheidungen je Versuch. Ein Lauf nur mit Entscheidungen, für den Vergleich der Entscheidungsmodelle, fehlt noch (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>).</li>
 </ul>
 </section>
 </section>
 <section id="sec-entscheidungen" class="level1" data-number="10">
-<h1 data-number="10"><span class="header-section-number">10</span> Entscheidungen vom 13.11., 17.11. und 18.11.2026</h1>
+<h1 data-number="10"><span class="header-section-number">10</span> Entscheidungen vom 13.11., 17.11., 18.11., 27.11. und 14.12.2026</h1>
 <p>Am 13.11.2026 vom Nutzer festgelegt (Plan für Schritt 6):</p>
 <ul>
 <li><strong>Eine Konfigurationsdatei:</strong> <code>code-analysis.toml</code> im Repository ersetzt <code>config/opengrep.toml</code> und <code>config/tests.toml</code> und enthält die Einstellungen beider Modelle (<code>[llm]</code>, <code>[llm.decision]</code>, <code>[llm.report]</code>).</li>
@@ -1030,14 +1129,14 @@ Tabelle&nbsp;4: Reasoning-Modelle bis etwa 20 GB (Ollama-Bibliothek, 17.11.2026)
 <li><strong>Berichtssprache:</strong> standardmäßig Englisch, einstellbar.</li>
 <li><strong>Wiederholung:</strong> <code>--evaluate &lt;Ordner des Laufs&gt;</code> führt nur Schritt 6 auf einem früheren Lauf aus, um Prompts und Modelle zu erproben, ohne die Schritte 1 bis 5 zu wiederholen. Exitcode 9, wenn Schritt 6 unvollständig ist.</li>
 </ul>
-<p>Am 17.11.2026 nach dem zweiten Lauf vom Nutzer festgelegt (<a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;12.2</a>):</p>
+<p>Am 17.11.2026 nach dem zweiten Lauf vom Nutzer festgelegt (<a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;14.2</a>):</p>
 <ul>
 <li><strong>Aufteilung der Befunde aus Schritt 3 nach der Kategorie des Werkzeugs:</strong> <code>security</code>, <code>correctness</code> (OpenGrep) und <code>reliability</code> (SonarQube) in den Bereich Sicherheit, jede andere Kategorie in die Codequalität. Befunde ohne Kategorie bleiben zur Sicherheit im Bereich Sicherheit. Begründung für die Bugs: Sie können Sicherheitsbezug haben; lieber zu hoch bewertet als übersehen. SonarQube bleibt Teil von Schritt 3.</li>
 <li><strong>Feinere Einstellungen</strong> in <code>code-analysis.toml</code>, jede Zeile mit Kommentar: Stufen für <code>think</code> und <code>min_p</code>; Zeitlimit, Wiederholungen und <code>keep_alive</code> je Modell; optionale Einstellungen des Reasoning-Modells je Bereich; die bisher festen Grenzen der Aufbereitung in <code>[llm.input]</code> (<a href="#sec-einstellungen" class="quarto-xref">Kapitel&nbsp;1.4</a>).</li>
 </ul>
-<p>Am 17.11.2026 abends nach dem Abbruch des vierten Laufs vom Nutzer gewünscht (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>):</p>
+<p>Am 17.11.2026 abends nach dem Abbruch des vierten Laufs vom Nutzer gewünscht (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>):</p>
 <ul>
-<li><strong>Fortsetzen an der Abbruchstelle:</strong> <code>--evaluate &lt;Ordner des Laufs&gt; --resume</code> übernimmt die Entscheidungen der früheren Auswertung und schreibt die Berichte neu, auch mit einem anderen Reasoning-Modell. Die Bedingungen stehen in <a href="#sec-ergebnisse" class="quarto-xref">Kapitel&nbsp;11</a>.</li>
+<li><strong>Fortsetzen an der Abbruchstelle:</strong> <code>--evaluate &lt;Ordner des Laufs&gt; --resume</code> übernimmt die Entscheidungen der früheren Auswertung und schreibt die Berichte neu, auch mit einem anderen Reasoning-Modell. Die Bedingungen stehen in <a href="#sec-ergebnisse" class="quarto-xref">Kapitel&nbsp;13</a>.</li>
 </ul>
 <p>Am 18.11.2026 vom Nutzer festgelegt, nachdem der vierte Lauf mit <code>qwen3.8:27b-q4_K_M</code> über Nacht nicht fertig wurde:</p>
 <ul>
@@ -1051,12 +1150,387 @@ Tabelle&nbsp;4: Reasoning-Modelle bis etwa 20 GB (Ollama-Bibliothek, 17.11.2026)
 <li><strong>Bedrohungsmodell:</strong> Der Nutzer beantwortet drei Fragen, das Tool erstellt daraus und aus der Dokumentation des Projekts einen Entwurf, der Nutzer prüft und bestätigt ihn. Ein bestätigtes Bedrohungsmodell wird wiederverwendet. Gespeichert wird es im Ergebnisordner, eine im Projekt committete Datei hat Vorrang. Genutzt wird es nur im Bereich Sicherheit. Ohne Terminal bricht das Tool ab. Die Prompt-Teile entwirft Claude, der Nutzer prüft sie.</li>
 <li><strong>Selbst geschrieben oder erzeugt:</strong> In <code>code-analysis.toml</code> lässt sich festlegen, ob ein fehlendes Bedrohungsmodell vom Tool entworfen (<code>create = "generate"</code>) oder vom Nutzer selbst geschrieben wird (<code>create = "manual"</code>, Vorlage ohne Modell). Die README nennt ausdrücklich, dass das Bedrohungsmodell auch ohne Tool geschrieben und abgelegt werden kann. Das Ablaufdiagramm (<code>docs/flowchart_en.html</code>, <code>docs/toolflow_en.png</code>) zeigt den Schritt zwischen Schritt 1 und 2.</li>
 </ul>
+<p>Am 27.11.2026 nach den Läufen am OWASP Benchmark vom Nutzer festgelegt (<code>benchmarkJava.qmd</code>, Versuchsreihe zu E1 und Test E2):</p>
+<ul>
+<li><strong>Rollen der Modelle tauschen:</strong> Das Entscheidungsmodell ist nur noch ein erster Filter. Das Reasoning-Modell prüft unsichere Entscheidungen an der jeweiligen Stelle selbst, trägt sein Ergebnis mit Begründung ein und schreibt Begründungen für die Befunde. Es macht damit die eigentliche Arbeit.</li>
+<li><strong>Umsetzung, am selben Tag festgelegt:</strong> Schwelle der <code>confidence</code> als Einstellung (Wert nach E4 bis E6), nur Befunde ab Schwere <code>high</code>, nur Sicherheit (statische Befunde und Abhängigkeiten), unabhängig vom Label des Entscheidungsmodells, gespeichert mit <code>decided_by</code>. Den Prompt formuliert der Nutzer. Einzelheiten in <a href="#sec-umbau-review" class="quarto-xref">Kapitel&nbsp;11</a>.</li>
+<li><strong>Grund:</strong> pplx-decider-flash filtert im Benchmark keinen der 377 harmlosen Testfälle, auch nicht nach Änderungen an Kontext, Bedrohungsmodell und Prompt-Regeln. Das größere <code>pplx-decider:latest</code> (27B) trennt besser, ist mit etwa 19,5 s je Anfrage lokal aber zu langsam.</li>
+</ul>
+<p>Am 14.12.2026 nach E1 und E4 vom Nutzer festgelegt (Einzelheiten in <a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>):</p>
+<ul>
+<li><strong>Das Reasoning-Modell entscheidet</strong> in allen drei Bereichen und liefert die Begründung gleich mit. Die Nachprüfung entfällt.</li>
+<li><strong>Der Bericht fasst nur noch zusammen.</strong> Was sich statisch zusammenführen lässt, macht weiter das Tool.</li>
+<li><strong>Das Entscheidungsmodell bleibt als Vorfilter,</strong> an- und abschaltbar in <code>code-analysis.toml</code>. Es verwirft nur Rauschen laut Bedrohungsmodell, und nur, wenn es sehr sicher ist.</li>
+<li><strong>„Lint decision“ heißt „quality decision“.</strong></li>
+<li><strong>Ein Befund je Anfrage</strong> als Standard.</li>
+<li><strong>Prompts:</strong> Den Text überarbeitet der Nutzer. Der alte Stand mit der Nachprüfung wurde nicht gesichert.</li>
+</ul>
 </section>
-<section id="sec-ergebnisse" class="level1" data-number="11">
-<h1 data-number="11"><span class="header-section-number">11</span> Ergebnisse im Ausgabeordner</h1>
+<section id="sec-umbau-review" class="level1" data-number="11">
+<h1 data-number="11"><span class="header-section-number">11</span> Nachprüfung durch das Reasoning-Modell (27.11. bis 14.12.2026)</h1>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Hinweis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Abgelöst am 14.12.2026.</strong> Die Nachprüfung gibt es nicht mehr, weil das Reasoning-Modell seitdem alle Befunde selbst entscheidet (<a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>). Code und Prompt wurden gelöscht; sie waren nie committet. Im Benchmark ist die Nachprüfung nie ausgewertet worden. Der Abschnitt bleibt als Zwischenschritt stehen.</p>
+</div>
+</div>
+<section id="anlass" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="anlass"><span class="header-section-number">11.1</span> Anlass</h2>
+<ul>
+<li><strong>Entscheidungsmodell ohne Wirkung auf Fehlalarme:</strong> Am OWASP Benchmark filtert <code>pplx-decider-flash:latest</code> in den Läufen E1-K bis E1-KBP keinen der 377 harmlosen Testfälle. Mehr Kontext, ein neues Bedrohungsmodell und geänderte Prompt-Regeln ändern daran nichts (<code>benchmarkJava.qmd</code>, Versuchsreihe zur Verbesserung von E1).</li>
+<li><strong>Ein stärkeres Modell trennt besser:</strong> <code>pplx-decider:latest</code> (27B) gab bis zum Abbruch 7 von 25 harmlosen Befunden FALSE_POSITIVE und ließ alle 138 echten bei REAL. Mit etwa 19,5 s je Anfrage, hochgerechnet etwa 15 h für den Benchmark, ist es lokal aber zu langsam (<code>benchmarkJava.qmd</code>, Auswertung E2).</li>
+</ul>
+</section>
+<section id="stand-vor-dem-umbau" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="stand-vor-dem-umbau"><span class="header-section-number">11.2</span> Stand vor dem Umbau</h2>
+<ul>
+<li><strong>Markierung:</strong> Eine Entscheidung mit <code>confidence</code> unter <code>review_confidence = 0.6</code> bekam <code>review: true</code>, ebenso ein Eintrag ohne gültige Antwort mit dem Standard-Label REAL (<code>evaluation/decide.py</code>).</li>
+<li><strong>Reasoning-Modell:</strong> Es sah alle Einträge des Berichts, die markierten mit <code>low_confidence: true</code>. Hielt es eine Entscheidung für falsch, schrieb es einen Prüfhinweis (<code>review_hint</code>, <code>security_report.md</code>). Kein Label änderte sich; das Audit führte die Fälle unter „Zu prüfen“ für einen Menschen auf.</li>
+<li><strong>Einzeln oder in Gruppen:</strong> Einen eigenen Eintrag bekamen nur REAL-Befunde ab <code>high</code> (bei statischen Befunden zählt <code>error</code> dazu), alle anderen sah das Modell in Gruppen mit 5 Beispielen (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>). Für eine Prüfung an der jeweiligen Stelle reicht das nicht.</li>
+<li><strong>Im Benchmark nie gelaufen:</strong> Die Läufe wurden nach den Entscheidungen abgebrochen.</li>
+</ul>
+</section>
+<section id="festlegungen-des-nutzers" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="festlegungen-des-nutzers"><span class="header-section-number">11.3</span> Festlegungen des Nutzers</h2>
+<ol type="1">
+<li><strong>Erster Filter:</strong> Das Entscheidungsmodell vergibt weiter für jeden Befund ein Label.</li>
+<li><strong>Nachprüfung:</strong> Bei unsicheren Entscheidungen prüft das Reasoning-Modell die jeweilige Stelle selbst und trägt sein Label mit Begründung ein. Sonst arbeitet es wie bisher (Texte der Berichte, Prüfhinweise).</li>
+<li><strong>Unsicher:</strong> <code>confidence</code> unter einer Schwelle, einstellbar in <code>code-analysis.toml</code>. Der Wert wird festgelegt, wenn die Tests der anderen Entscheidungsmodelle durch sind (<code>benchmarkJava.qmd</code>, E4 bis E6).</li>
+<li><strong>Nur ab Schwere „high“:</strong> also <code>high</code>, <code>error</code> und <code>critical</code>, ebenfalls einstellbar.</li>
+<li><strong>Nur der Bereich Sicherheit,</strong> statische Befunde und Abhängigkeiten.</li>
+<li><strong>Unabhängig:</strong> Das Reasoning-Modell sieht weder Label noch Wahrscheinlichkeiten noch <code>confidence</code> des Entscheidungsmodells.</li>
+<li><strong>Gespeichert wird, wer zuletzt entschieden hat.</strong></li>
+<li><strong>Prompt:</strong> Den Text formuliert der Nutzer. Claude hat nur einen gekennzeichneten Entwurf geschrieben, damit das Tool läuft.</li>
+</ol>
+</section>
+<section id="umsetzung" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="umsetzung"><span class="header-section-number">11.4</span> Umsetzung</h2>
+<ul>
+<li><p><strong>Konfiguration</strong> <code>[llm.recheck]</code>: <code>enabled = true</code>, <code>confidence = 0.6</code>, <code>severity = "high"</code>. Das sind keine Einstellungen der Entscheidungen: Eine Änderung verwirft bei <code>--resume</code> keine Entscheidungen (<a href="#sec-ergebnisse" class="quarto-xref">Kapitel&nbsp;13</a>). Modell und Einstellungen kommen aus <code>[llm.report]</code> mit <code>[llm.report.security]</code>.</p></li>
+<li><p><strong>Auswahl</strong> (<code>evaluation/recheck.py</code>, <code>select_for_recheck</code>): Einträge des Bereichs Sicherheit ohne Duplikate, vom Entscheidungsmodell entschieden oder ohne gültige Antwort (<code>decided_by</code> <code>model</code> oder <code>default</code>), mit <code>confidence</code> unter der Schwelle oder ohne <code>confidence</code>, und mit einer Schwere von mindestens <code>severity</code> nach der Rangfolge des Tools (<code>high</code> = <code>error</code> = 4, <code>critical</code> = 5).</p></li>
+<li><p><strong>Ablauf:</strong> Nach den Entscheidungen und nachdem das Entscheidungsmodell entladen ist, vor den Berichten. Eine Anfrage je Befund an <code>POST /api/chat</code> mit JSON-Schema. Die beiden Modelle sind weiterhin nie gleichzeitig geladen. Ist nichts ausgewählt, geht keine Anfrage hinaus.</p></li>
+<li><p><strong>Eingabe:</strong> Prompt <code>security_recheck.md</code> mit den Abschnitten <code>## System</code> und <code>## Finding</code>:</p>
+<ul>
+<li><code>{RULES}</code>: der <code>## Context</code> von <code>security_decision.md</code>, genau wie ihn das Entscheidungsmodell bekommt (Regeln, Fakten des Laufs, Bedrohungsmodell);</li>
+<li><code>{LABELS}</code>: die Labels mit ihren Beschreibungen aus demselben Prompt;</li>
+<li><code>{FINDING}</code>: der Befund genau wie beim Entscheidungsmodell. Das Feld <code>confidence</code> darin ist die Einschätzung des Analysewerkzeugs zu seiner Regel, nicht die des Modells.</li>
+</ul></li>
+<li><p><strong>Antwort:</strong> ein JSON-Objekt mit <code>reason</code> und danach <code>label</code> (eines der Labels). Ungültige Antworten und gescheiterte Anfragen werden mit anderem Seed wiederholt (<code>retries</code>).</p></li>
+<li><p><strong>Speicherung</strong> in <code>decisions.json</code>: Nur <code>label</code> und <code>decided_by</code> ändern sich. <code>confidence</code>, Wahrscheinlichkeiten und Prüfmarkierung bleiben die des Entscheidungsmodells:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">"id"</span><span class="fu">:</span> <span class="st">"S-0042"</span><span class="fu">,</span> <span class="dt">"label"</span><span class="fu">:</span> <span class="st">"FALSE_POSITIVE"</span><span class="fu">,</span> <span class="dt">"confidence"</span><span class="fu">:</span> <span class="fl">0.53</span><span class="fu">,</span> <span class="dt">"probabilities"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"REAL"</span><span class="fu">:</span> <span class="fl">0.53</span><span class="fu">,</span> <span class="dt">"FALSE_POSITIVE"</span><span class="fu">:</span> <span class="fl">0.3</span><span class="fu">,</span> <span class="dt">"NOISE"</span><span class="fu">:</span> <span class="fl">0.17</span><span class="fu">},</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">"review"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">"decided_by"</span><span class="fu">:</span> <span class="st">"recheck"</span><span class="fu">,</span> <span class="dt">"first_decision"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"label"</span><span class="fu">:</span> <span class="st">"REAL"</span><span class="fu">,</span> <span class="dt">"decided_by"</span><span class="fu">:</span> <span class="st">"model"</span><span class="fu">},</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a> <span class="dt">"recheck"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"label"</span><span class="fu">:</span> <span class="st">"FALSE_POSITIVE"</span><span class="fu">,</span> <span class="dt">"reason"</span><span class="fu">:</span> <span class="st">"…"</span><span class="fu">,</span> <span class="dt">"model"</span><span class="fu">:</span> <span class="st">"gpt-oss:20b"</span><span class="fu">}}</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Ein bestätigtes Label hat dieselbe Form, <code>decided_by</code> ist dann ebenfalls <code>recheck</code>. Ohne gültige Antwort bleibt das Label des Entscheidungsmodells, der Eintrag bekommt <code>"recheck": {"model": …, "error": …}</code>, und der Bereich gilt als <code>partial</code>.</p></li>
+<li><p><strong>Bericht und Audit:</strong> Ein Eintrag mit nachgeprüftem Label zeigt die Nachprüfung (<code>recheck</code> mit <code>label_before</code>). Das Reasoning-Modell bekommt für die Berichtstexte bei Einzeleinträgen die Begründung der Nachprüfung (<code>recheck_reason</code>). Das Audit führt unter „Zu prüfen“ einen Unterabschnitt „Vom Reasoning-Modell nachgeprüft“: Eintrag, Befund, Schwere, Ort, Label des Entscheidungsmodells, Label der Nachprüfung, Begründung. Dazu eine Kennzahl und eine Zeile unter „Methode und Grenzen“.</p></li>
+<li><p><strong>Statistik:</strong> <code>summary.json</code> nennt im Bereich Sicherheit unter <code>recheck</code> ausgewählte, nachgeprüfte, bestätigte, geänderte und gescheiterte Nachprüfungen, Anfragen, Dauer, Tokens und die Wechsel (z. B. <code>REAL → FALSE_POSITIVE</code>). <code>decisions</code> bleibt die Statistik des Entscheidungsmodells, der Bericht zählt die endgültigen Labels.</p></li>
+<li><p><strong>Auswertung am Benchmark:</strong> <code>Auswertung/owasp_benchmark.py</code> liest das endgültige Label (Stufe C). Hat ein Lauf Nachprüfungen, kommt die Stufe C0 hinzu, mit dem Label des Entscheidungsmodells (<code>first_decision</code>), dazu die Wechsel von C0 nach C (<code>benchmarkJava.qmd</code>, Abschnitt „Messung und Auswertung“).</p></li>
+<li><p><strong>Tests:</strong> neue Datei <code>test_evaluation_recheck.py</code> (10 Tests), dazu Tests in <code>test_evaluation_items.py</code>, <code>test_evaluation_run.py</code> und <code>test_cli.py</code> (<a href="#sec-tests" class="quarto-xref">Kapitel&nbsp;14</a>).</p></li>
+</ul>
+</section>
+<section id="zahlen-für-die-wahl-der-schwelle" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="zahlen-für-die-wahl-der-schwelle"><span class="header-section-number">11.5</span> Zahlen für die Wahl der Schwelle</h2>
+<p>Gemessen an den Entscheidungen von E1-KBP (<code>security/decisions.json</code>, Befunde wie in <code>Auswertung/BenchmarkJava_2026-11-18_152225Z_E1-KBP/befunde.csv</code>). Ohne die Bedingung zur Schwere würde eine Schwelle so viele Befunde auswählen:</p>
+<div id="tbl-umbau-schwellen" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-umbau-schwellen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;5: Wie viele Befunde eine Schwelle auf die <code>confidence</code> von pplx-decider-flash zur Prüfung auswählen würde (E1-KBP, Bereich Sicherheit)
+</figcaption>
+<div aria-describedby="tbl-umbau-schwellen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>confidence</code> unter</th>
+<th>harmlose Befunde</th>
+<th>echte Befunde</th>
+<th>alle Entscheidungen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0,6 (Standardwert)</td>
+<td>19 von 406 (5 %)</td>
+<td>29 von 1.626 (2 %)</td>
+<td>324 von 2.786 (12 %)</td>
+</tr>
+<tr class="even">
+<td>0,7</td>
+<td>28 (7 %)</td>
+<td>53 (3 %)</td>
+<td>549 (20 %)</td>
+</tr>
+<tr class="odd">
+<td>0,8</td>
+<td>57 (14 %)</td>
+<td>114 (7 %)</td>
+<td>753 (27 %)</td>
+</tr>
+<tr class="even">
+<td>0,9</td>
+<td>141 (35 %)</td>
+<td>593 (36 %)</td>
+<td>1.419 (51 %)</td>
+</tr>
+<tr class="odd">
+<td>0,95</td>
+<td>280 (69 %)</td>
+<td>1.402 (86 %)</td>
+<td>2.413 (87 %)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><strong>Mit 0,6</strong> erreicht die Prüfung 19 der 406 harmlosen Befunde, also fast keinen Fehlalarm.</li>
+<li><strong>Eine höhere Schwelle</strong> wählt harmlose und echte Befunde etwa gleich häufig aus (bei 0,9: 35 % und 36 %).</li>
+<li><strong>Grund:</strong> Die <code>confidence</code> von pplx-decider-flash unterscheidet im Benchmark nicht zwischen echt und harmlos (<code>benchmarkJava.qmd</code>, Paarvergleich).</li>
+<li><strong>Mit der Bedingung „Schwere ab high“</strong> wählt die Nachprüfung in E1-KBP aus:
+<ul>
+<li>bei 0,6: 122 Entscheidungen, darunter 17 Befunde, die im Benchmark zählen (16 harmlose, 1 echter);</li>
+<li>bei 0,8: 443 Entscheidungen, darunter 81 (41 echte, 40 harmlose);</li>
+<li>bei 0,9: 652 Entscheidungen, darunter 288 (209 echte, 79 harmlose).</li>
+</ul></li>
+</ul>
+</section>
+<section id="offen" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="offen"><span class="header-section-number">11.6</span> Offen</h2>
+<ol type="1">
+<li><strong>Schwelle:</strong> festlegen, wenn E4 bis E6 durch sind. Die <code>confidence</code> eines anderen Entscheidungsmodells kann anders trennen.</li>
+<li><strong>Prompt:</strong> Der Entwurf <code>security_recheck.md</code> und die älteren Sätze in <code>security_report.md</code> („A classification model has labeled every finding“, „The decisions are final“) formuliert der Nutzer um.</li>
+<li><strong>Dauer:</strong> Wie lange eine Nachprüfung je Befund dauert, ist nicht gemessen. gpt-oss:20b erzeugte im dritten Lauf 24,6 Tokens/s, 59 % der Zeichen waren Denkweg (<a href="#tbl-dritter-lauf-tokens" class="quarto-xref">Tabelle&nbsp;12</a>).</li>
+<li><strong>Reihenfolge im Benchmark</strong> (<code>benchmarkJava.qmd</code>, Weiteres Vorgehen): zuerst die mittelgroßen Entscheidungsmodelle (E4 bis E6), dann die Reasoning-Modelle als Prüfer, danach der Datenflusspfad von OpenGrep als zusätzliche Eingabe.</li>
+</ol>
+</section>
+</section>
+<section id="sec-umbau-reasoning" class="level1" data-number="12">
+<h1 data-number="12"><span class="header-section-number">12</span> Umbau: Das Reasoning-Modell entscheidet (14.12.2026)</h1>
+<section id="anlass-1" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="anlass-1"><span class="header-section-number">12.1</span> Anlass</h2>
+<ul>
+<li><strong>Echte Befunde gingen verloren:</strong> Am OWASP Benchmark verwarf <code>pplx-decider-flash:latest</code> (E1) 110 Testfälle mit echter Schwachstelle, <code>clef-flash:9b</code> (E4) 162.</li>
+<li><strong>Fehlalarme blieben:</strong> <code>pplx-decider-flash:latest</code> filterte in den Läufen E1-K bis E1-KBP keinen der 377 harmlosen Testfälle (<code>benchmarkJava.qmd</code>, Versuchsreihe zu E1).</li>
+<li><strong>Wo E4 verlor:</strong> 147 der 162 Testfälle liegen in den Kategorien <code>hash</code> (89), <code>weakrand</code> (46) und <code>crypto</code> (12). Dort hängt die Schwachstelle nicht davon ab, ob ein Angreifer Daten einschleust, sondern wofür der Wert verwendet wird.</li>
+<li><strong>Die Nachprüfung half dagegen nur begrenzt:</strong> Sie erreichte nur Entscheidungen mit niedriger <code>confidence</code> und hoher Schwere (<a href="#tbl-umbau-schwellen" class="quarto-xref">Tabelle&nbsp;5</a>).</li>
+</ul>
+</section>
+<section id="ablauf" class="level2" data-number="12.2">
+<h2 data-number="12.2" class="anchored" data-anchor-id="ablauf"><span class="header-section-number">12.2</span> Ablauf</h2>
+<ol type="1">
+<li><strong>Aufbereitung</strong> durch das Tool, unverändert (<a href="#sec-aufbereitung" class="quarto-xref">Kapitel&nbsp;3</a>).</li>
+<li><strong>Vorfilter</strong> (abschaltbar, nur Sicherheit): Das Entscheidungsmodell verwirft Rauschen. Danach wird es entladen.</li>
+<li><strong>Entscheidungen:</strong> Das Reasoning-Modell entscheidet jeden übrigen Befund und begründet ihn.</li>
+<li><strong>Berichte:</strong> Das Tool gruppiert, zählt und sortiert. Das Reasoning-Modell schreibt je Bereich eine Zusammenfassung.</li>
+<li><strong>Audit</strong> durch das Tool.</li>
+</ol>
+</section>
+<section id="vorfilter" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="vorfilter"><span class="header-section-number">12.3</span> Vorfilter</h2>
+<ul>
+<li><strong>Eine Frage:</strong> Kann der Befund laut Bedrohungsmodell überhaupt relevant sein? Die Labels sind <code>RELEVANT</code> und <code>NOISE</code>. Ob der Befund stimmt oder ausnutzbar ist, wird nicht gefragt. Deshalb sieht das Modell den Befund ohne Code.</li>
+<li><strong>Nur Sicherheit,</strong> weil nur dieser Bereich ein Bedrohungsmodell nutzt. Ohne Bedrohungsmodell wird der Vorfilter übersprungen, mit Hinweis in der Konsole und im Audit.</li>
+<li><strong>Verworfen</strong> wird nur, wenn die Wahrscheinlichkeit von <code>NOISE</code> mindestens <code>min_probability</code> beträgt. Ohne gültige Antwort bleibt der Befund drin.</li>
+<li><strong>Nachvollziehbar:</strong> Verworfene Befunde stehen mit <code>"decided_by": "prefilter"</code> in <code>decisions.json</code> und als eigene Liste im Audit. Die Wahrscheinlichkeiten werden bei allen Befunden gespeichert. So lässt sich eine andere Schwelle ohne neuen Lauf beurteilen.</li>
+</ul>
+<p><strong>Warum 0,8.</strong> Grundlage sind die gespeicherten Wahrscheinlichkeiten von sieben Läufen am OWASP Benchmark. 1.626 Befunde gehören zu echten Schwachstellen. Bei 534 ist NOISE die erwartete Antwort (nicht ausgeliefert oder kein Sicherheitsproblem, siehe <code>benchmarkJava.qmd</code>). Das Ergebnis zeigt <a href="#tbl-vorfilter-schwellen" class="quarto-xref">Tabelle&nbsp;6</a>.</p>
+<div id="tbl-vorfilter-schwellen" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vorfilter-schwellen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;6: Verworfene Befunde je Schwelle, insgesamt / davon echte Schwachstellen (Stand 14.12.2026, E3 noch nicht fertig)
+</figcaption>
+<div aria-describedby="tbl-vorfilter-schwellen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lauf</th>
+<th>Modell</th>
+<th>ab 0,6</th>
+<th>ab 0,7</th>
+<th>ab 0,8</th>
+<th>ab 0,9</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>E1</td>
+<td>pplx-decider-flash</td>
+<td>499 / <strong>96</strong></td>
+<td>313 / <strong>9</strong></td>
+<td>191 / 0</td>
+<td>79 / 0</td>
+</tr>
+<tr class="even">
+<td>E1-K</td>
+<td>pplx-decider-flash</td>
+<td>482 / 0</td>
+<td>422 / 0</td>
+<td>303 / 0</td>
+<td>31 / 0</td>
+</tr>
+<tr class="odd">
+<td>E1-KB</td>
+<td>pplx-decider-flash</td>
+<td>527 / <strong>2</strong></td>
+<td>395 / 0</td>
+<td>138 / 0</td>
+<td>48 / 0</td>
+</tr>
+<tr class="even">
+<td>E1-KB-R6</td>
+<td>pplx-decider-flash</td>
+<td>504 / 0</td>
+<td>284 / 0</td>
+<td>101 / 0</td>
+<td>32 / 0</td>
+</tr>
+<tr class="odd">
+<td>E1-KBP</td>
+<td>pplx-decider-flash</td>
+<td>539 / 0</td>
+<td>424 / 0</td>
+<td>191 / 0</td>
+<td>52 / 0</td>
+</tr>
+<tr class="even">
+<td>E4</td>
+<td>clef-flash:9b</td>
+<td>742 / <strong>188</strong></td>
+<td>533 / <strong>25</strong></td>
+<td>383 / 0</td>
+<td>41 / 0</td>
+</tr>
+<tr class="odd">
+<td>E3 (2.574 von 2.786 Befunden)</td>
+<td>clef:27b</td>
+<td>161 / 0</td>
+<td>104 / 0</td>
+<td>89 / 0</td>
+<td>73 / 0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ul>
+<li><strong>0,8 ist die niedrigste der geprüften Schwellen ohne Verlust.</strong> Auch harmlose Testfälle verwirft der Vorfilter ab 0,8 nicht. Das ist gewollt: Sie zu erkennen ist Aufgabe des Reasoning-Modells.</li>
+<li><strong>Grenze:</strong> Die Werte stammen von einem einzigen Projekt, mit dem alten Prompt, drei Labels und Code in der Eingabe. Mit dem neuen Prompt muss neu gemessen werden. Außerdem wurde die Schwelle an denselben Daten gewählt, an denen sie hier beurteilt wird.</li>
+<li><strong>Wahl des Modells:</strong> <code>clef:27b</code> brauchte 9,6 s je Befund und hätte ab 0,8 nur 89 von 2.574 Befunden verworfen. <code>clef-flash:9b</code> brauchte 2,5 s und hätte 383 von 2.786 verworfen. Ein Vorfilter lohnt sich nur, wenn er weniger Zeit kostet, als er dem Reasoning-Modell erspart.</li>
+</ul>
+</section>
+<section id="entscheidungen" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="entscheidungen"><span class="header-section-number">12.4</span> Entscheidungen</h2>
+<ul>
+<li><strong>Schnittstelle:</strong> <code>POST /api/chat</code> mit JSON-Schema, wie bisher die Berichte (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>). Systemnachricht sind die Regeln des Prompts (<code>## Context</code>), die Labels und die Beschreibung der Antwort (<code>## Answer</code>), Nutzernachricht ist der Befund.</li>
+<li><strong>Antwort je Befund,</strong> in dieser Reihenfolge: <code>reason</code>, <code>label</code>, <code>title</code>, <code>recommendation</code>, <code>review_hint</code>. Die Begründung steht vor dem Label, damit das Modell nicht nachträglich ein schon gewähltes Label rechtfertigt.</li>
+<li><strong>Ein Befund je Anfrage</strong> (<code>findings_per_request = 1</code>). Mehr sind möglich und schneller.</li>
+<li><strong>Ungültige Antworten:</strong> halbieren, einen einzelnen Befund mit anderem Seed wiederholen (<code>retries</code>), danach gilt das vorsichtige Standard-Label mit Prüfmarkierung, und der Bereich ist <code>partial</code>.</li>
+<li><strong>Keine <code>confidence</code> mehr:</strong> Ein Reasoning-Modell liefert keine Wahrscheinlichkeiten je Label. Zur Prüfung markiert ist, was einen Prüfhinweis oder keine gültige Antwort hat.</li>
+</ul>
+</section>
+<section id="berichte" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="berichte"><span class="header-section-number">12.5</span> Berichte</h2>
+<ul>
+<li><strong>Texte aus den Entscheidungen:</strong> Eine Gruppe zeigt Titel, Begründung und Empfehlung ihres schwersten Befunds und nennt dessen Stelle. Jeder Befund behält seine eigene Begründung. Damit entfällt die Schwäche, dass ein Modell im Nachhinein ein fremdes Label erklärt (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>).</li>
+<li><strong>Eine Anfrage je Bereich</strong> für die Zusammenfassung, mit der Statistik, den Titeln und gekürzten Begründungen. Die vollständigen Antworten der Entscheidungen (Empfehlung, Prüfhinweis, ungekürzte Begründung) stehen im Bericht und im Audit, nicht in dieser Anfrage; so bleibt die Eingabe auch bei vielen Einträgen klein. Bei der Codequalität kommen die Gruppen getrennt von den übrigen Fakten (<code>{ENTRIES}</code>), ebenfalls mit Titel und gekürzter Begründung. Passt das nicht in das Kontextfenster, behält jede Gruppe mindestens ihren Titel, und die wichtigsten behalten ihre Begründung am längsten. Erst wenn auch die Titel nicht passen, fallen die unwichtigsten Gruppen weg.</li>
+</ul>
+</section>
+<section id="fortsetzen-mit---resume" class="level2" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="fortsetzen-mit---resume"><span class="header-section-number">12.6</span> Fortsetzen mit <code>--resume</code></h2>
+<p>Es gilt nur noch eine Regel: Ist eine Anfrage exakt dieselbe wie eine gespeicherte (Modell mit Digest, Prompt, Befund, Optionen, Schema), kommt die Antwort aus <code>requests/</code>, sonst wird neu gefragt. Ein abgebrochener Lauf geht also beim ersten Befund ohne Antwort weiter. Das ist nötig, weil die Entscheidungen jetzt der lange Teil sind. Läufe früherer Versionen lassen sich nicht fortsetzen.</p>
+</section>
+<section id="prompts" class="level2" data-number="12.7">
+<h2 data-number="12.7" class="anchored" data-anchor-id="prompts"><span class="header-section-number">12.7</span> Prompts</h2>
+<div id="tbl-umbau-prompts" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-umbau-prompts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabelle&nbsp;7: Prompts nach dem Umbau
+</figcaption>
+<div aria-describedby="tbl-umbau-prompts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Datei</th>
+<th>Änderung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>security_prefilter.md</code></td>
+<td>neu, Entwurf von Claude</td>
+</tr>
+<tr class="even">
+<td><code>quality_decision.md</code>, <code>quality_report.md</code></td>
+<td>bisher <code>lint_decision.md</code>, <code>lint_report.md</code></td>
+</tr>
+<tr class="odd">
+<td>alle <code>*_decision.md</code></td>
+<td>neuer Abschnitt <code>## Answer</code>, Entwurf von Claude</td>
+</tr>
+<tr class="even">
+<td>alle <code>*_report.md</code></td>
+<td><code>## Entries</code> wird nicht mehr gesendet</td>
+</tr>
+<tr class="odd">
+<td><code>security_recheck.md</code></td>
+<td>gelöscht</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Die übrigen Texte sind unverändert und stammen aus der Zeit, als ein Entscheidungsmodell nur ein Label wählte. Der Nutzer überarbeitet sie. Hinweise dazu stehen im Tool-Repository (<code>docs/LLMAudit/README.md</code>, „Adapting the prompts“).</p>
+</section>
+<section id="prüfung" class="level2" data-number="12.8">
+<h2 data-number="12.8" class="anchored" data-anchor-id="prüfung"><span class="header-section-number">12.8</span> Prüfung</h2>
+<ul>
+<li><strong>Unit-Tests:</strong> 516 bestehen (14.12.2026), gegen ein nachgebildetes Ollama. Neu sind <code>test_evaluation_prefilter.py</code> (8 Tests) und <code>test_evaluation_resume.py</code> (11 Tests).</li>
+<li><strong>Probelauf ohne Modell:</strong> Schritt 6 lief auf einer Kopie von E4 mit nachgebildeten Antworten (den gespeicherten Labels und Wahrscheinlichkeiten von E4). Der Lauf wurde nach 500 von 2.403 Entscheidungen abgebrochen und fortgesetzt. Alle schon beantworteten Anfragen wurden übernommen, und nie waren zwei Modelle gleichzeitig geladen. Der Vorfilter verwarf 383 Befunde, keiner davon gehört zu einem Testfall mit echter Schwachstelle.</li>
+<li><strong>Was das nicht zeigt:</strong> ob das Reasoning-Modell besser entscheidet. Das misst erst ein echter Lauf.</li>
+</ul>
+</section>
+<section id="offen-1" class="level2" data-number="12.9">
+<h2 data-number="12.9" class="anchored" data-anchor-id="offen-1"><span class="header-section-number">12.9</span> Offen</h2>
+<ol type="1">
+<li><strong>Prompts</strong> überarbeiten (Nutzer).</li>
+<li><strong>Wirkung messen:</strong> Benchmark mit dem neuen Ablauf laufen lassen. Der Testplan in <code>benchmarkJava.qmd</code> (R1 bis R4 auf den Entscheidungen von E1, E5 und E6) passt nicht mehr und muss neu festgelegt werden.</li>
+<li><strong>Dauer:</strong> geschätzt 30 bis 60 s je Befund mit <code>gpt-oss:20b</code> (17 bis 19 Tokens/s in den Berichtsanfragen der Benchmark-Läufe), also etwa 1 bis 2 Tage für die 2.786 Befunde des Benchmarks. Nicht gemessen.</li>
+<li><strong>Schwelle des Vorfilters</strong> mit dem neuen Prompt nachmessen.</li>
+</ol>
+</section>
+</section>
+<section id="sec-ergebnisse" class="level1" data-number="13">
+<h1 data-number="13"><span class="header-section-number">13</span> Ergebnisse im Ausgabeordner</h1>
 <p>Schritt 6 schreibt in den Ordner des Laufs <code>OUTPUT_DIR/&lt;Projekt&gt;/&lt;Datum_Zeit&gt;Z/</code>. Ein früheres Ergebnis von Schritt 6 in diesem Ordner wird vorher entfernt, außer mit <code>--resume</code>.</p>
-<p><strong>Fortsetzen mit <code>--resume</code> (seit 17.11.2026).</strong> <code>bin/code-analysis --evaluate &lt;Ordner des Laufs&gt; --resume</code> übernimmt die Entscheidungen eines Bereichs nur, wenn sich nichts geändert hat, was sie bestimmt: - das Entscheidungsmodell (Name und Digest), - <code>max_questions</code>, <code>max_input_kib</code> und <code>review_confidence</code> aus <code>[llm.decision]</code>, - die Einträge: <code>decisions.json</code> enthält genau die Einträge und Duplikate, die das Tool jetzt aufbereitet, - die Frage an jeden Eintrag: gemeinsamer Zustand und Frage wie in den gespeicherten Anfragen (<code>requests/*-decision.json</code>). Damit fallen auch geänderte Entscheidungs-Prompts, geänderte Fakten der Einträge und geänderte Werte in <code>[llm.input]</code> auf.</p>
-<p>Sonst nennt die Konsole den Grund, und der Bereich wird neu gelabelt. - <strong>Was erhalten bleibt:</strong> Die Anfragen der übernommenen Entscheidungen bleiben in <code>requests/</code>, neue Anfragen werden danach nummeriert. - <strong>Was ersetzt wird:</strong> die Berichte, ihre Anfragen, <code>summary.json</code> und das Audit. - <strong>Wo es vermerkt ist:</strong> <code>summary.json</code> (<code>decisions_reused_from</code>) und der Abschnitt „Methode und Grenzen“ des Audits nennen die Auswertung, aus der die Entscheidungen stammen. - <strong>Ältere Läufe:</strong> Läufe ohne <code>decisions_info.json</code> werden aus ihrer <code>summary.json</code> ergänzt, bevor diese ersetzt wird. So bleiben die Entscheidungen auch übernehmbar, wenn die Fortsetzung selbst abbricht, z. B. weil Ollama nicht erreichbar ist.</p>
+<p><strong>Fortsetzen mit <code>--resume</code> (17.11. bis 14.12.2026; was seitdem gilt, steht in <a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>).</strong> <code>bin/code-analysis --evaluate &lt;Ordner des Laufs&gt; --resume</code> übernimmt die Entscheidungen eines Bereichs nur, wenn sich nichts geändert hat, was sie bestimmt: - das Entscheidungsmodell (Name und Digest), - <code>max_questions</code>, <code>max_input_kib</code> und <code>review_confidence</code> aus <code>[llm.decision]</code>, - die Einträge: <code>decisions.json</code> enthält genau die Einträge und Duplikate, die das Tool jetzt aufbereitet, - die Frage an jeden Eintrag: gemeinsamer Zustand und Frage wie in den gespeicherten Anfragen (<code>requests/*-decision.json</code>). Damit fallen auch geänderte Entscheidungs-Prompts, geänderte Fakten der Einträge und geänderte Werte in <code>[llm.input]</code> auf.</p>
+<p>Sonst nennt die Konsole den Grund, und der Bereich wird neu gelabelt.</p>
+<p><strong>Nachprüfung beim Fortsetzen (seit 27.11.2026):</strong> Die Nachprüfung läuft immer neu, wie die Berichte. Vorher bekommt <code>decisions.json</code> die Labels des Entscheidungsmodells zurück (aus <code>first_decision</code>), und die alten <code>NNN-recheck.json</code> werden gelöscht. <code>[llm.recheck]</code> gehört nicht zu den verglichenen Einstellungen; eine geänderte Schwelle verwirft also keine Entscheidungen. - <strong>Was erhalten bleibt:</strong> Die Anfragen der übernommenen Entscheidungen bleiben in <code>requests/</code>, neue Anfragen werden danach nummeriert. - <strong>Was ersetzt wird:</strong> die Berichte, ihre Anfragen, <code>summary.json</code> und das Audit. - <strong>Wo es vermerkt ist:</strong> <code>summary.json</code> (<code>decisions_reused_from</code>) und der Abschnitt „Methode und Grenzen“ des Audits nennen die Auswertung, aus der die Entscheidungen stammen. - <strong>Ältere Läufe:</strong> Läufe ohne <code>decisions_info.json</code> werden aus ihrer <code>summary.json</code> ergänzt, bevor diese ersetzt wird. So bleiben die Entscheidungen auch übernehmbar, wenn die Fortsetzung selbst abbricht, z. B. weil Ollama nicht erreichbar ist.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -1079,7 +1553,7 @@ Tabelle&nbsp;4: Reasoning-Modelle bis etwa 20 GB (Ollama-Bibliothek, 17.11.2026)
 </tr>
 <tr class="odd">
 <td><code>step6-llm-evaluation/summary.json</code></td>
-<td>Modelle (Name, Digest), Bedrohungsmodell (Quelle, Bestätigung, SHA-256, Zeichen, gekürzt), Einstellungen aus <code>[llm]</code>, je Bereich: Status (<code>ok</code>, <code>partial</code>, <code>failed</code>, <code>skipped</code>), Einträge, Duplikate, Anfragen, Dauer, Tokens, Labels, Entscheidungen mit niedriger <code>confidence</code>, Hinweise</td>
+<td>Modelle (Name, Digest), Bedrohungsmodell (Quelle, Bestätigung, SHA-256, Zeichen, gekürzt), Einstellungen aus <code>[llm]</code>, je Bereich: Status (<code>ok</code>, <code>partial</code>, <code>failed</code>, <code>skipped</code>), Einträge, Duplikate, Anfragen, Dauer, Tokens, Labels, Entscheidungen zur Prüfung, der Vorfilter (Sicherheit), Hinweise</td>
 </tr>
 <tr class="even">
 <td><code>step6-llm-evaluation/&lt;Bereich&gt;/items.json</code></td>
@@ -1087,27 +1561,29 @@ Tabelle&nbsp;4: Reasoning-Modelle bis etwa 20 GB (Ollama-Bibliothek, 17.11.2026)
 </tr>
 <tr class="odd">
 <td><code>step6-llm-evaluation/&lt;Bereich&gt;/decisions.json</code></td>
-<td>je Eintrag: Label, Wahrscheinlichkeiten, <code>confidence</code>, Prüfmarkierung, wer entschieden hat (Modell, Standard, Tool); Duplikate mit <code>duplicate_of</code></td>
+<td>je Eintrag, seit 14.12.2026: Label, Titel, Begründung, Empfehlung, Prüfhinweis und Prüfmarkierung, wer entschieden hat (<code>decided_by</code>: Modell, Standard, Tool, Vorfilter), das Ergebnis des Vorfilters (<code>prefilter</code>); Duplikate mit <code>duplicate_of</code></td>
 </tr>
 <tr class="even">
 <td><code>step6-llm-evaluation/&lt;Bereich&gt;/decisions_info.json</code></td>
-<td>seit 17.11.2026: die Auswertung, aus der die Entscheidungen stammen: Start, Entscheidungsmodell (Name, Digest), Einstellungen, Statistik; für <code>--resume</code></td>
+<td>seit 17.11.2026: die Auswertung, aus der die Entscheidungen stammen: Start, Reasoning-Modell (Name, Digest), Einstellungen, Statistik, Vorfilter</td>
 </tr>
 <tr class="odd">
 <td><code>step6-llm-evaluation/&lt;Bereich&gt;/report.json</code></td>
-<td>der Bericht des Bereichs: Struktur vom Tool, Texte vom Reasoning-Modell; im Bereich Sicherheit bei Gruppen jeder Befund mit eigener Entscheidung (<code>findings</code>)</td>
+<td>der Bericht des Bereichs: Struktur vom Tool, Texte aus den Entscheidungen, Zusammenfassung vom Reasoning-Modell; im Bereich Sicherheit bei Gruppen jeder Befund mit eigener Entscheidung (<code>findings</code>)</td>
 </tr>
 <tr class="even">
 <td><code>step6-llm-evaluation/&lt;Bereich&gt;/requests/</code></td>
-<td>jede Anfrage und Antwort (<code>NNN-decision.json</code>, <code>NNN-report.json</code>), mit dem Denkweg des Reasoning-Modells</td>
+<td>jede Anfrage und Antwort (<code>NNN-prefilter.json</code>, <code>NNN-decision.json</code>, <code>NNN-report.json</code>), mit dem Digest des Modells und dem Denkweg des Reasoning-Modells; für <code>--resume</code></td>
 </tr>
 </tbody>
 </table>
-<p>Schritt 6 ist unvollständig (Exitcode 9), wenn <code>[llm]</code> ungültig ist, Ollama nicht erreichbar ist oder ein Modell fehlt, oder wenn ein Bereich keine Labels oder nicht alle Texte bekommen hat.</p>
+<p>Schritt 6 ist unvollständig (Exitcode 9), wenn <code>[llm]</code> ungültig ist, Ollama nicht erreichbar ist oder ein Modell fehlt, oder wenn Befunde ohne gültige Entscheidung bleiben oder ein Bereich keine Zusammenfassung hat.</p>
 </section>
-<section id="sec-tests" class="level1" data-number="12">
-<h1 data-number="12"><span class="header-section-number">12</span> Testergebnisse</h1>
+<section id="sec-tests" class="level1" data-number="14">
+<h1 data-number="14"><span class="header-section-number">14</span> Testergebnisse</h1>
+<p><strong>Stand 14.12.2026:</strong> 516 Tests bestehen nach dem Umbau (<a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>). Die folgenden Angaben und die Tabelle beschreiben den Stand vom 18.11. und 27.11.2026.</p>
 <p><strong>Unit-Tests</strong> (18.11.2026, alle bestanden): 136 Tests mit einem nachgebildeten Ollama (<code>scheduler/tests/evaluation_data.py</code>), das <code>/v1/systemone</code>, <code>/api/chat</code>, <code>/api/tags</code>, <code>/api/ps</code> und das Entladen nachbildet. Ein kleiner Lauf mit Ergebnissen der Schritte 2 bis 5 dient als Testdaten: Duplikate über Werkzeuge hinweg (OpenGrep und SonarQube; OSV-Scanner und npm audit), Lint-Befunde mit exaktem Duplikat, fehlgeschlagene Tests, Abdeckung und Mutanten. Für die Aufteilung nach Kategorie kommen statische Befunde der Kategorien <code>maintainability</code>, <code>Best-Practice</code>, <code>reliability</code> und <code>Correctness</code> sowie einer ohne Kategorie hinzu (<code>add_quality_findings</code>). Für die Gruppen im Bereich Sicherheit kommen vier Befunde einer Regel in <code>src/</code> und <code>tests/</code>, ein einzelner REAL-Befund mit <code>error</code> und drei Advisories eines Pakets hinzu (<code>add_security_groups</code>). Die Testdaten nehmen die Modellnamen aus <code>code-analysis.toml</code>, damit ein Wechsel des Modells die Tests nicht bricht.</p>
+<p><strong>Nachprüfung (27.11.2026):</strong> 505 Tests laufen standardmäßig (533 gesammelt), 504 bestehen. Der eine Fehlschlag (<code>test_decisions_labels_confidence_and_review</code>) kommt von der Konfiguration: In <code>code-analysis.toml</code> steht als Entscheidungsmodell <code>clef-flash:9b</code>, der Test vergleicht es mit der Voreinstellung <code>pplx-decider-flash:latest</code>. Neu sind <code>test_evaluation_recheck.py</code> (10 Tests: Auswahl nach Schwelle und Schwere, geänderte und bestätigte Labels, keine Angaben des Entscheidungsmodells in der Anfrage, ungültige Antworten, gescheiterte Anfragen, Rückgängigmachen), in <code>test_evaluation_items.py</code> die Prüfung von <code>[llm.recheck]</code> und des Prompts, in <code>test_evaluation_run.py</code> 6 Tests (ganzer Lauf mit Nachprüfung, gescheiterte Nachprüfung, ausgeschaltet und nichts ausgewählt, Fortsetzen mit neuer Nachprüfung, geänderte Schwelle beim Fortsetzen, deutsches Audit) und in <code>test_cli.py</code> die Zusammenfassung in der Konsole. Der FakeOllama beantwortet Anfragen der Nachprüfung mit einem einstellbaren Label je Befund.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1154,13 +1630,13 @@ Tabelle&nbsp;4: Reasoning-Modelle bis etwa 20 GB (Ollama-Bibliothek, 17.11.2026)
 </tr>
 </tbody>
 </table>
-<section id="sec-erster-lauf" class="level2" data-number="12.1">
-<h2 data-number="12.1" class="anchored" data-anchor-id="sec-erster-lauf"><span class="header-section-number">12.1</span> Erster Lauf mit den echten Modellen (17.11.2026)</h2>
+<section id="sec-erster-lauf" class="level2" data-number="14.1">
+<h2 data-number="14.1" class="anchored" data-anchor-id="sec-erster-lauf"><span class="header-section-number">14.1</span> Erster Lauf mit den echten Modellen (17.11.2026)</h2>
 <p>Projekt <code>ninakswebshopui</code>, Lauf <code>2026-11-17_170834Z</code>. Schritt 6 lief von 17:09:25 bis 17:23:54 UTC (14,5 min). Entscheidungsmodell <code>pplx-decider-flash:latest</code> (MLX), Reasoning-Modell <code>qwen3.8:latest</code> (MLX-Build, <a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a>), Einstellungen wie in <code>code-analysis.toml</code> (<code>max_questions 8</code>, <code>max_input_kib 20</code>, <code>review_confidence 0.6</code>).</p>
 <div id="tbl-erster-lauf" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-erster-lauf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;5: Entscheidungen im ersten Lauf (<code>step6-llm-evaluation/summary.json</code>)
+Tabelle&nbsp;8: Entscheidungen im ersten Lauf (<code>step6-llm-evaluation/summary.json</code>)
 </figcaption>
 <div aria-describedby="tbl-erster-lauf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1224,17 +1700,17 @@ Tabelle&nbsp;5: Entscheidungen im ersten Lauf (<code>step6-llm-evaluation/summar
 </div>
 <ul>
 <li><strong>Entscheidungen:</strong> keine gescheiterte Anfrage, kein Standard-Label; im Mittel etwa 7,7 s und 2.900 Input-Tokens je Anfrage im Bereich Sicherheit. Die Verteilung der Labels (606 von 614 Sicherheitsbefunden NOISE, alle 21 Lint-Gruppen REAL) ist noch nicht von Hand geprüft.</li>
-<li><strong>Berichte:</strong> Ollama beantwortete jede Anfrage an <code>/api/chat</code> sofort mit <strong>HTTP 501: „structured output is unavailable“</strong>. Nach drei Fehlern in Folge brach Schritt 6 ab, wie vorgesehen. Die Meldung des Tools verwies dabei fälschlich auf zu wenig Speicher (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>). Die Berichte enthalten die Struktur, aber keine Texte; das Audit wurde ohne Texte geschrieben.</li>
+<li><strong>Berichte:</strong> Ollama beantwortete jede Anfrage an <code>/api/chat</code> sofort mit <strong>HTTP 501: „structured output is unavailable“</strong>. Nach drei Fehlern in Folge brach Schritt 6 ab, wie vorgesehen. Die Meldung des Tools verwies dabei fälschlich auf zu wenig Speicher (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>). Die Berichte enthalten die Struktur, aber keine Texte; das Audit wurde ohne Texte geschrieben.</li>
 <li><strong>Ursache:</strong> der MLX-Build von qwen3.8 (<a href="#tbl-modelle" class="quarto-xref">Tabelle&nbsp;1</a>). Die Ollama-Dokumentation nennt diese Einschränkung nicht; sie ist aus der Fehlermeldung geschlossen. Das Entscheidungsmodell lief ebenfalls auf MLX, braucht aber kein Structured Output.</li>
 </ul>
 </section>
-<section id="sec-zweiter-lauf" class="level2" data-number="12.2">
-<h2 data-number="12.2" class="anchored" data-anchor-id="sec-zweiter-lauf"><span class="header-section-number">12.2</span> Zweiter Lauf und Aufteilung nach Kategorie (17.11.2026)</h2>
+<section id="sec-zweiter-lauf" class="level2" data-number="14.2">
+<h2 data-number="14.2" class="anchored" data-anchor-id="sec-zweiter-lauf"><span class="header-section-number">14.2</span> Zweiter Lauf und Aufteilung nach Kategorie (17.11.2026)</h2>
 <p>Projekt <code>ninakswebshopui</code>, Lauf <code>2026-11-17_173733Z</code>. Reasoning-Modell <code>gpt-oss:20b</code>, Entscheidungsmodell <code>pplx-decider-flash:latest</code>, <code>max_questions 4</code>, sonst wie in <code>code-analysis.toml</code>. Die Schritte 2 bis 5 brauchten zusammen knapp 1 min (17:37:33 bis 17:38:30 UTC), Schritt 6 87 min (17:38:30 bis 19:05:31 UTC). Alle Bereiche <code>ok</code>, keine fehlenden Texte. Die Zahlen stammen aus <code>step6-llm-evaluation/summary.json</code>.</p>
 <div id="tbl-zweiter-lauf" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-zweiter-lauf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;6: Zweiter Lauf, vor der Aufteilung nach Kategorie
+Tabelle&nbsp;9: Zweiter Lauf, vor der Aufteilung nach Kategorie
 </figcaption>
 <div aria-describedby="tbl-zweiter-lauf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1286,7 +1762,7 @@ Tabelle&nbsp;6: Zweiter Lauf, vor der Aufteilung nach Kategorie
 <div id="tbl-kategorien" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;7: Einträge im Bereich Sicherheit nach Kategorie, zweiter Lauf
+Tabelle&nbsp;10: Einträge im Bereich Sicherheit nach Kategorie, zweiter Lauf
 </figcaption>
 <div aria-describedby="tbl-kategorien-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1360,11 +1836,11 @@ Tabelle&nbsp;7: Einträge im Bereich Sicherheit nach Kategorie, zweiter Lauf
 </div>
 <p>Nur 15 der 614 Einträge waren nach Einstufung ihres Werkzeugs Sicherheitsbefunde. Der Großteil kam nicht von SonarQube (91 Einträge), sondern von einer einzigen OpenGrep-Regel zur Portabilität. Die Frage des Nutzers war, ob SonarQube entfernt oder in die Codequalität verschoben werden soll. SonarQube zu entfernen hätte nur 91 Einträge gespart und 6 Sicherheitsbefunde gekostet, darunter einen REAL (<code>Web:S5725</code> in <code>index.html</code>).</p>
 <p><strong>Entscheidung des Nutzers (17.11.2026):</strong> Befunde aus Schritt 3, die ihr Werkzeug als <code>security</code> einstuft, kommen in den Bereich Sicherheit, alle anderen in die Codequalität. Befunde ohne Kategorie bleiben zur Sicherheit im Bereich Sicherheit. Am selben Tag ergänzt: Auch <code>correctness</code> (OpenGrep) und <code>reliability</code> (SonarQube) zählen als Sicherheit, weil Bugs Sicherheitsfolgen haben können (<a href="#sec-aufbereitung" class="quarto-xref">Kapitel&nbsp;3</a>).</p>
-<p><strong>Wirkung auf diesen Lauf.</strong> Die neue Aufbereitung, auf die Ergebnisdateien des Laufs angewendet (nur Teil 1, ohne Modell): - <strong>Sicherheit:</strong> 31 Einträge statt 614: 12 <code>security</code>, 11 <code>reliability</code>, 5 <code>correctness</code> (aus 7 Befunden, 2 als Duplikate zusammengeführt), 3 Abhängigkeiten. - <strong>Codequalität:</strong> 52 Gruppen statt 21: 21 aus Schritt 2 und 31 aus den 594 übrigen Befunden aus Schritt 3. Die 494 Befunde der i18n-Regel sind eine einzige Gruppe. - <strong>Dauer:</strong> vorab nach den Zeiten je Anfrage aus <a href="#tbl-zweiter-lauf" class="quarto-xref">Tabelle&nbsp;6</a> geschätzt: etwa 5 min für Sicherheit und 13–15 min für Codequalität, zusammen etwa 20 statt 87 min. Im dritten Lauf gemessen: 4,7 min, 14 min und zusammen 19 min (<a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;12.3</a>).</p>
+<p><strong>Wirkung auf diesen Lauf.</strong> Die neue Aufbereitung, auf die Ergebnisdateien des Laufs angewendet (nur Teil 1, ohne Modell): - <strong>Sicherheit:</strong> 31 Einträge statt 614: 12 <code>security</code>, 11 <code>reliability</code>, 5 <code>correctness</code> (aus 7 Befunden, 2 als Duplikate zusammengeführt), 3 Abhängigkeiten. - <strong>Codequalität:</strong> 52 Gruppen statt 21: 21 aus Schritt 2 und 31 aus den 594 übrigen Befunden aus Schritt 3. Die 494 Befunde der i18n-Regel sind eine einzige Gruppe. - <strong>Dauer:</strong> vorab nach den Zeiten je Anfrage aus <a href="#tbl-zweiter-lauf" class="quarto-xref">Tabelle&nbsp;9</a> geschätzt: etwa 5 min für Sicherheit und 13–15 min für Codequalität, zusammen etwa 20 statt 87 min. Im dritten Lauf gemessen: 4,7 min, 14 min und zusammen 19 min (<a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;14.3</a>).</p>
 <p><strong>Was sich dadurch auch ändert:</strong> Der REAL-Befund der Kategorie <code>best-practice</code> (<code>typescript.react.best-practice.react-props-spreading</code>) wird künftig als Teil seiner Gruppe in der Codequalität bewertet, mit deren Prompt und Labels.</p>
 </section>
-<section id="sec-dritter-lauf" class="level2" data-number="12.3">
-<h2 data-number="12.3" class="anchored" data-anchor-id="sec-dritter-lauf"><span class="header-section-number">12.3</span> Dritter Lauf mit der Aufteilung nach Kategorie (17.11.2026)</h2>
+<section id="sec-dritter-lauf" class="level2" data-number="14.3">
+<h2 data-number="14.3" class="anchored" data-anchor-id="sec-dritter-lauf"><span class="header-section-number">14.3</span> Dritter Lauf mit der Aufteilung nach Kategorie (17.11.2026)</h2>
 <p>Projekt <code>ninakswebshopui</code>, Lauf <code>2026-11-17_195751Z</code>. Modelle und Einstellungen wie im zweiten Lauf:</p>
 <ul>
 <li><strong>Reasoning-Modell:</strong> <code>gpt-oss:20b</code> (Digest <code>f38aa0c53da5</code>) mit <code>think = true</code>, also <code>medium</code> (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>).</li>
@@ -1375,7 +1851,7 @@ Tabelle&nbsp;7: Einträge im Bereich Sicherheit nach Kategorie, zweiter Lauf
 <div id="tbl-dritter-lauf" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dritter-lauf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;8: Dritter Lauf, nach der Aufteilung nach Kategorie (<code>step6-llm-evaluation/summary.json</code>)
+Tabelle&nbsp;11: Dritter Lauf, nach der Aufteilung nach Kategorie (<code>step6-llm-evaluation/summary.json</code>)
 </figcaption>
 <div aria-describedby="tbl-dritter-lauf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1427,9 +1903,9 @@ Tabelle&nbsp;8: Dritter Lauf, nach der Aufteilung nach Kategorie (<code>step6-ll
 </div>
 </figure>
 </div>
-<p><strong>Vergleich mit dem zweiten Lauf</strong> (<a href="#tbl-zweiter-lauf" class="quarto-xref">Tabelle&nbsp;6</a>):</p>
+<p><strong>Vergleich mit dem zweiten Lauf</strong> (<a href="#tbl-zweiter-lauf" class="quarto-xref">Tabelle&nbsp;9</a>):</p>
 <ul>
-<li><strong>Schritt 6:</strong> 19 statt 87 min. Die Schätzung aus <a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;12.2</a> (etwa 20 min) trifft zu.</li>
+<li><strong>Schritt 6:</strong> 19 statt 87 min. Die Schätzung aus <a href="#sec-zweiter-lauf" class="quarto-xref">Kapitel&nbsp;14.2</a> (etwa 20 min) trifft zu.</li>
 <li><strong>Sicherheit:</strong> 31 statt 614 Einträge. Die Texte dauerten 255 statt 3.968 s, die Entscheidungen 26 statt 566 s.</li>
 <li><strong>Codequalität:</strong> 52 statt 21 Gruppen. Die Texte dauerten 780 statt 627 s. Die Codequalität ist jetzt mit 14 von 19 min der größte Posten.</li>
 </ul>
@@ -1437,7 +1913,7 @@ Tabelle&nbsp;8: Dritter Lauf, nach der Aufteilung nach Kategorie (<code>step6-ll
 <div id="tbl-dritter-lauf-tokens" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dritter-lauf-tokens-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;9: Prompt und Ausgabe des Reasoning-Modells im dritten Lauf (<code>requests/*-report.json</code>)
+Tabelle&nbsp;12: Prompt und Ausgabe des Reasoning-Modells im dritten Lauf (<code>requests/*-report.json</code>)
 </figcaption>
 <div aria-describedby="tbl-dritter-lauf-tokens-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1482,7 +1958,7 @@ Tabelle&nbsp;9: Prompt und Ausgabe des Reasoning-Modells im dritten Lauf (<code>
 <ul>
 <li><strong>Die Ausgabe bestimmt die Dauer:</strong> Von 1.076 s für die Texte entfielen 993 s (92 %) auf das Erzeugen der Ausgabe und 78 s auf das Lesen der Prompts.</li>
 <li><strong>Der Denkweg ist mehr als die Hälfte:</strong> In Sicherheit und Codequalität waren 57 bis 59 % der erzeugten Zeichen Denkweg.</li>
-<li><strong>Keine Gruppe herausgefiltert:</strong> In der Codequalität bekamen alle 52 Gruppen REAL, eine davon mit niedriger <code>confidence</code>. Das gilt auch für die Gruppe der 494 Befunde der i18n-Regel. Sie war im zweiten Lauf mit dem Sicherheits-Prompt NOISE, weil sie kein Sicherheitsproblem ist. Schon im ersten Lauf waren alle 21 Lint-Gruppen REAL (<a href="#tbl-erster-lauf" class="quarto-xref">Tabelle&nbsp;5</a>). Ob alle Gruppen wirklich REAL sind, ist nicht von Hand geprüft.</li>
+<li><strong>Keine Gruppe herausgefiltert:</strong> In der Codequalität bekamen alle 52 Gruppen REAL, eine davon mit niedriger <code>confidence</code>. Das gilt auch für die Gruppe der 494 Befunde der i18n-Regel. Sie war im zweiten Lauf mit dem Sicherheits-Prompt NOISE, weil sie kein Sicherheitsproblem ist. Schon im ersten Lauf waren alle 21 Lint-Gruppen REAL (<a href="#tbl-erster-lauf" class="quarto-xref">Tabelle&nbsp;8</a>). Ob alle Gruppen wirklich REAL sind, ist nicht von Hand geprüft.</li>
 </ul>
 <p><strong>Folgerungen für die Wahl des Reasoning-Modells.</strong> Der Nutzer fragte am 17.11.2026, ob für die Texte ein sehr kleines Modell reicht. Aus den Zahlen geschlossen, nicht gemessen:</p>
 <ul>
@@ -1498,17 +1974,17 @@ Tabelle&nbsp;9: Prompt und Ausgabe des Reasoning-Modells im dritten Lauf (<code>
 <li>eine Zusammenfassung aus den Zahlen des Tools,</li>
 <li>Prüfhinweise, wenn es ein Label für falsch hält. Als zweite Meinung zum Entscheidungsmodell (4B) taugen sie nur, wenn das Reasoning-Modell stärker ist.</li>
 </ul></li>
-<li><strong>Nächster Versuch:</strong> eine niedrigere <code>think</code>-Stufe für gpt-oss. Zuerst nur für die Codequalität, mit <code>think = "low"</code> in <code>[llm.report.code_quality]</code>, auf denselben Ordner des Laufs (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>, Punkt 5). Ein kleines Modell lässt sich im Modellvergleich an denselben 52 Gruppen prüfen (<a href="#sec-kandidaten" class="quarto-xref">Kapitel&nbsp;9</a>).</li>
+<li><strong>Nächster Versuch:</strong> eine niedrigere <code>think</code>-Stufe für gpt-oss. Zuerst nur für die Codequalität, mit <code>think = "low"</code> in <code>[llm.report.code_quality]</code>, auf denselben Ordner des Laufs (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>, Punkt 5). Ein kleines Modell lässt sich im Modellvergleich an denselben 52 Gruppen prüfen (<a href="#sec-kandidaten" class="quarto-xref">Kapitel&nbsp;9</a>).</li>
 </ul>
 </section>
-<section id="sec-vierter-lauf" class="level2" data-number="12.4">
-<h2 data-number="12.4" class="anchored" data-anchor-id="sec-vierter-lauf"><span class="header-section-number">12.4</span> Vierter Lauf: libgdx (17. und 18.11.2026)</h2>
+<section id="sec-vierter-lauf" class="level2" data-number="14.4">
+<h2 data-number="14.4" class="anchored" data-anchor-id="sec-vierter-lauf"><span class="header-section-number">14.4</span> Vierter Lauf: libgdx (17. und 18.11.2026)</h2>
 <p>Projekt <code>libgdx</code> (Commit <code>2cab114</code>), Lauf <code>2026-11-17_210624Z</code>. - <strong>Entscheidungsmodell:</strong> <code>pplx-decider-flash:latest</code> (Digest <code>4b41cf615edc</code>) mit <code>max_questions 4</code>, <code>max_input_kib 20</code>, <code>review_confidence 0.6</code>. - <strong>Reasoning-Modell:</strong> zuerst <code>nemotron-3.5-lightning:30b</code> (Digest <code>29a422b3cf50</code>), danach <code>qwen3.8:27b-q4_K_M</code>.</p>
 <p><strong>Entscheidungen.</strong> Schritt 6 lief von 21:19:05 bis 22:06:10 UTC. Die Zahlen stammen aus <code>summary.json</code> bzw. <code>decisions_info.json</code>:</p>
 <div id="tbl-vierter-lauf" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vierter-lauf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;10: Entscheidungen im vierten Lauf
+Tabelle&nbsp;13: Entscheidungen im vierten Lauf
 </figcaption>
 <div aria-describedby="tbl-vierter-lauf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1573,9 +2049,9 @@ Tabelle&nbsp;10: Entscheidungen im vierten Lauf
 <ul>
 <li><strong>Keine Fehler:</strong> keine gescheiterte Anfrage, kein Standard-Label.</li>
 <li><strong>REAL nach Schweregrad (je Befund):</strong> 8 <code>critical</code>, 7 <code>error</code>, 38 <code>high</code>, 11 <code>medium</code>, 583 <code>warning</code>, 5 <code>low</code>, 78 <code>note</code>.</li>
-<li><strong>Niedrige <code>confidence</code>:</strong> 1.512 der 2.527 Sicherheitsentscheidungen (60 %), darunter 544 der 730 REAL-Befunde. Das ist nicht von Hand geprüft (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>).</li>
+<li><strong>Niedrige <code>confidence</code>:</strong> 1.512 der 2.527 Sicherheitsentscheidungen (60 %), darunter 544 der 730 REAL-Befunde. Das ist nicht von Hand geprüft (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>).</li>
 </ul>
-<p><strong>Berichte mit <code>nemotron-3.5-lightning:30b</code>.</strong> Die Anfragen an <code>/api/chat</code> scheiterten wie im ersten Lauf mit <strong>HTTP 501: „structured output is unavailable“</strong>. Nach drei Fehlern in Folge brach Schritt 6 nach 36 s Berichtszeit ab. Die Fehlermeldung des Tools nannte wieder fälschlich den Speicher (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>, Punkt 2).</p>
+<p><strong>Berichte mit <code>nemotron-3.5-lightning:30b</code>.</strong> Die Anfragen an <code>/api/chat</code> scheiterten wie im ersten Lauf mit <strong>HTTP 501: „structured output is unavailable“</strong>. Nach drei Fehlern in Folge brach Schritt 6 nach 36 s Berichtszeit ab. Die Fehlermeldung des Tools nannte wieder fälschlich den Speicher (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>, Punkt 2).</p>
 <p><strong>Ursache, aus folgenden Befunden geschlossen:</strong> - <strong>Format:</strong> <code>ollama show</code> nennt für das Modell die Quantisierung <code>nvfp4</code>. Sein Manifest besteht aus 6.527 einzelnen Tensor-Dateien statt einer GGUF-Modelldatei. Daran ist zu erkennen, dass Ollama es auf MLX ausführt. - <strong>Fehlende Bibliothek:</strong> Im Homebrew-Paket von Ollama 0.40.16 fehlt <code>libollama_xgrammar.dylib</code> im Ordner <code>mlx_metal_v3</code>. Am 04.11.2026 (Version 0.40.13) meldete das Server-Log beim Start des MLX-Runners „Structured output is unavailable“ mit „xgrammar library not found“. - <strong>Kein Log des Laufs:</strong> Für den 17.11.2026 gibt es kein Log, weil Ollama in einem Terminal lief. - <strong>Andere Modelle:</strong> <code>gemma4:26b</code> ist ebenfalls <code>nvfp4</code>. <code>qwen3.8:27b-q4_K_M</code> und <code>gpt-oss:20b</code> sind GGUF.</p>
 <p><strong>Fortsetzung mit <code>--resume</code> und <code>qwen3.8:27b-q4_K_M</code>.</strong> Sie lief am 17.11.2026 ab 22:25 UTC mit <code>think = true</code>, <code>temperature = 0</code>, <code>num_ctx 16384</code>, <code>num_predict 6144</code> und <code>entries_per_request 10</code>. - <strong>Übernahme:</strong> Die Entscheidungen wurden übernommen. - <strong>Fortschritt:</strong> Bis 07:25 UTC am 18.11. schrieb das Reasoning-Modell 46 Anfragen im Bereich Sicherheit. Die letzten drei kamen um 07:02, 07:13 und 07:25 UTC. Das sind im Mittel etwa 11,7 min je Anfrage mit bis zu 10 Einträgen, gut 1 min je Text. - <strong>Hochrechnung:</strong> etwa 253 Anfragen für die 2.527 Sicherheitseinträge und 36 für die Codequalität, also mehr als zwei Tage. - <strong>Nicht fertig:</strong> Am Morgen war der Lauf nicht fertig. - <strong>Nicht gemessen:</strong> Beim erneuten Start mit <code>--resume</code> um 07:32 UTC wurden die Report-Anfragen der Nacht ersetzt. Wie viel davon Denkweg war und ob Antworten an <code>num_predict</code> stießen, ist deshalb nicht gemessen.</p>
 <p><strong>Woher die Sicherheitseinträge kamen.</strong> Ermittelt aus <code>items.json</code> und <code>decisions.json</code>, 18.11.2026: - <strong>Gefiltert:</strong> Die 1.797 NOISE- und FALSE_POSITIVE-Befunde verteilen sich auf 73 Gruppen aus Werkzeug, Regel und Label. Die größten sind: - <code>rules.c.raptor-missing-return</code> (489 NOISE), - <code>rules.c.raptor-typos</code> (413 NOISE), - <code>rules.c.raptor-interesting-api-calls</code> (187 NOISE), - <code>java.lang.correctness.hardcoded-conditional</code> (120 NOISE). - <strong>REAL:</strong> Die 730 REAL-Befunde verteilen sich auf 31 Regeln bzw. Abhängigkeiten. Die größten sind <code>rules.c.raptor-suspicious-assert</code> (298) und <code>rules.c.raptor-interesting-api-calls</code> (152). - <strong>Gemischte Regeln:</strong> Eine Regel kann in beiden Labels vorkommen und bildet dann zwei Gruppen.</p>
@@ -1583,7 +2059,7 @@ Tabelle&nbsp;10: Entscheidungen im vierten Lauf
 <div id="tbl-vierter-lauf-gruppen" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vierter-lauf-gruppen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabelle&nbsp;11: Einträge und Anfragen mit Gruppen im Bereich Sicherheit, vierter Lauf
+Tabelle&nbsp;14: Einträge und Anfragen mit Gruppen im Bereich Sicherheit, vierter Lauf
 </figcaption>
 <div aria-describedby="tbl-vierter-lauf-gruppen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1623,24 +2099,24 @@ Tabelle&nbsp;11: Einträge und Anfragen mit Gruppen im Bereich Sicherheit, viert
 <li><strong>Alle Befunde erhalten:</strong> Alle 2.639 Befunde, Duplikate eingeschlossen, stehen im Bericht.</li>
 <li><strong>Entscheidungen weiter gültig:</strong> Die Prüfung für <code>--resume</code> übernimmt die Entscheidungen weiterhin.</li>
 <li><strong>Geschätzte Dauer:</strong> Bei 11,7 min je Anfrage wären es etwa 55 Anfragen, also rund 10 Stunden. Das ist geschätzt, nicht gemessen.</li>
-<li><strong>Größter Posten:</strong> Danach ist die Codequalität am größten. Als Nächstes ist eine niedrigere <code>think</code>-Stufe zu prüfen (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;13</a>, Punkt 5).</li>
+<li><strong>Größter Posten:</strong> Danach ist die Codequalität am größten. Als Nächstes ist eine niedrigere <code>think</code>-Stufe zu prüfen (<a href="#sec-offen" class="quarto-xref">Kapitel&nbsp;15</a>, Punkt 5).</li>
 </ul>
 </section>
 </section>
-<section id="sec-offen" class="level1" data-number="13">
-<h1 data-number="13"><span class="header-section-number">13</span> Offene Punkte</h1>
+<section id="sec-offen" class="level1" data-number="15">
+<h1 data-number="15"><span class="header-section-number">15</span> Offene Punkte</h1>
 <ol type="1">
-<li><strong>Modellvergleich</strong> (<a href="#sec-kandidaten" class="quarto-xref">Kapitel&nbsp;9</a>): Reasoning-Modell mit funktionierendem Structured Output wählen, Entscheidungsmodelle vergleichen, Labels des ersten Laufs an einer Stichprobe von Hand prüfen (<a href="#tbl-erster-lauf" class="quarto-xref">Tabelle&nbsp;5</a>).</li>
-<li><strong>HTTP 501 im Tool:</strong> Das Tool behandelt eine 501-Antwort wie einen Ausfall von Ollama. Es versucht dreimal, mit Pausen, und meldet dann „Check that Ollama runs and has enough memory“. Richtig wäre ein sofortiger Abbruch mit der Ursache und dem Hinweis auf eine GGUF-Variante. Besser noch wäre eine Prüfung vor den Entscheidungen, ob das Reasoning-Modell Structured Output kann: Im vierten Lauf zeigte sich der Fehler erst nach 47 min Entscheidungen (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>).</li>
-<li><strong>Entscheidungen wiederverwenden:</strong> seit dem 17.11.2026 umgesetzt (<code>--resume</code>, <a href="#sec-ergebnisse" class="quarto-xref">Kapitel&nbsp;11</a>). Offen ist eine Option nur für Entscheidungen, für den Vergleich der Entscheidungsmodelle. Auch fertige Berichte einzelner Bereiche übernimmt <code>--resume</code> noch nicht: Bricht ein Lauf in den Berichten der Codequalität ab, wird der Bericht der Sicherheit neu geschrieben.</li>
+<li><strong>Modellvergleich</strong> (<a href="#sec-kandidaten" class="quarto-xref">Kapitel&nbsp;9</a>): Reasoning-Modell mit funktionierendem Structured Output wählen, Entscheidungsmodelle vergleichen, Labels des ersten Laufs an einer Stichprobe von Hand prüfen (<a href="#tbl-erster-lauf" class="quarto-xref">Tabelle&nbsp;8</a>).</li>
+<li><strong>HTTP 501 im Tool:</strong> Das Tool behandelt eine 501-Antwort wie einen Ausfall von Ollama. Es versucht dreimal, mit Pausen, und meldet dann „Check that Ollama runs and has enough memory“. Richtig wäre ein sofortiger Abbruch mit der Ursache und dem Hinweis auf eine GGUF-Variante. Besser noch wäre eine Prüfung vor den Entscheidungen, ob das Reasoning-Modell Structured Output kann: Im vierten Lauf zeigte sich der Fehler erst nach 47 min Entscheidungen (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>).</li>
+<li><strong>Entscheidungen wiederverwenden:</strong> erledigt. Seit dem 14.12.2026 übernimmt <code>--resume</code> jede schon beantwortete Anfrage, auch die der Berichte (<a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>).</li>
 <li><strong><code>temperature = 0.6</code>:</strong> Qwen empfiehlt im Thinking-Modus 1,0, und Ollama setzt 1 als Voreinstellung (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>). Für 0,6 gibt es in den gelesenen Quellen keinen Beleg. Die Ollama-Dokumentation rät für Structured Output allgemein zu niedrigen Werten: „Lower the temperature (e.g., set it to <code>0</code>) for more deterministic completions.“ [ollama-structured]. Zu entscheiden, je nach gewähltem Modell.</li>
-<li><strong>Stufen für <code>think</code>:</strong> seit dem 17.11.2026 einstellbar (<a href="#sec-einstellungen" class="quarto-xref">Kapitel&nbsp;1.4</a>). Bei <code>gpt-oss:20b</code> bedeutet <code>true</code> „medium“, belegt im Quellcode von Ollama (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>). Offen ist, ob eine niedrigere Stufe die Dauer der Berichte senkt, ohne die Texte zu verschlechtern. Zuerst zu testen: <code>think = "low"</code> für gpt-oss in <code>[llm.report.code_quality]</code>. Im dritten Lauf waren 57 bis 59 % der erzeugten Zeichen Denkweg (<a href="#tbl-dritter-lauf-tokens" class="quarto-xref">Tabelle&nbsp;9</a>).</li>
+<li><strong>Stufen für <code>think</code>:</strong> seit dem 17.11.2026 einstellbar (<a href="#sec-einstellungen" class="quarto-xref">Kapitel&nbsp;1.4</a>). Bei <code>gpt-oss:20b</code> bedeutet <code>true</code> „medium“, belegt im Quellcode von Ollama (<a href="#sec-berichte" class="quarto-xref">Kapitel&nbsp;5</a>). Offen ist, ob eine niedrigere Stufe die Dauer der Berichte senkt, ohne die Texte zu verschlechtern. Zuerst zu testen: <code>think = "low"</code> für gpt-oss in <code>[llm.reasoning.code_quality]</code> (bis 14.12.2026 <code>[llm.report.code_quality]</code>). Im dritten Lauf waren 57 bis 59 % der erzeugten Zeichen Denkweg (<a href="#tbl-dritter-lauf-tokens" class="quarto-xref">Tabelle&nbsp;12</a>).</li>
 <li><strong>Zählt der Denkweg zu <code>num_predict</code>?</strong> In den Quellen nicht belegt. Prüfen anhand der gespeicherten Anfragen des ersten Laufs (<code>eval_count</code>, <code>done_reason: "length"</code>).</li>
 <li><strong>Schätzung des Kontexts</strong> (<code>chars_per_token</code>, 2,5 Zeichen je Token): prüfen mit <code>prompt_eval_count</code> der gespeicherten Anfragen und den Wert in <code>code-analysis.toml</code> anpassen.</li>
 <li><strong>Schema als Text im Prompt:</strong> von Ollama empfohlen [ollama-structured], im Tool noch nicht umgesetzt.</li>
-<li><strong>Fragen je Anfrage:</strong> 8 Fragen sparen Anfragen; nach Herstellerangabe ist eine Frage je Anfrage etwas genauer (60,05 statt 58,88). Abwägen nach dem ersten Lauf.</li>
-<li><strong>Dauer:</strong> Für <code>ninakswebshopui</code> gemessen: 19 statt 87 min (<a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;12.3</a>). Bei libgdx mit <code>qwen3.8:27b-q4_K_M</code> etwa 11,7 min je Anfrage (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>). Die Gruppen im Bereich Sicherheit senken dort die Zahl der Einträge von 2.527 auf 160 (seit 18.11.2026). Die Dauer mit Gruppen ist noch nicht gemessen. Die Codequalität (359 Gruppen, 348 REAL) bleibt mit 36 Anfragen der größte Posten; als Nächstes eine niedrigere <code>think</code>-Stufe (Punkt 5) oder ein schnelleres Modell.</li>
-<li><strong>Niedrige <code>confidence</code> bei libgdx:</strong> 1.512 von 2.527 Sicherheitsentscheidungen, darunter 544 der 730 REAL-Befunde (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;12.4</a>). An einer Stichprobe von Hand prüfen, besonders die großen Gruppen (z. B. <code>rules.c.raptor-suspicious-assert</code>, 298 REAL).
+<li><strong>Fragen je Anfrage</strong> (seit 14.12.2026 nur noch beim Vorfilter): 8 Fragen sparen Anfragen; nach Herstellerangabe ist eine Frage je Anfrage etwas genauer (60,05 statt 58,88). Abwägen nach dem ersten Lauf.</li>
+<li><strong>Dauer:</strong> Für <code>ninakswebshopui</code> gemessen: 19 statt 87 min (<a href="#sec-dritter-lauf" class="quarto-xref">Kapitel&nbsp;14.3</a>). Bei libgdx mit <code>qwen3.8:27b-q4_K_M</code> etwa 11,7 min je Anfrage (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>). Die Gruppen im Bereich Sicherheit senken dort die Zahl der Einträge von 2.527 auf 160 (seit 18.11.2026). Die Dauer mit Gruppen ist noch nicht gemessen. Die Codequalität (359 Gruppen, 348 REAL) bleibt mit 36 Anfragen der größte Posten; als Nächstes eine niedrigere <code>think</code>-Stufe (Punkt 5) oder ein schnelleres Modell.</li>
+<li><strong>Niedrige <code>confidence</code> bei libgdx:</strong> 1.512 von 2.527 Sicherheitsentscheidungen, darunter 544 der 730 REAL-Befunde (<a href="#sec-vierter-lauf" class="quarto-xref">Kapitel&nbsp;14.4</a>). An einer Stichprobe von Hand prüfen, besonders die großen Gruppen (z. B. <code>rules.c.raptor-suspicious-assert</code>, 298 REAL).
 <ul>
 <li><strong>Ursachen nach Regeln:</strong> Die Unsicherheit liegt bei bestimmten Regeln. 84 % der unsicheren Entscheidungen stammen aus <code>0xdea-semgrep-rules</code>, und sechs Regeln daraus liefern 997 der 1.512 Fälle, jede zu 94–100 % unsicher: <code>raptor-typos</code>, <code>interesting-api-calls</code>, <code>signed-unsigned-conversion</code>, <code>mismatched-memory-management-cpp</code>, <code>integer-truncation</code>, <code>insecure-api-rand-srand</code>. Fast immer ist es ein Patt zwischen NOISE und REAL. <code>interesting-api-calls</code> beschreibt sich selbst als Startpunkt für eine manuelle Prüfung („candidate points. The auditor can backtrace from these candidate points …“).</li>
 <li><strong>Lücke im Prompt bei Abhängigkeiten:</strong> Der Entscheidungs-Prompt definiert den Scope <code>tooling</code> nicht (199 Funde, 63 % unsicher).</li>
@@ -1653,11 +2129,12 @@ Tabelle&nbsp;11: Einträge und Anfragen mit Gruppen im Bereich Sicherheit, viert
 <li><strong>Stand 18.11.2026:</strong> Die Stichprobe wird vorerst nicht gelabelt (<a href="#sec-entscheidungen" class="quarto-xref">Kapitel&nbsp;10</a>). Stattdessen bekommt das Entscheidungsmodell ein bestätigtes Bedrohungsmodell (<a href="#sec-bedrohungsmodell" class="quarto-xref">Kapitel&nbsp;7</a>). Offen: <code>--evaluate --resume</code> auf dem libgdx-Lauf mit Bedrohungsmodell wiederholen und vergleichen, wie viele Entscheidungen danach eine niedrige <code>confidence</code> haben.</li>
 </ul></li>
 <li><strong>Aufteilung prüfen:</strong> an einem großen Projekt (z. B. libgdx) messen, wie viele SonarQube-Befunde mit <code>reliability</code> in den Bereich Sicherheit kommen, und an einer Stichprobe prüfen, ob unter den Befunden in der Codequalität sicherheitsrelevante sind. <code>semgrep-rules</code> ist noch nicht ausgewertet.</li>
-<li><strong>Literatur:</strong> Ob Einträge aus <code>references.bib</code> die Aufteilung in Entscheiden und Formulieren oder das Filtern von False Positives durch Sprachmodelle stützen, ist noch nicht geprüft (Skill <code>rag-retrieval</code>).</li>
+<li><strong>Literatur:</strong> Ob Einträge aus <code>references.bib</code> die Aufteilung in Entscheiden und Formulieren oder das Filtern von False Positives durch Sprachmodelle stützen, ist noch nicht geprüft (Skill <code>rag-retrieval</code>). Am 27.11.2026 für das Filtern im Chat geprüft: <code>duReducingFalsePositives2026a</code> (S. 720–725), <code>ICLR2025_582d4e27</code> (S. 9), <code>liEverythingYouWanted2025</code> (PDF-S. 2 und 11) und <code>11029911</code> (S. 1730). Neue Vorschläge stehen in <code>Quellenvorschlaege.md</code>, Abschnitt L.</li>
+<li><strong>Nachprüfung durch das Reasoning-Modell:</strong> am 14.12.2026 entfallen. Offene Punkte des neuen Ablaufs stehen in <a href="#sec-umbau-reasoning" class="quarto-xref">Kapitel&nbsp;12</a>.</li>
 </ol>
 </section>
-<section id="sec-quellen" class="level1" data-number="14">
-<h1 data-number="14"><span class="header-section-number">14</span> Quellen (noch nicht in <code>references.bib</code>)</h1>
+<section id="sec-quellen" class="level1" data-number="16">
+<h1 data-number="16"><span class="header-section-number">16</span> Quellen (noch nicht in <code>references.bib</code>)</h1>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
